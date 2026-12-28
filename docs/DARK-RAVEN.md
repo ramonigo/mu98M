@@ -17,3 +17,7 @@ Configuracao: server/MuServer/Data/Maps/08-Tarkan/Drops.toml. rate usa1.000.000:
 XP do pet: nivel do monstro(limitado1..200)x200, dez vezes o valor original. Progresso anterior preservado, limite50. / Monster level(clamped1..200)x200,10x original XP, saved progress retained, cap50.
 
 Criacao / Creation: NPC Lorencia122110,1 Spirit+2 Bless+2 Soul+1 Chaos+1 Creation+1,000,000 Zen;60%. Cuidador / Repair NPC:122114.
+
+## Aparencia / Appearance
+
+Perched anchor has outward/upward clearance for armor. A Fenrir-mounted character preview keeps the riding arms and displays the raven hovering beside the hand. Character selection gets the equipped item's armor tier from its real serial and saved XP, through existing appearance fields. No packet layout/version or stored item-level change. / Apoio afastado da armadura; preview montado preserva os bracos de montaria e mostra o corvo pairando. Evolucao20/40 vem do XP real do item, sem modificar item salvo nem protocolo.

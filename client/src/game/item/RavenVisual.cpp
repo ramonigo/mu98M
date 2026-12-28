@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "RavenVisual.h"
 #include "RavenMotion.h"
+#include "RavenAppearance.h"
 #include "assets/data/ContentCatalog.h"
 #include "assets/model/ModelTypes.h"
 #include "assets/model/SmdImport.h"
@@ -68,9 +69,13 @@ bool Equipped(const void* c) {
     gContentCatalog.GetEntityPartModels(c,6,logic,own);
     return gContentCatalog.GetModelItemType(own)==GetItemIndex(13,41);
 }
+static bool RidingFenrir(const void* c) {
+    return c && (SceneFlag==4 || !AsCharacter(c)->SafeZone) &&
+        IsMuZeusFenrirItem(gContentCatalog.GetModelItemType(gContentCatalog.EntityHelperModel(c)));
+}
 bool Perched(const void* c) {
     return Slot(c)>=0 && AsCharacter(c)->Object.Type==390 &&
-        (SceneFlag==4 || (SceneFlag==5 && AsCharacter(c)->SafeZone)) && Equipped(c);
+        (SceneFlag==4 || (SceneFlag==5 && AsCharacter(c)->SafeZone)) && !RidingFenrir(c) && Equipped(c);
 }
 void ApplyPerchPose(void* c,void* raw,float* matrices) {
     if (!Perched(c) || !matrices) return;
@@ -124,6 +129,8 @@ void Render(std::intptr_t address) {
     Flight& flight=flights[slot];
     if (flight.owner!=c->Key) { flight=Flight{};flight.owner=c->Key; }
     const bool flying=SceneFlag==5 && !c->SafeZone;
+    const bool mountedPreview=SceneFlag==4 && RidingFenrir(c);
+    if(SceneFlag==4) flight.petLevel=RavenAppearance::FromPreviewItemLevel(c->Weapon[1].Level);
     float pos[3];
     const float* hand=(const float*)c->Object.BoneMatrices+37*12;
     const float perchOffset[3]={-10.0f,0.0f,10.0f};
@@ -133,7 +140,9 @@ void Render(std::intptr_t address) {
         pos[axis]=c->Object.Position[axis]+local*c->Object.Scale;
     }
     RavenMotion::Vec owner{c->Object.Position[0],c->Object.Position[1],c->Object.Position[2]};
-    RavenMotion::Vec handPosition{pos[0],pos[1],pos[2]};
+    const auto anchor=RavenAppearance::Anchor({owner.x,owner.y,owner.z},
+        {pos[0],pos[1],pos[2]},c->Object.Scale,mountedPreview);
+    RavenMotion::Vec handPosition{anchor.x,anchor.y,anchor.z};
     const float dt=flight.updated?std::clamp((now-flight.updated)*.001f,0.0f,.1f):.016f;
     flight.updated=now;
     if (flight.scene!=SceneFlag) {
@@ -187,7 +196,7 @@ void Render(std::intptr_t address) {
     flight.pitch+=(desiredPitch-flight.pitch)*soften;
     flight.bank+=(desiredBank-flight.bank)*soften;
     const float angle=flight.yaw,pitch=flight.pitch,bank=flight.bank;
-    const int action=flight.motion.Action();
+    const int action=mountedPreview?0:flight.motion.Action();
     // Independent world pose: never inherit a stale weapon ParentMatrix.
     // It is recorded by the same presentation pass as wings and other equipment.
     void* raw=(void*)(Models+model*BMD_STRIDE);
@@ -208,7 +217,7 @@ void Render(std::intptr_t address) {
     float light[3]={1.0f,1.0f,1.0f};
     const auto* originalMeshes=b->Meshs;const short originalCount=b->NumMeshs;
     if(originalCount==4 || originalCount==5) {
-        const int armor=flight.petLevel>=40?0:flight.petLevel>=20?1:2;
+        const int armor=RavenAppearance::Mesh(flight.petLevel);
         for(int index : {3,armor,4}) {
             if(index>=originalCount) continue;
             b->NumMeshs=1;b->Meshs=(std::uint8_t*)originalMeshes+index*sizeof(Smd::Mesh);

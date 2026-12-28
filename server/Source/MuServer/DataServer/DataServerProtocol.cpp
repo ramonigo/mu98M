@@ -13,6 +13,9 @@
 #include "Util.h"
 #include "Warehouse.h"
 #include "Skin.h"
+#include "../Common/RavenLedger.h"
+#include "../Common/RavenAppearance.h"
+#include <cstdlib>
 
 void DataServerProtocolCore(int index, BYTE head, BYTE* lpMsg, int size)
 {
@@ -548,6 +551,20 @@ void GDCharacterListRecv(SDHP_CHARACTER_LIST_RECV* lpMsg, int index)
 					info.Inventory[0 + (i * 5)] = Inventory[i][0];
 
 					info.Inventory[1 + (i * 5)] = Inventory[i][1];
+                    // Read the equipped item's real serial/XP; only its preview level changes.
+                    const unsigned item=Inventory[i][0] | ((Inventory[i][7]&0x80)<<1) | ((Inventory[i][9]&0xf0)<<5);
+                    constexpr unsigned ravenItem=512+13*480+(41-32);
+                    if(i==1 && item==ravenItem) {
+                        const unsigned serial=(unsigned(Inventory[i][3])<<24) | (unsigned(Inventory[i][4])<<16) |
+                            (unsigned(Inventory[i][5])<<8) | unsigned(Inventory[i][6]);
+                        const char* data=std::getenv("MU_DATA_PATH");
+                        std::filesystem::path folder=data?data:"../Data/";
+                        if(!data) for(const auto* path : {"../Data/","../../Data/","Data/"})
+                            if(std::filesystem::exists(std::filesystem::path(path)/"Custom/RavenPets")) {folder=path;break;}
+                        const auto pet=RavenLedger::Load(folder/"Custom/RavenPets",serial);
+                        const int visual=RavenAppearance::PreviewItemLevel(pet.Level());
+                        info.Inventory[1+(i*5)]=BYTE((Inventory[i][1]&0x87)|(visual<<3));
+                    }
 
 					info.Inventory[2 + (i * 5)] = Inventory[i][7];
 

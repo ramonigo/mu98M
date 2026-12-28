@@ -1,0 +1,18 @@
+#pragma once
+#include <cmath>
+namespace RavenAppearance {
+constexpr int Stage(int level) { return level>=40?2:level>=20?1:0; }
+// Existing preview item-level field transports appearance only, never stored item stats.
+constexpr int PreviewItemLevel(int level) { return Stage(level)==2?11:Stage(level)==1?7:0; }
+constexpr int FromPreviewItemLevel(int level) { return level>=11?40:level>=7?20:1; }
+constexpr int Mesh(int level) { return 2-Stage(level); }
+struct Point { float x,y,z; };
+inline Point Anchor(Point owner,Point hand,float scale,bool mountedPreview) {
+    float dx=hand.x-owner.x,dy=hand.y-owner.y;
+    const float length=std::sqrt(dx*dx+dy*dy);
+    if(length>0.001f) { dx/=length;dy/=length; } else { dx=1;dy=0; }
+    const float clearance=(mountedPreview?52.0f:18.0f)*scale;
+    return {hand.x+dx*clearance,hand.y+dy*clearance,
+            hand.z+(mountedPreview?58.0f:12.0f)*scale};
+}
+}

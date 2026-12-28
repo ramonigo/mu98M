@@ -44,7 +44,7 @@ test('loja: encontra espaço sem sobrepor item 2x2 no baú', () => {
 });
 
 test('PIX: cria payload oficial com valor, identificador e CRC', () => {
-  const payload = buildPixPayload({ key: 'pix@example.com', name: 'MU98i', city: 'Sao Paulo', amount: 12.34, txid: 'MZ42' });
+  const payload = buildPixPayload({ key: 'pix@example.com', name: 'MU98M', city: 'Sao Paulo', amount: 12.34, txid: 'MZ42' });
   assert.match(payload, /^00020126/);
   assert.match(payload, /pix@example\.com/);
   assert.match(payload, /540512\.34/);

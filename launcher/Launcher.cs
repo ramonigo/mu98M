@@ -190,7 +190,7 @@ namespace MuZeus.Launcher
 
             Controls.Add(CreateLogo());
 
-            Label title = NewLabel("MU98i", 40, new Font("Georgia", 31, FontStyle.Bold), Color.FromArgb(245, 199, 77));
+            Label title = NewLabel("MU98M", 40, new Font("Georgia", 31, FontStyle.Bold), Color.FromArgb(245, 199, 77));
             title.Location = new Point(102, 28);
             title.AutoSize = true;
             Controls.Add(title);
@@ -218,7 +218,7 @@ namespace MuZeus.Launcher
             close.Click += delegate { if (!updateRunning) Close(); };
             Controls.Add(close);
 
-            Label server = NewLabel("MU ONLINE 0.98i  |  SERVIDOR MUZEUS", 24, new Font("Segoe UI", 12, FontStyle.Bold), Color.White);
+            Label server = NewLabel("MU ONLINE 0.98M  |  SERVIDOR MUZEUS", 24, new Font("Segoe UI", 12, FontStyle.Bold), Color.White);
             server.Location = new Point(386, 270);
             server.AutoSize = true;
             server.BackColor = Color.FromArgb(140, 8, 11, 17);

@@ -1,22 +1,22 @@
-# MU98i 0.98i — build and setup
+# MU98M 0.98M — build and setup
 
 [Português](BUILD.pt-BR.md) | [English](BUILD.en.md)
 
-0.98i is this community fork’s product identity, not an official Webzen release. The numeric build marker is 0.98.0; wire ClientVersion remains 0.97.40 and the internal MU_VERSION_097 selector is retained.
+0.98M is this community fork’s product identity, not an official Webzen release. The numeric build marker is 0.98.0; wire ClientVersion remains 0.97.40 and the internal MU_VERSION_097 selector is retained.
 
 ## 1. Requirements
 
 Use Git, CMake 3.25+, Python 3.12+, Node.js 20+ and MySQL 8. Express does not need Apache or MSSQL. The helper creates random passwords in .env and refuses to overwrite an existing file.
 
 ~~~
-git clone https://github.com/ramonigo/mu98i.git
-cd mu98i
+git clone https://github.com/ramonigo/mu98M.git
+cd mu98m
 python scripts/make-env.py --host 127.0.0.1
 ~~~
 
 ## 2. Native Linux server
 
-On Ubuntu 22.04/24.04, install dependencies and build. Linux outputs are under build/server/bin. Copy server/MuServer to your runtime directory and each binary to its matching service folder. Configure JoinServer.ini and DataServer.ini for the same MySQL; import schema/procedure SQL into an empty database. Start ConnectServer, JoinServer, DataServer and GameServer from their own working directories. MU_DATA_PATH points to Data/ with a trailing slash. See scripts/native/mu98i@.service for systemd. A second room needs separate ports/configuration; server/docker/entrypoint.sh shows two-room packaging. ARM64 requires an ARM64 build; private x64 image snapshots are not ARM64 images.
+On Ubuntu 22.04/24.04, install dependencies and build. Linux outputs are under build/server/bin. Copy server/MuServer to your runtime directory and each binary to its matching service folder. Configure JoinServer.ini and DataServer.ini for the same MySQL; import schema/procedure SQL into an empty database. Start ConnectServer, JoinServer, DataServer and GameServer from their own working directories. MU_DATA_PATH points to Data/ with a trailing slash. See scripts/native/mu98m@.service for systemd. A second room needs separate ports/configuration; server/docker/entrypoint.sh shows two-room packaging. ARM64 requires an ARM64 build; private x64 image snapshots are not ARM64 images.
 
 ~~~
 sudo apt-get update
@@ -28,7 +28,7 @@ build/server/bin/mu-data validate server/MuServer/Data
 
 ## 3. Windows x64 main
 
-Install Visual Studio Build Tools with Desktop C++, Windows SDK and CMake. The default preset uses VS 2022/v143 and VCPKG_ROOT for WebGPU. The internal target remains mu97k; product identity is 0.98i. Output: client/bin/Client/main.exe. Configure your host and public identity in client/src/app/config/ServerConfig.h; CustomerName, ServerSerial and ClientVersion must match GameServer. Do not replace the wire version with the string 0.98i.
+Install Visual Studio Build Tools with Desktop C++, Windows SDK and CMake. The default preset uses VS 2022/v143 and VCPKG_ROOT for WebGPU. The internal target remains mu97k; product identity is 0.98M. Output: client/bin/Client/main.exe. Configure your host and public identity in client/src/app/config/ServerConfig.h; CustomerName, ServerSerial and ClientVersion must match GameServer. Do not replace the wire version with the string 0.98M.
 
 ~~~
 cd client

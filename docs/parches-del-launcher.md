@@ -74,7 +74,7 @@ MU_LAUNCHER_NEWS=Mantenimiento el lunes a las 10.\nDura una hora.
 `MU_LAUNCHER_REQUIRED=1` (o `RequireLauncher=1` en la sección `[Launcher]` de
 `ConnectServer.ini`, fuera de docker) hace que el cliente de escritorio abierto
 directo, sin el launcher, abra el launcher y se cierre, como el `main.exe` del
-0.97k original con `mu.exe`. Así nadie juega sin actualizar. El cliente lo
+0.98M original con `mu.exe`. Así nadie juega sin actualizar. El cliente lo
 pregunta al ConnectServer en la intro, por el canal cifrado; el `.ini` se lee en
 cada pedido, así que cambiarlo no pide reiniciar.
 

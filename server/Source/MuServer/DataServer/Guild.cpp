@@ -102,7 +102,7 @@ void CGuild::DGGuildInfoSend(DWORD GuildNumber)
 		return;
 	}
 
-	BYTE send[2048];
+	BYTE send[4096];
 
 	SDHP_GUILD_INFO_SEND pMsg;
 

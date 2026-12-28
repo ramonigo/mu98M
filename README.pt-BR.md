@@ -1,4 +1,4 @@
-# MU98i 0.98i
+# MU98M 0.98M
 
 [Português](README.pt-BR.md) | [English](README.en.md)
 
@@ -13,7 +13,7 @@ Servidor C++ x64, main Windows/Linux/web, launcher C#, site, loja e painel. / C+
 
 **Guias completos / Build guides:** [PT-BR](docs/BUILD.pt-BR.md) · [EN](docs/BUILD.en.md).
 
-0.98i identifica este fork, sem alterar o protocolo nem afirmar ser uma versão oficial Webzen. / Product identity only; wire compatibility is unchanged.
+0.98M identifica este fork, sem alterar o protocolo nem afirmar ser uma versão oficial Webzen. / Product identity only; wire compatibility is unchanged.
 
 **Público:** sem banco real, contas, PIX real, comprovantes, credenciais, chaves privadas ou histórico operacional. Inclui SQL de estrutura/migrações. / No production database, accounts, payment data, credentials, private keys or operator history. Schema/migration SQL only.
 

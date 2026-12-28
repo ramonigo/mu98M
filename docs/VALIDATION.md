@@ -1,6 +1,6 @@
 # Validation / Validacao
 
-Snapshot 0.98i: 177 website tests passed, 2 Raven motion/rules tests passed, C# launcher compiled. Python helper syntax, environment overwrite guard and map baseline preparation tested. The public tree passed generic and known-production-credential checks.
+Snapshot 0.98M: 177 website tests passed, 2 Raven motion/rules tests passed, C# launcher compiled. Python helper syntax, environment overwrite guard and map baseline preparation tested. The public tree passed generic and known-production-credential checks.
 
 Validado: 177 testes do site, 2 testes de movimento/regras do corvo, compilacao do launcher C#, sintaxe dos helpers, protecao contra sobrescrever .env e preparacao dos mapas base. Exportacao publica verificada contra segredos conhecidos da producao.
 

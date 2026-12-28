@@ -14,12 +14,12 @@ import time
 import zipfile
 import urllib.request
 
-ROOT = Path(os.environ.get('MU_ROOT', '/opt/mu98i'))
+ROOT = Path(os.environ.get('MU_ROOT', '/opt/mu98m'))
 STATE = ROOT / 'web/config/map-themes'
 THEMES = ROOT / 'map-themes'
 WEB = Path(os.environ.get('MU_WEB_GAME_ROOT', str(ROOT / 'web-client/game')))
 UPDATES = ROOT / 'launcher-updates'
-CONTAINER = os.environ.get('MU_SERVER_CONTAINER', 'mu98i-mu-server-1')
+CONTAINER = os.environ.get('MU_SERVER_CONTAINER', 'mu98m-mu-server-1')
 EXTENSIONS = {'.bmd', '.ozj', '.ozt', '.ozb', '.bmp', '.att', '.map', '.obj', '.jpg', '.tga', '.png'}
 
 

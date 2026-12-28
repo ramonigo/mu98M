@@ -10,7 +10,7 @@ const LIMITS = { title: 40, label: 30, value: 30, detail: 60 };
 
 // Lo que sugiere el formulario vacío.
 const EXAMPLES = [
-  { label: 'Versión', value: '0.98i', detail: 'Clásica, sin Dark Lord' },
+  { label: 'Versión', value: '0.98M', detail: 'Clásica, sin Dark Lord' },
   { label: 'Experiencia', value: '30x', detail: '' },
   { label: 'Drop', value: '30%', detail: '' },
   { label: 'Nivel máximo', value: '400', detail: '' },

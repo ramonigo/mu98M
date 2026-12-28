@@ -29,7 +29,7 @@
 
   <% if (unsupportedClass) { %>
     <div class="alert warning">
-      Este personagem esta com a classe invalida <strong><%= character.Class %></strong> para o Mu 0.98i.
+      Este personagem esta com a classe invalida <strong><%= character.Class %></strong> para o Mu 0.98M.
       Escolha uma das classes compativeis abaixo para corrigir o acesso ao jogo.
     </div>
   <% } %>
@@ -64,7 +64,7 @@
         </div>
 
         <div class="form-field">
-          <label>Classe compativel com 0.98i</label>
+          <label>Classe compativel com 0.98M</label>
           <select name="class_id">
             <% classOptions.forEach(opt => { %>
               <option value="<%= opt.value %>" <%= opt.value === character.Class ? 'selected' : '' %>><%= opt.label %></option>

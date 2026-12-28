@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-echo "MU98i server 0.98i | Upstream: https://github.com/EmanuelCatania/Mu-Linux"
+echo "MU98M server 0.98M | Upstream: https://github.com/EmanuelCatania/Mu-Linux"
 
 DB_HOST=${DB_HOST:-mysql}
 DB_PORT=${DB_PORT:-3306}

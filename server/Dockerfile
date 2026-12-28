@@ -43,7 +43,7 @@ RUN cmake -S tools/mu-patch -B /build -DCMAKE_BUILD_TYPE=Release -DMU_PATCH_TEST
 
 FROM ubuntu:22.04
 
-LABEL org.opencontainers.image.version="0.98i" \
+LABEL org.opencontainers.image.version="0.98M" \
       org.opencontainers.image.source="https://github.com/EmanuelCatania/Mu-Linux" \
       org.opencontainers.image.description="Servidor MU Online 0.97k para Linux; texto UTF-8, traducciones por idioma y MySQL por la API en C (Fase 4)" \
       mu-linux.client-release="https://github.com/EmanuelCatania/Mu-Linux/releases/tag/0.97.56"

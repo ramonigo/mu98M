@@ -13,7 +13,7 @@ const TOML = require('smol-toml');
 
 const RECIPES_FILE = 'Data/ChaosMix/Recipes.toml';
 const STATIONS_FILE = 'Data/ChaosMix/Npcs.toml';
-const FIRST_ID = 20;          // 1..11 son las recetas del 0.98i
+const FIRST_ID = 20;          // 1..11 son las recetas del 0.98M
 const LAST_ID = 127;          // el cliente guarda el número en un byte con signo
 const LANGUAGES = ['Eng', 'Spn', 'Por'];
 const TEXT_BYTES = 47;        // nombre y cada línea de ayuda (más el 0 del cliente)
@@ -28,10 +28,10 @@ const STATION_MENU_ITEMS = 2;  // botones del selector de un NPC de mezclas (CHA
 
 const DEFAULT_HEADER = `# Recetas del Chaos agregadas.
 #
-# Las nueve recetas del 0.98i (Chaos Item, Devil Square, +10, +11, Dinorant,
+# Las nueve recetas del 0.98M (Chaos Item, Devil Square, +10, +11, Dinorant,
 # frutas, alas de 1.º y 2.º nivel, Blood Castle) siguen en el server; sus
 # porcentajes y costos están en GameServerInfo - ChaosMix.dat. Acá se agregan
-# recetas nuevas. Si el chaos box coincide con una del 0.98i, gana esa.
+# recetas nuevas. Si el chaos box coincide con una del 0.98M, gana esa.
 #
 # Este archivo lo puede escribir el panel web: se conserva este bloque de
 # comentarios y el resto se reescribe.

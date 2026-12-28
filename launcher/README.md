@@ -2,7 +2,7 @@
 
 Versao 1.2.
 
-Launcher simples para o cliente Mu Online 0.98i do MuZeus.
+Launcher simples para o cliente Mu Online 0.98M do MuZeus.
 
 ## Funcoes
 

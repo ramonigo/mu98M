@@ -1,22 +1,22 @@
-# MU98i 0.98i — compilar e configurar
+# MU98M 0.98M — compilar e configurar
 
 [Português](BUILD.pt-BR.md) | [English](BUILD.en.md)
 
-0.98i é a identificação deste fork comunitário, não uma versão oficial Webzen. O marcador de build é 0.98.0; ClientVersion do protocolo permanece 0.97.40 e o seletor interno MU_VERSION_097 é preservado.
+0.98M é a identificação deste fork comunitário, não uma versão oficial Webzen. O marcador de build é 0.98.0; ClientVersion do protocolo permanece 0.97.40 e o seletor interno MU_VERSION_097 é preservado.
 
 ## 1. Preparação
 
 Use Git, CMake 3.25+, Python 3.12+, Node.js 20+ e MySQL 8. O site é Express: não precisa de Apache nem MSSQL. O script cria senhas aleatórias em .env e não sobrescreve um arquivo existente.
 
 ~~~
-git clone https://github.com/ramonigo/mu98i.git
-cd mu98i
+git clone https://github.com/ramonigo/mu98M.git
+cd mu98m
 python scripts/make-env.py --host 127.0.0.1
 ~~~
 
 ## 2. Servidor Linux sem Docker
 
-No Ubuntu 22.04/24.04, instale as dependências e compile. A saída Linux fica em build/server/bin. Para instalar, copie server/MuServer para sua pasta de execução e cada binário para a pasta homônima. Configure JoinServer.ini e DataServer.ini para o mesmo MySQL; importe somente o SQL de estrutura e procedimentos. Inicie ConnectServer, JoinServer, DataServer e GameServer, cada um com a própria pasta como diretório de trabalho. MU_DATA_PATH aponta para Data/ com barra final. Veja scripts/native/mu98i@.service para systemd. Uma segunda sala precisa de portas/configuração próprias; server/docker/entrypoint.sh mostra o empacotamento de duas salas. ARM64 exige build ARM64; os snapshots privados de imagens x64 não viram ARM64 automaticamente.
+No Ubuntu 22.04/24.04, instale as dependências e compile. A saída Linux fica em build/server/bin. Para instalar, copie server/MuServer para sua pasta de execução e cada binário para a pasta homônima. Configure JoinServer.ini e DataServer.ini para o mesmo MySQL; importe somente o SQL de estrutura e procedimentos. Inicie ConnectServer, JoinServer, DataServer e GameServer, cada um com a própria pasta como diretório de trabalho. MU_DATA_PATH aponta para Data/ com barra final. Veja scripts/native/mu98m@.service para systemd. Uma segunda sala precisa de portas/configuração próprias; server/docker/entrypoint.sh mostra o empacotamento de duas salas. ARM64 exige build ARM64; os snapshots privados de imagens x64 não viram ARM64 automaticamente.
 
 ~~~
 sudo apt-get update
@@ -28,7 +28,7 @@ build/server/bin/mu-data validate server/MuServer/Data
 
 ## 3. Main Windows x64
 
-Instale Visual Studio Build Tools com C++ Desktop, Windows SDK e CMake. O preset padrão usa VS 2022/v143 e VCPKG_ROOT para WebGPU. O alvo interno mu97k é mantido; o produto é 0.98i. Saída: client/bin/Client/main.exe. Edite domínio/IP e chave pública em client/src/app/config/ServerConfig.h; CustomerName, ServerSerial e ClientVersion devem coincidir com o GameServer. Não mude o protocolo para uma string 0.98i.
+Instale Visual Studio Build Tools com C++ Desktop, Windows SDK e CMake. O preset padrão usa VS 2022/v143 e VCPKG_ROOT para WebGPU. O alvo interno mu97k é mantido; o produto é 0.98M. Saída: client/bin/Client/main.exe. Edite domínio/IP e chave pública em client/src/app/config/ServerConfig.h; CustomerName, ServerSerial e ClientVersion devem coincidir com o GameServer. Não mude o protocolo para uma string 0.98M.
 
 ~~~
 cd client

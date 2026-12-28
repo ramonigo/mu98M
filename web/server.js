@@ -1113,7 +1113,7 @@ app.use((req, res, next) => {
   // "play": el login o el registro se abrieron desde Jugar y vuelven al juego.
   const nextPage = (req.body && req.body.next) || req.query.next;
   res.locals.next = nextPage === 'play' && playFiles ? 'play' : '';
-  res.locals.appName = 'MU98i';
+  res.locals.appName = 'MU98M';
   res.locals.year = new Date().getFullYear();
   res.locals.timeZone = resolvedTimeZone;
   res.locals.assetsVersion = resolvedAssetVersion;

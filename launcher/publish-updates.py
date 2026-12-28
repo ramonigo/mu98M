@@ -18,8 +18,8 @@ import zipfile
 WORKSPACE = pathlib.Path(__file__).resolve().parents[1]
 LAUNCHER_ROOT = pathlib.Path(__file__).resolve().parent
 DEFAULT_CLIENT = WORKSPACE / "client" / "bin" / "Client"
-REMOTE_ROOT = os.environ.get("MU_REMOTE_ROOT", "/opt/mu98i").rstrip("/") + "/launcher-updates"
-SIGNING_KEY = os.environ.get("MU_SIGNING_KEY", "/opt/mu98i/launcher-signing/private.pem")
+REMOTE_ROOT = os.environ.get("MU_REMOTE_ROOT", "/opt/mu98m").rstrip("/") + "/launcher-updates"
+SIGNING_KEY = os.environ.get("MU_SIGNING_KEY", "/opt/mu98m/launcher-signing/private.pem")
 
 sys.path.insert(0, str(WORKSPACE / "tools"))
 import remote_mu_server as remote  # noqa: E402

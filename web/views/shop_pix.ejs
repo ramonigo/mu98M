@@ -1,0 +1,13 @@
+<%- include('partials/site_head', { pageTitle, page }) %>
+<section class="page-hero-small"><div class="container"><span class="eyebrow">Pedido #<%= order.id %></span><h1>Pagamento PIX</h1></div></section>
+<main class="site-section flex-grow-1"><div class="container"><% if (notice) { %><div class="alert alert-success"><%= notice.text %></div><% } %><% if (error) { %><div class="alert alert-danger"><%= error.text %></div><% } %>
+  <div class="pix-layout mu-panel">
+    <div class="pix-qr"><img src="<%= qrCode %>" alt="QR Code PIX do pedido <%= order.id %>"><strong>R$ <%= Number(order.amount_brl).toFixed(2).replace('.', ',') %></strong><span><%= Number(order.coins).toLocaleString('pt-BR') %> coins</span></div>
+    <div class="pix-instructions"><span class="eyebrow">Escaneie ou copie</span><h2>Faça o pagamento</h2><ol><li>Abra o aplicativo do seu banco e escolha PIX.</li><li>Escaneie o QR Code ou use o código copia e cola.</li><li>Salve o comprovante e envie abaixo.</li><li>Os coins serão liberados somente após a aprovação manual.</li></ol><label for="pix-payload">PIX copia e cola</label><div class="copy-field"><textarea id="pix-payload" readonly><%= pixPayload %></textarea><button type="button" id="copy-pix">Copiar</button></div>
+      <% if (order.status === 'awaiting_proof') { %><form method="post" action="/shop/coins/<%= order.id %>/proof" id="proof-form" class="proof-form"><input type="hidden" name="csrf" value="<%= csrf %>"><input type="hidden" name="proof_data" id="proof-data"><label for="proof-file">Comprovante (JPG, PNG, WEBP ou PDF, até 5 MB)</label><input class="form-control" type="file" id="proof-file" accept="image/png,image/jpeg,image/webp,application/pdf" required><small id="proof-status">Nenhum arquivo selecionado.</small><button class="btn-zeus" type="submit">Enviar comprovante</button></form><% } else { %><div class="alert alert-info mt-4">Comprovante enviado. Este pagamento está aguardando análise.</div><% } %>
+      <a href="/shop/coins" class="btn-ghost mt-3">Ver meus pedidos</a>
+    </div>
+  </div>
+</div></main>
+<script src="/assets/js/shop-coins.js?v=<%= assetsVersion %>" defer></script>
+<%- include('partials/site_footer') %>

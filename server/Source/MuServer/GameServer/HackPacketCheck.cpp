@@ -1,0 +1,268 @@
+#include "stdafx.h"
+#include "HackPacketCheck.h"
+#include "Log.h"
+#include "PacketTrace.h"
+#include "ReadScript.h"
+#include "SerialCheck.h"
+#include "ServerInfo.h"
+#include "SkillManager.h"
+#include "Util.h"
+
+CHackPacketCheck gHackPacketCheck;
+
+CHackPacketCheck::CHackPacketCheck()
+{
+	this->Init();
+}
+
+CHackPacketCheck::~CHackPacketCheck()
+{
+
+}
+
+void CHackPacketCheck::Init()
+{
+	for (int n = 0; n < MAX_HACK_PACKET_INFO; n++)
+	{
+		this->m_HackPacketInfo[n].ResetIndex();
+
+		this->m_HackPacketInfo[n].ResetValue();
+	}
+}
+
+void CHackPacketCheck::Load(const char* path)
+{
+	CReadScript* lpReadScript = new CReadScript;
+
+	if (lpReadScript == NULL)
+	{
+		ErrorMessageBox(READ_SCRIPT_ALLOC_ERROR, path);
+
+		return;
+	}
+
+	if (!lpReadScript->Load(path))
+	{
+		ErrorMessageBox(READ_SCRIPT_FILE_ERROR, path);
+
+		delete lpReadScript;
+
+		return;
+	}
+
+	this->Init();
+
+	try
+	{
+		eTokenResult token;
+
+		while (true)
+		{
+			token = lpReadScript->GetToken();
+
+			if (token == TOKEN_END || token == TOKEN_END_SECTION)
+			{
+				break;
+			}
+
+			HACK_PACKET_INFO info;
+
+			info.Index = lpReadScript->GetNumber();
+
+			info.Value = lpReadScript->GetAsNumber();
+
+			info.Encrypt = lpReadScript->GetAsNumber();
+
+			info.MaxDelay = lpReadScript->GetAsNumber();
+
+			info.MinCount = lpReadScript->GetAsNumber();
+
+			info.MaxCount = lpReadScript->GetAsNumber();
+
+			this->SetInfo(info);
+		}
+	}
+	catch (...)
+	{
+		ErrorMessageBox(lpReadScript->GetError());
+	}
+
+	delete lpReadScript;
+}
+
+void CHackPacketCheck::SetInfo(HACK_PACKET_INFO info)
+{
+	if (info.Index < 0 || info.Index >= MAX_HACK_PACKET_INFO)
+	{
+		return;
+	}
+
+	this->m_HackPacketInfo[info.Index].IndexInfo = info;
+
+	if (info.Value != -1)
+	{
+		this->m_HackPacketInfo[info.Index].ValueInfo[info.Value] = info;
+	}
+}
+
+HACK_PACKET_INFO* CHackPacketCheck::GetInfo(int index, int value)
+{
+	if (index < 0 || index >= MAX_HACK_PACKET_INFO)
+	{
+		return 0;
+	}
+
+	if (value < 0 || value >= MAX_HACK_PACKET_INFO)
+	{
+		return 0;
+	}
+
+	if (this->m_HackPacketInfo[index].IndexInfo.Index != index)
+	{
+		return 0;
+	}
+
+	if (this->m_HackPacketInfo[index].IndexInfo.Value != -1 && this->m_HackPacketInfo[index].ValueInfo[value].Value != value)
+	{
+		return 0;
+	}
+
+	return ((this->m_HackPacketInfo[index].IndexInfo.Value == -1) ? &this->m_HackPacketInfo[index].IndexInfo : &this->m_HackPacketInfo[index].ValueInfo[value]);
+}
+
+bool CHackPacketCheck::CheckPacketHack(int aIndex, int index, int value, int encrypt, int serial)
+{
+	if (this->CheckPacketRate(aIndex, index, value) == 0)
+	{
+		return 0;
+	}
+
+	HACK_PACKET_INFO* lpInfo = this->GetInfo(index, value);
+
+	if (lpInfo == 0)
+	{
+		gLog.Output(LOG_HACK, "[HackPacketCheck][%s][%s] Packet unknown error (Index: %d, Value: %d)", gObj[aIndex].Account, gObj[aIndex].Name, index, value);
+
+		TRACE_REJECT(aIndex, index, value, "opcode desconocido en HackPacketCheck.txt: desconecta");
+
+		CloseClient(aIndex);
+
+		return 0;
+	}
+
+	if (lpInfo->Encrypt >= 0 && lpInfo->Encrypt != encrypt)
+	{
+		gLog.Output(LOG_HACK, "[HackPacketCheck][%s][%s] Packet encryption error (Index: %d, Value: %d, Encrypt: [%d][%d])", gObj[aIndex].Account, gObj[aIndex].Name, index, lpInfo->Value, encrypt, lpInfo->Encrypt);
+
+		TRACE_REJECT(aIndex, index, value, "frame equivocado (vino %s, se espera %s): desconecta", encrypt ? "C3/C4" : "C1/C2", lpInfo->Encrypt ? "C3/C4" : "C1/C2");
+
+		CloseClient(aIndex);
+
+		return 0;
+	}
+
+	if (serial >= 0 && gSerialCheck[aIndex].CheckSerial(serial) == 0)
+	{
+		gLog.Output(LOG_HACK, "[HackPacketCheck][%s][%s] Packet serial error (Index: %d, Value: %d, Serial: [%d][%d])", gObj[aIndex].Account, gObj[aIndex].Name, index, lpInfo->Value, serial, gSerialCheck[aIndex].GetRecvSerial());
+
+		TRACE_REJECT(aIndex, index, value, "serial %d, se esperaba %d: desconecta", serial, (BYTE)(gSerialCheck[aIndex].GetRecvSerial() + 1));
+
+		CloseClient(aIndex);
+
+		return 0;
+	}
+
+	if (this->CheckPacketHackMaxDelay(aIndex, index, lpInfo->MaxDelay) == 0)
+	{
+		gObj[aIndex].HackPacketDelay[index] = GetTickCount();
+
+		gObj[aIndex].HackPacketCount[index] = 0;
+	}
+
+	if (this->CheckPacketHackMinCount(aIndex, index, lpInfo->MinCount) == 0)
+	{
+		gLog.Output(LOG_HACK, "[HackPacketCheck][%s][%s] Packet count error (Index: %d, Value: %d, Count: [%d][%d])", gObj[aIndex].Account, gObj[aIndex].Name, index, lpInfo->Value, gObj[aIndex].HackPacketCount[index], lpInfo->MaxCount);
+
+		TRACE_REJECT(aIndex, index, value, "demasiados paquetes seguidos (%u, tope %d)%s", gObj[aIndex].HackPacketCount[index], lpInfo->MinCount, (this->CheckPacketHackMaxCount(aIndex, index, lpInfo->MaxCount) == 0) ? ": desconecta" : ": descartado");
+
+		if (this->CheckPacketHackMaxCount(aIndex, index, lpInfo->MaxCount) == 0)
+		{
+			CloseClient(aIndex);
+		}
+
+		return 0;
+	}
+
+	return 1;
+}
+
+// Tope de paquetes por segundo por conexion, para todos los opcodes juntos (los
+// topes por opcode de HackPacketCheck.txt solo cubren los que tienen MaxDelay).
+// Ventana fija de un segundo. Con PacketRateCheck = 1 solo registra (una vez
+// por ventana); con 2 desconecta.
+bool CHackPacketCheck::CheckPacketRate(int aIndex, int index, int value)
+{
+	if (gServerInfo.m_PacketRateCheck == 0 || gServerInfo.m_PacketRateMax <= 0)
+	{
+		return 1;
+	}
+
+	// El 0x1D de los impactos de Triple Shot, Twisting Slash, Rageful Blow y
+	// Death Stab se descarta sin efecto (ver CGMultiSkillAttackRecv): no cuenta
+	// para el limite.  Con autoclick y agilidad alta esos impactos pasan solos
+	// de 60 por segundo, y en modo 2 desconectarian a un jugador legitimo.  En
+	// el 0x1D, `value` es el byte del skill.
+	if (index == 0x1D && SkillResolvesTargetsInDurationAttack(value))
+	{
+		return 1;
+	}
+
+	LPOBJ lpObj = &gObj[aIndex];
+
+	DWORD now = GetTickCount();
+
+	if ((now - lpObj->PacketRateTime) >= 1000)
+	{
+		lpObj->PacketRateTime = now;
+
+		lpObj->PacketRateCount = 0;
+	}
+
+	if ((++lpObj->PacketRateCount) <= (DWORD)gServerInfo.m_PacketRateMax)
+	{
+		return 1;
+	}
+
+	bool enforce = (gServerInfo.m_PacketRateCheck >= 2);
+
+	if (lpObj->PacketRateCount == (DWORD)gServerInfo.m_PacketRateMax + 1)
+	{
+		gLog.Output(LOG_HACK, "[HackPacketCheck][%s][%s] Packet rate error (Index: %d, Value: %d, Max: %d/s)%s", lpObj->Account, lpObj->Name, index, value, gServerInfo.m_PacketRateMax, enforce ? "" : " [observe]");
+
+		TRACE_REJECT(aIndex, index, value, "mas de %d paquetes en un segundo%s", gServerInfo.m_PacketRateMax, enforce ? ": desconecta" : " (observar)");
+	}
+
+	if (enforce == 0)
+	{
+		return 1;
+	}
+
+	CloseClient(aIndex);
+
+	return 0;
+}
+
+bool CHackPacketCheck::CheckPacketHackMaxDelay(int aIndex, int index, int MaxDelay)
+{
+	return ((MaxDelay == 0) ? 1 : (((GetTickCount() - gObj[aIndex].HackPacketDelay[index]) >= ((DWORD)MaxDelay)) ? 0 : 1));
+}
+
+bool CHackPacketCheck::CheckPacketHackMinCount(int aIndex, int index, int MinCount)
+{
+	return ((MinCount == 0) ? 1 : (((++gObj[aIndex].HackPacketCount[index]) > ((DWORD)MinCount)) ? 0 : 1));
+}
+
+bool CHackPacketCheck::CheckPacketHackMaxCount(int aIndex, int index, int MaxCount)
+{
+	return ((MaxCount == 0) ? 1 : ((gObj[aIndex].HackPacketCount[index] > ((DWORD)MaxCount)) ? 0 : 1));
+}

@@ -1,0 +1,393 @@
+//Textos propios del cliente en inglés (ClientTextId).  Se mandan a los clientes con
+//ese idioma; lo que falte sale del inglés que trae el cliente.
+//Índice	Texto (UTF-8, hasta 63 bytes; los %d / %s / %u / %.0f tienen que ser los
+//mismos que los del inglés, en el mismo orden, o el cliente descarta la línea).
+//WindowTitle
+0	"%.10s || %s: %u || PING: %s || FPS: %.0f"
+//ChaosRatePending
+1	"Success rate: pending"
+//ChaosCostPending
+2	"Cost: pending"
+//EventTitle
+3	"Events"
+//EventWaiting
+4	"Waiting for event information"
+//EventEmpty
+5	"No scheduled events"
+//EventDisabled
+6	"Disabled"
+//EventOpen
+7	"Open now"
+//EventStarted
+8	"In progress"
+//EventDays
+9	"%lu days"
+//MoveTitle
+10	"Teleport Window"
+//MoveMap
+11	"Map"
+//MoveVip
+12	"VIP"
+//MoveWaiting
+13	"Waiting for move information"
+//MoveEmpty
+14	"No destinations"
+//PagePrevious
+15	"< Previous"
+//PageNext
+16	"Next >"
+//LanguageDefault
+17	"Default"
+//AntilagWeather
+18	"Delete Weather"
+//AntilagGlow
+19	"Delete Glow"
+//AntilagWorld
+20	"World"
+//AntilagEffects
+21	"Effects"
+//AntilagInterface
+22	"Interface"
+//ScreenWindowed
+23	"Windowed"
+//ScreenFullscreen
+24	"Full screen"
+//ScreenBorderless
+25	"Borderless"
+//FontBold
+26	"Bold"
+//FontItalic
+27	"Italic"
+//FontSmooth
+28	"Smooth text"
+//FontShadow
+29	"Text shadow"
+//FontOutline
+30	"Text outline"
+//FontColorEmoji
+31	"Color emoji"
+//RenderFpsOverlay
+32	"FPS: %.0f"
+//RenderDecoupled
+33	"Free render"
+//RenderVSync
+34	"VSync"
+//RenderFps
+35	"FPS: %d"
+//RenderUnlimited
+36	"FPS: unlimited"
+//RenderVSyncUnavailable
+37	"VSync unavailable"
+//MiniMapGate
+38	"Gate to %s"
+//MiniMapZoom
+39	"Zoom: %d"
+//MiniMapAlpha
+40	"Alpha: %d%%"
+//ReconnectConnecting
+41	"Reconnecting..."
+//ReconnectLogin
+42	"Logging in..."
+//ReconnectCharList
+43	"Waiting character list..."
+//ReconnectCharInfo
+44	"Waiting character info..."
+//EventStartsIn
+46	"Starts in %s"
+//RenderBackend
+47	"Render: %s"
+//RenderBackendRestart
+48	"Applies on restart"
+//TextureQuality
+49	"Textures: %s"
+//Sharpness
+50	"Sharpness: %s"
+//Antialiasing
+51	"Antialiasing: %s"
+//OptionsAdvanced
+52	"Advanced"
+//OptionsGraphics
+53	"Graphics"
+//HDTextures
+54	"HD textures"
+//Shadows
+55	"Shadows: %s"
+//DepthFog
+56	"Depth fog"
+//DrawDistance
+57	"Draw distance: %s"
+//BuffTimeLeft
+58	"Time left: %s"
+//BuffCaster
+59	"Cast by: %s"
+//BuffDamage
+60	"Damage +%d"
+//BuffDefense
+61	"Defense +%d"
+//BuffDamageReduction
+62	"Damage taken -%d%%"
+//BuffMaxLife
+63	"Max HP +%d%%"
+//InvasionAlive
+64	"%s: %d of %d alive"
+//RejectMove
+65	"Movement rejected by the server"
+//RejectAttackSpeed
+66	"Attack too fast"
+//RejectSkillState
+67	"Skills cannot be used right now"
+//RejectSkillSafeZone
+68	"Skills cannot be used in a safe zone"
+//RejectSkillNotLearned
+69	"You do not have that skill"
+//RejectSkillDelay
+70	"The skill is not ready yet"
+//RejectSkillClass
+71	"Your class cannot use that skill"
+//RejectSkillSequence
+72	"Skill rejected by the server"
+//RejectSkillNoArrows
+73	"Triple Shot needs a bow and arrows"
+//RejectDropRange
+74	"Too far to drop the item there"
+//RejectNpcMissing
+75	"No NPC is attending you"
+//RejectNpcRange
+76	"The NPC is too far away"
+//RejectNpcNoRepair
+77	"That NPC does not repair"
+//RejectTradeRange
+78	"Trade canceled: too far apart"
+//RejectRepairNoShop
+79	"Open the shop to repair"
+//ServerKeyMismatch
+80	"This server could not prove its identity. The connection was closed."
+//ItemOptionHuntLife
+81	"Increase life gained when killing monsters +%d%% of max life"
+//ItemOptionHuntMana
+82	"Increase mana gained when killing monsters +%d%% of max mana"
+//ItemOptionMaxAG
+83	"Increase maximum AG +%d%%"
+//HelperDamageIncrease
+84	"Attack power and magic power increased by %d%%"
+//OptionsLighting
+85	"Lighting"
+//DynamicLights
+86	"Dynamic lights: %s"
+//LightsConservative
+87	"Soft"
+//LightsContrast
+88	"Contrasted"
+//Bloom
+89	"Bloom: %s"
+//Sky
+90	"Sky (F10)"
+//Underwater
+91	"Underwater: %s"
+//UnderwaterNoWobble
+92	"No wobble"
+//WorldWater
+93	"Improved water"
+//MountAsPet
+96	"Mounts as pets in safe zones"
+//ChaosGuide
+103	"Recipes"
+//ChaosGuideEmpty
+104	"No recipes"
+//ChaosGuideUndye
+105	"Put the dyed item alone in the chaos box"
+//ArmorSetBonusRate
+106	"Set: def. rate +%d%%"
+//ArmorSetBonusDefense
+107	"def. +%d%%"
+//Skins
+108	"Skins"
+//SkinUnlockedSet
+109	"You unlocked the %s set +%d in skins"
+//SkinUnlockedGlow
+110	"You unlocked the %s color of the %s set in skins"
+//SkinUnlocked
+111	"You unlocked the %s skin"
+//SkinCodeOk
+112	"Code redeemed"
+//SkinCodeInvalid
+113	"That code does not exist"
+//SkinCodeUsed
+114	"You already redeemed that code"
+//SkinCodeNotReady
+115	"Try again in a moment"
+//SkinNone
+116	"None"
+//SkinSets
+117	"Sets"
+//SkinWings
+118	"Wings"
+//SkinRedeem
+119	"Redeem"
+//SkinCodeHint
+120	"Skin code:"
+//SkinGlowNone
+121	"No color"
+//SkinPets
+122	"Pets"
+//SkinWeapons
+123	"Weapons"
+//SkinExcellent
+124	"Excellent"
+//SkinNormal
+125	"Normal"
+//AccRegister
+126	"Register"
+//AccLostPassword
+127	"Lost password"
+//AccChangePassword
+128	"Change password"
+//AccNewAccount
+129	"New account"
+//AccAccount
+130	"Account"
+//AccPassword
+131	"Password"
+//AccPasswordAgain
+132	"Password again"
+//AccCurrentPassword
+133	"Current password"
+//AccNewPassword
+134	"New password"
+//AccNewPasswordAgain
+135	"New password again"
+//AccProtection
+136	"Protection"
+//AccNone
+137	"None"
+//AccApp
+138	"App"
+//AccSecondary
+139	"Secondary password (4 to 10)"
+//AccSecondaryOrCode
+140	"Secondary password or app code"
+//AccAuthenticator
+141	"Authenticator"
+//AccScan
+142	"Scan it with an authenticator app"
+//AccAppCode
+143	"The app's code (6 digits)"
+//AccOk
+144	"OK"
+//AccCancel
+145	"Cancel"
+//AccBack
+146	"Back"
+//AccWait
+147	"Please wait..."
+//AccCreated
+148	"Account created. You can log in now."
+//AccPasswordChanged
+149	"Password changed."
+//AccErrExists
+150	"That account already exists"
+//AccErrSyntax
+151	"Check the fields: letters and numbers only"
+//AccErrIpLimit
+152	"Too many accounts created from here today"
+//AccErrSecondary
+153	"Wrong secondary password or code"
+//AccErrPassword
+154	"Wrong account or password"
+//AccErrNoSecondary
+155	"That account has no secondary password"
+//AccErrNoAccount
+156	"That account does not exist"
+//AccErrTries
+157	"Too many attempts. Try again later."
+//AccErrDisabled
+158	"This server takes no new accounts in game"
+//AccErrGeneric
+159	"Could not complete the request"
+//AccErrMismatch
+160	"The passwords do not match"
+//AccErrLength
+161	"Account 4-10, password 6-10 characters"
+//AccErrSecondaryLength
+162	"The secondary needs 4 to 10 characters"
+//SecTitle
+163	"Secondary password"
+//SecPrompt
+164	"Enter it to unlock this action"
+//SecUnlocked
+165	"Unlocked until you log out"
+//DuelTitle
+166	"Duel"
+//DuelRequest
+167	"%s challenges you to a duel"
+//DuelAccept
+168	"Accept"
+//DuelDecline
+169	"Decline"
+//DuelChoose
+170	"Choose the mode"
+//DuelBet
+171	"Bet"
+//DuelPoints
+172	"Points"
+//DuelPractice
+173	"Practice"
+//DuelBetHelp
+174	"Bet: each stakes items or zen; winner takes all"
+//DuelPointsHelp
+175	"Points: the winner earns 2 ranking points"
+//DuelPracticeHelp
+176	"Practice: nothing is won or lost"
+//DuelRuleHelp
+177	"Different picks = Points; any Practice = Practice"
+//DuelWaiting
+178	"Waiting for %s..."
+//DuelModeIs
+179	"Mode: %s"
+//DuelBetHint
+180	"Place your bet and press OK"
+//DuelPrepTime
+181	"Preparation: %s"
+//DuelStartsIn
+182	"The duel starts in %d"
+//DuelFight
+183	"Fight!"
+//DuelWon
+184	"You won the duel"
+//DuelLost
+185	"You lost the duel"
+//DuelCancelIdle
+186	"Duel cancelled: no activity"
+//DuelCancelDisconnect
+187	"Duel cancelled: connection lost"
+//DuelCancelTimeout
+188	"Duel cancelled: time is over"
+//DuelCancelLeft
+189	"Duel cancelled: a player left"
+//DuelCancelBet
+190	"Duel cancelled: the bet was not completed"
+//DuelDeclined
+191	"The duel was declined"
+//DuelErrLevel
+192	"You need level %d to duel"
+//DuelErrTargetLevel
+193	"That player is below level %d"
+//DuelErrBusy
+194	"You cannot duel right now"
+//DuelErrTargetBusy
+195	"That player is busy"
+//DuelErrPlace
+196	"You cannot duel here"
+//DuelErrNoTarget
+197	"Point at a player and type /duel"
+//DuelErrStake
+198	"Both players must bet something"
+//DuelErrSpace
+199	"Someone has no room for the other's bet"
+//DuelRequestSent
+200	"Duel request sent"
+//DuelLeave
+201	"Leave"
+//MapDuelArena
+202	"Duel Arena"
+end

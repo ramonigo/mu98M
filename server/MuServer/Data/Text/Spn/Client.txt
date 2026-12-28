@@ -1,0 +1,393 @@
+//Textos propios del cliente en español (ClientTextId).  Se mandan a los clientes con
+//ese idioma; lo que falte sale del inglés que trae el cliente.
+//Índice	Texto (UTF-8, hasta 63 bytes; los %d / %s / %u / %.0f tienen que ser los
+//mismos que los del inglés, en el mismo orden, o el cliente descarta la línea).
+//WindowTitle
+0	"%.10s || %s: %u || PING: %s || FPS: %.0f"
+//ChaosRatePending
+1	"Tasa de éxito: pendiente"
+//ChaosCostPending
+2	"Costo: pendiente"
+//EventTitle
+3	"Eventos"
+//EventWaiting
+4	"Esperando información de eventos"
+//EventEmpty
+5	"No hay eventos programados"
+//EventDisabled
+6	"Deshabilitado"
+//EventOpen
+7	"Abierto"
+//EventStarted
+8	"En curso"
+//EventDays
+9	"%lu días"
+//MoveTitle
+10	"Teletransporte"
+//MoveMap
+11	"Mapa"
+//MoveVip
+12	"VIP"
+//MoveWaiting
+13	"Esperando destinos"
+//MoveEmpty
+14	"Sin destinos"
+//PagePrevious
+15	"< Anterior"
+//PageNext
+16	"Siguiente >"
+//LanguageDefault
+17	"Predeterminado"
+//AntilagWeather
+18	"Eliminar Clima"
+//AntilagGlow
+19	"Eliminar Brillo"
+//AntilagWorld
+20	"Mundo"
+//AntilagEffects
+21	"Efectos"
+//AntilagInterface
+22	"Interfaz"
+//ScreenWindowed
+23	"Ventana"
+//ScreenFullscreen
+24	"Pantalla completa"
+//ScreenBorderless
+25	"Sin bordes"
+//FontBold
+26	"Negrita"
+//FontItalic
+27	"Cursiva"
+//FontSmooth
+28	"Texto suave"
+//FontShadow
+29	"Sombra del texto"
+//FontOutline
+30	"Contorno del texto"
+//FontColorEmoji
+31	"Emoji a color"
+//RenderFpsOverlay
+32	"FPS: %.0f"
+//RenderDecoupled
+33	"Desacople"
+//RenderVSync
+34	"VSync"
+//RenderFps
+35	"FPS: %d"
+//RenderUnlimited
+36	"FPS: sin límite"
+//RenderVSyncUnavailable
+37	"VSync no disponible"
+//MiniMapGate
+38	"Puerta a %s"
+//MiniMapZoom
+39	"Zoom: %d"
+//MiniMapAlpha
+40	"Opacidad: %d%%"
+//ReconnectConnecting
+41	"Reconectando..."
+//ReconnectLogin
+42	"Iniciando sesión..."
+//ReconnectCharList
+43	"Esperando la lista de personajes..."
+//ReconnectCharInfo
+44	"Esperando los datos del personaje..."
+//EventStartsIn
+46	"Comienza en %s"
+//RenderBackend
+47	"Render: %s"
+//RenderBackendRestart
+48	"Se aplica al reiniciar"
+//TextureQuality
+49	"Texturas: %s"
+//Sharpness
+50	"Nitidez: %s"
+//Antialiasing
+51	"Antialiasing: %s"
+//OptionsAdvanced
+52	"Avanzado"
+//OptionsGraphics
+53	"Gráficos"
+//HDTextures
+54	"Texturas HD"
+//Shadows
+55	"Sombras: %s"
+//DepthFog
+56	"Niebla de profundidad"
+//DrawDistance
+57	"Distancia: %s"
+//BuffTimeLeft
+58	"Tiempo restante: %s"
+//BuffCaster
+59	"Lanzado por: %s"
+//BuffDamage
+60	"Daño +%d"
+//BuffDefense
+61	"Defensa +%d"
+//BuffDamageReduction
+62	"Daño recibido -%d%%"
+//BuffMaxLife
+63	"Vida máxima +%d%%"
+//InvasionAlive
+64	"%s: %d de %d vivos"
+//RejectMove
+65	"El server rechazó el movimiento"
+//RejectAttackSpeed
+66	"Ataque demasiado rápido"
+//RejectSkillState
+67	"No se pueden usar skills ahora"
+//RejectSkillSafeZone
+68	"No se pueden usar skills en zona segura"
+//RejectSkillNotLearned
+69	"No tenés ese skill"
+//RejectSkillDelay
+70	"El skill todavía no está listo"
+//RejectSkillClass
+71	"Tu clase no puede usar ese skill"
+//RejectSkillSequence
+72	"El server rechazó el skill"
+//RejectSkillNoArrows
+73	"Triple Shot necesita arco y flechas"
+//RejectDropRange
+74	"Demasiado lejos para tirar el item ahí"
+//RejectNpcMissing
+75	"Ningún NPC te está atendiendo"
+//RejectNpcRange
+76	"El NPC está demasiado lejos"
+//RejectNpcNoRepair
+77	"Ese NPC no repara"
+//RejectTradeRange
+78	"Trade cancelado: están demasiado lejos"
+//RejectRepairNoShop
+79	"Abrí la tienda para reparar"
+//ServerKeyMismatch
+80	"Este server no pudo demostrar su identidad. Se cerró la conexión."
+//ItemOptionHuntLife
+81	"Incrementa la vida obtenida al matar monstruos +%d%% de la vida máxima"
+//ItemOptionHuntMana
+82	"Incrementa el mana obtenido al matar monstruos +%d%% del mana máximo"
+//ItemOptionMaxAG
+83	"Incrementa el AG máximo +%d%%"
+//HelperDamageIncrease
+84	"Poder de ataque y poder mágico incrementado en %d%%"
+//OptionsLighting
+85	"Iluminación"
+//DynamicLights
+86	"Luces dinámicas: %s"
+//LightsConservative
+87	"Suaves"
+//LightsContrast
+88	"Contrastadas"
+//Bloom
+89	"Resplandor: %s"
+//Sky
+90	"Cielo (F10)"
+//Underwater
+91	"Bajo el agua: %s"
+//UnderwaterNoWobble
+92	"Sin ondulación"
+//WorldWater
+93	"Agua mejorada"
+//MountAsPet
+96	"Monturas como pet en zona segura"
+//ChaosGuide
+103	"Recetas"
+//ChaosGuideEmpty
+104	"Sin recetas"
+//ChaosGuideUndye
+105	"Poné el item teñido solo en el chaos box"
+//ArmorSetBonusRate
+106	"Set: tasa def. +%d%%"
+//ArmorSetBonusDefense
+107	"def. +%d%%"
+//Skins
+108	"Skins"
+//SkinUnlockedSet
+109	"Desbloqueaste el set %s +%d en skins"
+//SkinUnlockedGlow
+110	"Desbloqueaste el color %s del set %s en skins"
+//SkinUnlocked
+111	"Desbloqueaste la skin %s"
+//SkinCodeOk
+112	"Código canjeado"
+//SkinCodeInvalid
+113	"Ese código no existe"
+//SkinCodeUsed
+114	"Ya canjeaste ese código"
+//SkinCodeNotReady
+115	"Probá de nuevo en un momento"
+//SkinNone
+116	"Ninguna"
+//SkinSets
+117	"Sets"
+//SkinWings
+118	"Alas"
+//SkinRedeem
+119	"Canjear"
+//SkinCodeHint
+120	"Código de skin:"
+//SkinGlowNone
+121	"Sin color"
+//SkinPets
+122	"Pets"
+//SkinWeapons
+123	"Armas"
+//SkinExcellent
+124	"Excelente"
+//SkinNormal
+125	"Normal"
+//AccRegister
+126	"Registrar"
+//AccLostPassword
+127	"Olvidé la clave"
+//AccChangePassword
+128	"Cambiar clave"
+//AccNewAccount
+129	"Cuenta nueva"
+//AccAccount
+130	"Cuenta"
+//AccPassword
+131	"Contraseña"
+//AccPasswordAgain
+132	"Repetir contraseña"
+//AccCurrentPassword
+133	"Contraseña actual"
+//AccNewPassword
+134	"Contraseña nueva"
+//AccNewPasswordAgain
+135	"Repetir contraseña nueva"
+//AccProtection
+136	"Protección"
+//AccNone
+137	"Ninguna"
+//AccApp
+138	"App"
+//AccSecondary
+139	"Contraseña secundaria (4 a 10)"
+//AccSecondaryOrCode
+140	"Secundaria o código de la app"
+//AccAuthenticator
+141	"Autenticador"
+//AccScan
+142	"Escanealo con una app autenticadora"
+//AccAppCode
+143	"Código de la app (6 dígitos)"
+//AccOk
+144	"OK"
+//AccCancel
+145	"Cancelar"
+//AccBack
+146	"Volver"
+//AccWait
+147	"Esperá un momento..."
+//AccCreated
+148	"Cuenta creada. Ya podés entrar."
+//AccPasswordChanged
+149	"Contraseña cambiada."
+//AccErrExists
+150	"Esa cuenta ya existe"
+//AccErrSyntax
+151	"Revisá los campos: sólo letras y números"
+//AccErrIpLimit
+152	"Demasiadas cuentas creadas desde acá hoy"
+//AccErrSecondary
+153	"Secundaria o código incorrecto"
+//AccErrPassword
+154	"Cuenta o contraseña incorrecta"
+//AccErrNoSecondary
+155	"Esa cuenta no tiene secundaria"
+//AccErrNoAccount
+156	"Esa cuenta no existe"
+//AccErrTries
+157	"Demasiados intentos. Probá más tarde."
+//AccErrDisabled
+158	"Este server no acepta altas desde el juego"
+//AccErrGeneric
+159	"No se pudo completar el pedido"
+//AccErrMismatch
+160	"Las contraseñas no coinciden"
+//AccErrLength
+161	"Cuenta de 4 a 10, contraseña de 6 a 10"
+//AccErrSecondaryLength
+162	"La secundaria lleva de 4 a 10 caracteres"
+//SecTitle
+163	"Contraseña secundaria"
+//SecPrompt
+164	"Escribila para desbloquear esta acción"
+//SecUnlocked
+165	"Desbloqueado hasta que salgas"
+//DuelTitle
+166	"Duelo"
+//DuelRequest
+167	"%s te reta a un duelo"
+//DuelAccept
+168	"Aceptar"
+//DuelDecline
+169	"Rechazar"
+//DuelChoose
+170	"Elegí el modo"
+//DuelBet
+171	"Apuesta"
+//DuelPoints
+172	"Puntos"
+//DuelPractice
+173	"Práctica"
+//DuelBetHelp
+174	"Apuesta: cada uno deja ítems o zen; gana todo"
+//DuelPointsHelp
+175	"Puntos: el ganador suma 2 puntos de ranking"
+//DuelPracticeHelp
+176	"Práctica: no se gana ni se pierde nada"
+//DuelRuleHelp
+177	"Distinto = Puntos; si uno elige Práctica, Práctica"
+//DuelWaiting
+178	"Esperando a %s..."
+//DuelModeIs
+179	"Modo: %s"
+//DuelBetHint
+180	"Dejá tu apuesta y dale OK"
+//DuelPrepTime
+181	"Preparación: %s"
+//DuelStartsIn
+182	"El duelo empieza en %d"
+//DuelFight
+183	"¡A pelear!"
+//DuelWon
+184	"Ganaste el duelo"
+//DuelLost
+185	"Perdiste el duelo"
+//DuelCancelIdle
+186	"Duelo cancelado: sin actividad"
+//DuelCancelDisconnect
+187	"Duelo cancelado: se cortó la conexión"
+//DuelCancelTimeout
+188	"Duelo cancelado: se acabó el tiempo"
+//DuelCancelLeft
+189	"Duelo cancelado: un jugador se fue"
+//DuelCancelBet
+190	"Duelo cancelado: la apuesta no se completó"
+//DuelDeclined
+191	"No aceptaron el duelo"
+//DuelErrLevel
+192	"Necesitás nivel %d para un duelo"
+//DuelErrTargetLevel
+193	"Ese jugador no llega a nivel %d"
+//DuelErrBusy
+194	"Ahora no podés retar a duelo"
+//DuelErrTargetBusy
+195	"Ese jugador está ocupado"
+//DuelErrPlace
+196	"Acá no se puede retar a duelo"
+//DuelErrNoTarget
+197	"Apuntá a un jugador y escribí /duel"
+//DuelErrStake
+198	"Los dos tienen que apostar algo"
+//DuelErrSpace
+199	"A alguno no le entra la apuesta del otro"
+//DuelRequestSent
+200	"Reto enviado"
+//DuelLeave
+201	"Abandonar"
+//MapDuelArena
+202	"Arena de duelos"
+end

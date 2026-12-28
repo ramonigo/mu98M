@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="<%= language || 'pt' %>">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="MuZeus - servidor brasileiro de MU Online 0.98i">
+  <meta name="author" content="MU98i">
+  <meta name="theme-color" content="#090b10">
+  <title><%= pageTitle || appName %></title>
+  <link rel="icon" href="/favicon.ico?v=mz2" type="image/x-icon">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/assets/css/custom.css?v=<%= assetsVersion %>">
+  <script src="/js/i18n.js"></script>
+  <script src="/locales/<%= language %>.js"></script>
+</head>
+<body class="d-flex flex-column muzeus-page page-<%= page || 'default' %>">
+  <nav class="top-navbar">
+    <div class="container muzeus-nav-row">
+      <a class="muzeus-brand" href="/" aria-label="MuZeus - página inicial">
+        <img class="brand-mark brand-mark-image" src="/assets/muzeus-icon.png" alt="" width="46" height="46">
+        <span class="brand-copy"><strong>MuZeus</strong><small>MU Online 0.98i</small></span>
+      </a>
+      <button class="navbar-toggler muzeus-toggler d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasNavbar" aria-controls="offcanvasNavbar" aria-label="Abrir menu">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="muzeus-main-nav d-none d-lg-flex">
+        <a href="/" class="<%= page === 'home' ? 'active' : '' %>">Início</a>
+        <a href="/news" class="<%= page === 'news' ? 'active' : '' %>">Notícias</a>
+        <a href="/rankings" class="<%= page === 'rankings' ? 'active' : '' %>">Rankings</a>
+        <a href="/shop" class="<%= page === 'shop' ? 'active' : '' %>">Loja</a>
+        <a href="/download" class="<%= page === 'download' ? 'active' : '' %>">Downloads</a>
+        <% if (playEnabled) { %><a href="/play" class="<%= page === 'play' ? 'active' : '' %>">Jogar</a><% } %>
+      </div>
+      <div class="muzeus-account-nav d-none d-lg-flex">
+        <% if (session && session.user) { %>
+          <a class="account-link" href="/account">Minha conta</a>
+          <a class="logout-link" href="/logout">Sair</a>
+        <% } else { %>
+          <a class="account-link" href="/login">Entrar</a>
+          <a class="btn-zeus btn-zeus--small" href="/register">Criar conta</a>
+        <% } %>
+      </div>
+    </div>
+  </nav>
+  <div class="offcanvas offcanvas-end muzeus-offcanvas" tabindex="-1" id="offcanvasNavbar" aria-labelledby="offcanvasNavbarLabel">
+    <div class="offcanvas-header">
+      <div class="muzeus-brand"><img class="brand-mark brand-mark-image" src="/assets/muzeus-icon.png" alt="" width="46" height="46"><span class="brand-copy"><strong>MuZeus</strong><small>Menu</small></span></div>
+      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Fechar"></button>
+    </div>
+    <div class="offcanvas-body">
+      <nav class="mobile-nav">
+        <a href="/">Início</a><a href="/news">Notícias</a><a href="/rankings">Rankings</a><a href="/shop">Loja</a><a href="/download">Downloads</a><% if (playEnabled) { %><a href="/play">Jogar</a><% } %>
+        <% if (session && session.user) { %>
+          <a href="/account">Minha conta</a><a href="/logout">Sair</a>
+        <% } else { %>
+          <a href="/login">Entrar</a><a class="btn-zeus mt-3" href="/register">Criar conta</a>
+        <% } %>
+      </nav>
+    </div>
+  </div>

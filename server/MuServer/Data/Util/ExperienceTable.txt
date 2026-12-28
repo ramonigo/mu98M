@@ -1,0 +1,9 @@
+//Min	Max	Min	Max	Min	Max	Experience
+//Level	Level	Reset	Reset	GrReset	GrReset	Rate
+1	100	-1	-1	-1	-1	250
+101	200	-1	-1	-1	-1	200
+201	250	-1	-1	-1	-1	150
+251	300	-1	-1	-1	-1	100
+301	350	-1	-1	-1	-1	80
+351	400	-1	-1	-1	-1	60
+end

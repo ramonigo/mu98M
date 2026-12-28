@@ -1,0 +1,58 @@
+# Selección de fuentes y ABI en un único punto para los cuatro servicios.
+macro(mu_server_initialize)
+  if(WIN32)
+    enable_language(RC)
+  endif()
+endmacro()
+
+function(mu_add_server target directory)
+  file(GLOB sources CONFIGURE_DEPENDS "${directory}/*.cpp")
+  if(WIN32)
+    list(FILTER sources EXCLUDE REGEX "(Linux)\\.cpp$")
+    list(APPEND sources "${directory}/${target}.rc")
+  else()
+    foreach(name ${target} SocketManager SocketManagerUdp Connection)
+      list(REMOVE_ITEM sources "${directory}/${name}.cpp")
+    endforeach()
+  endif()
+  add_executable(${target} ${sources})
+  # La carpeta del server va explícita: los .cpp compartidos de Common incluyen
+  # el stdafx.h, Util.h y Log.h propios de cada server.
+  target_include_directories(${target} PRIVATE "${directory}" "${directory}/../Common")
+  target_compile_features(${target} PRIVATE cxx_std_17)
+  if(MSVC)
+    target_compile_options(${target} PRIVATE /W4 /w14311 /w14312 /w14302 /w14244)
+    target_compile_definitions(${target} PRIVATE WIN32 $<$<CONFIG:Debug>:_DEBUG>)
+    target_link_libraries(${target} PRIVATE user32 gdi32 ws2_32 dbghelp)
+    if(target STREQUAL "JoinServer" OR target STREQUAL "DataServer")
+      set(crt_suffix "DLL")
+      set(subdirectory "MYSQL/")
+      target_link_libraries(${target} PRIVATE odbc32 advapi32)
+    endif()
+    set_property(TARGET ${target} PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>${crt_suffix}")
+    set(MU_SERVER_OUTPUT_ROOT "${directory}/../bin" CACHE PATH "Directorio de binarios del servidor Windows")
+    set_target_properties(${target} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${MU_SERVER_OUTPUT_ROOT}/$<CONFIG>/${subdirectory}${target}")
+  elseif(MINGW)
+    # MinGW-w64 (issue #23): el mismo código de Windows que con MSVC. Todo
+    # estático (libstdc++, libgcc y winpthreads) para que el .exe no pida las
+    # DLL del toolchain.
+    target_compile_options(${target} PRIVATE -fsigned-char)
+    target_compile_definitions(${target} PRIVATE WIN32 $<$<CONFIG:Debug>:_DEBUG>)
+    target_link_libraries(${target} PRIVATE user32 gdi32 ws2_32 dbghelp)
+    if(target STREQUAL "JoinServer" OR target STREQUAL "DataServer")
+      target_link_libraries(${target} PRIVATE odbc32 advapi32)
+    endif()
+    target_link_options(${target} PRIVATE -static)
+    set_target_properties(${target} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin/${target}")
+  else()
+    target_compile_options(${target} PRIVATE -fsigned-char)
+    # Escrituras fuera de rango: hoy no hay ninguna (GCC 11 y 14), y así no
+    # vuelven a entrar. Son las que la Fase 5 pidió vigilar (5d).
+    if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+      target_compile_options(${target} PRIVATE -Warray-bounds -Wstringop-overflow
+        -Werror=array-bounds -Werror=stringop-overflow)
+    endif()
+    target_link_libraries(${target} PRIVATE pthread)
+    set_target_properties(${target} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+  endif()
+endfunction()

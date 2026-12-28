@@ -1,0 +1,88 @@
+diff --git a/docker-compose.editor.yml b/docker-compose.editor.yml
+index 5286423..8bb7ff1 100644
+--- a/docker-compose.editor.yml
++++ b/docker-compose.editor.yml
+@@ -3,6 +3,7 @@
+     build:
+       context: ./editor
+       dockerfile: Dockerfile
++    restart: unless-stopped
+     environment:
+       EDITOR_ENABLED: ${EDITOR_ENABLED}
+       EDITOR_PORT: ${EDITOR_PORT}
+@@ -25,6 +26,9 @@
+       EDITOR_ENABLED: ${EDITOR_ENABLED}
+       EDITOR_API_URL: ${EDITOR_API_URL}
+       EDITOR_MAX_SNAPSHOTS: ${EDITOR_MAX_SNAPSHOTS}
++      ITEM_TXT_PATH: /opt/mu/Data/Item/Item.txt
++    volumes:
++      - mu_data:/opt/mu/Data:ro
+ 
+   mu-server:
+     volumes:
+diff --git a/docker-compose.images.yml b/docker-compose.images.yml
+index 307907e..bc4dd7d 100644
+--- a/docker-compose.images.yml
++++ b/docker-compose.images.yml
+@@ -63,6 +63,9 @@ services:
+       EDITOR_ENABLED: ${EDITOR_ENABLED}
+       EDITOR_API_URL: ${EDITOR_API_URL}
+       EDITOR_MAX_SNAPSHOTS: ${EDITOR_MAX_SNAPSHOTS}
++      DOWNLOADS_CONFIG_PATH: /app-data/downloads.json
++    volumes:
++      - ./web/config:/app-data
+     depends_on:
+       mysql:
+         condition: service_healthy
+diff --git a/docker-compose.yml b/docker-compose.yml
+index 811e8bc..1cf136d 100644
+--- a/docker-compose.yml
++++ b/docker-compose.yml
+@@ -1,6 +1,7 @@
+ services:
+   mysql:
+-    image: mysql:5.7
++    image: emapupi/mu-linux-97k-mysql@sha256:f84162490af51a626b402f79f95ad01c6c5748cfef06742533af6d5160aaef31
++    restart: unless-stopped
+     networks:
+       - default
+     environment:
+@@ -18,12 +19,14 @@ services:
+       test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-p$$MYSQL_ROOT_PASSWORD"]
+       interval: 5s
+       timeout: 3s
+-      retries: 20
++      retries: 60
++      start_period: 60s
+ 
+   mu-server:
+     build:
+       context: .
+       dockerfile: Dockerfile
++    restart: unless-stopped
+     cap_add:
+       - SYS_PTRACE
+     security_opt:
+@@ -49,6 +52,7 @@ services:
+     build:
+       context: ./web
+       dockerfile: Dockerfile
++    restart: unless-stopped
+     environment:
+       DB_HOST: ${DB_HOST}
+       DB_PORT: ${DB_PORT}
+@@ -64,6 +68,14 @@ services:
+       TRUST_PROXY: ${TRUST_PROXY}
+       TZ: ${TZ}
+       TIMEZONE: ${TIMEZONE}
++      EDITOR_ENABLED: ${EDITOR_ENABLED}
++      EDITOR_API_URL: ${EDITOR_API_URL}
++      EDITOR_MAX_SNAPSHOTS: ${EDITOR_MAX_SNAPSHOTS}
++      DOWNLOADS_CONFIG_PATH: /app-data/downloads.json
++      LAUNCHER_UPDATES_PATH: /launcher-updates
++    volumes:
++      - ./web/config:/app-data
++      - ./launcher-updates:/launcher-updates:ro
+     depends_on:
+       mysql:
+         condition: service_healthy

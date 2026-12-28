@@ -1,0 +1,33 @@
+<%- include('partials/header') %>
+
+<section class="card">
+  <div class="row-between">
+    <h2>Editor de mapas</h2>
+    <div class="admin-links">
+      <a class="button-link" href="/admin/server-editor">Editor servidor</a>
+      <a class="button-link" href="/admin/accounts">Contas</a>
+      <a class="button-link" href="/admin/downloads">Downloads</a>
+      <a class="button-link" href="/admin/news">Notícias</a>
+      <a class="button-link" href="/admin/logout">Sair</a>
+    </div>
+  </div>
+
+  <% if (!editorEnabled) { %>
+    <div class="alert">
+      O editor do servidor está desativado. Para ativá-lo, inicie o stack com
+      <code>EDITOR_ENABLED=1</code> e o compose do editor.
+    </div>
+  <% } else { %>
+    <div class="alert warning" style="margin-bottom: 12px;">
+      Nota: los indices de <code>MapManager.txt</code> deben estar alineados con Terrain, Gate,
+      Move y MonsterSetBase. Cambiar indices rompe teleports y spawns.
+    </div>
+    <div id="mapmanager-editor"></div>
+  <% } %>
+</section>
+
+<% if (editorEnabled) { %>
+<script src="/js/mapmanager-editor.js"></script>
+<% } %>
+
+<%- include('partials/footer') %>

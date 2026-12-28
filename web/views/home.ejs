@@ -1,0 +1,65 @@
+<%- include('partials/site_head', { pageTitle, page }) %>
+<main class="flex-grow-1">
+  <%- include('partials/server_info') %>
+  <section class="muzeus-hero">
+    <div class="hero-shade"></div>
+    <div class="container hero-content">
+      <div class="hero-kicker">O continente precisa de novos heróis</div>
+      <h1><span>MU</span>ZEUS</h1>
+      <p>Reviva a era clássica do MU Online 0.98i em um servidor brasileiro, estável e feito para jogar em comunidade.</p>
+      <div class="hero-actions">
+        <a class="btn-zeus" href="/download">Baixar o cliente</a>
+        <% if (playEnabled) { %><a class="btn-zeus" href="/play">Jogar no navegador</a><% } %>
+        <% if (!(session && session.user)) { %><a class="btn-ghost" href="/register">Criar conta grátis</a><% } else { %><a class="btn-ghost" href="/account">Acessar minha conta</a><% } %>
+      </div>
+    </div>
+    <div class="hero-status-wrap"><div class="container"><div class="hero-status">
+      <div class="status-state"><span class="status-dot"></span><div><small>Status</small><strong>Servidor online</strong></div></div>
+      <div><small>Jogadores online</small><strong id="players-online"><%= playersOnline %></strong></div>
+      <div><small>Horário do servidor</small><strong id="server-time" data-tz="<%= timeZone || '' %>"><%= serverTime %></strong></div>
+      <div><small>Versão</small><strong>0.98i</strong></div>
+    </div></div></div>
+  </section>
+  <section class="quick-links-section"><div class="container quick-links">
+    <a href="/register"><span class="quick-icon">01</span><span><strong>Crie sua conta</strong><small>Comece sua jornada gratuitamente</small></span></a>
+    <a href="/download"><span class="quick-icon">02</span><span><strong>Baixe o jogo</strong><small>Cliente completo do MuZeus</small></span></a>
+    <a href="/rankings"><span class="quick-icon">03</span><span><strong>Veja os melhores</strong><small>Acompanhe o ranking do servidor</small></span></a>
+    <a href="/shop"><span class="quick-icon">04</span><span><strong>Loja de itens</strong><small>Use coins e receba no seu baú</small></span></a>
+  </div></section>
+  <section class="content-section"><div class="container content-grid">
+    <div class="content-main">
+      <div class="section-heading"><div><span class="eyebrow">Fique por dentro</span><h2>Últimas notícias</h2></div><a href="/news">Ver todas</a></div>
+      <div class="news-list">
+        <% if (!news || news.length === 0) { %><div class="empty-state">Ainda não há notícias publicadas.</div><% } else { %>
+          <% news.forEach(function(item, idx) { %><% const hasImage = item.featuredImage && item.featuredImage.length > 0; %>
+            <article class="news-card <%= idx === 0 ? 'news-card--featured' : '' %>">
+              <% if (hasImage) { %><a class="news-card-image" href="/news/<%= item.id %>"><img src="<%= item.featuredImage %>" alt="<%= item.title %>" loading="lazy"></a><% } else { %><a class="news-card-image news-card-image--fallback" href="/news/<%= item.id %>"><span>MZ</span></a><% } %>
+              <div class="news-card-content"><div class="news-meta"><span>Notícia</span><time><%= new Date(item.created_at).toLocaleDateString('pt-BR') %></time></div>
+                <% if (!item.hide_title) { %><h3><a href="/news/<%= item.id %>"><%= item.title %></a></h3><% } %>
+                <% if (item.excerpt) { %><p><%= item.excerpt %></p><% } %><a class="read-more" href="/news/<%= item.id %>">Ler notícia <span>›</span></a>
+              </div>
+            </article>
+          <% }); %>
+        <% } %>
+      </div>
+    </div>
+    <aside class="content-sidebar">
+      <section class="side-panel login-panel">
+        <% if (session && session.user) { %><span class="eyebrow">Bem-vindo de volta</span><h3><%= session.user.id %></h3><p>Gerencie sua conta e seus personagens.</p><a class="btn-zeus w-100" href="/account">Minha conta</a><a class="side-text-link" href="/logout">Sair da conta</a>
+        <% } else { %><span class="eyebrow">Área do jogador</span><h3>Entrar na conta</h3><form action="/login" method="POST">
+          <label for="home-account">Usuário</label><input id="home-account" type="text" class="form-control" name="account" autocomplete="username" required>
+          <label for="home-password">Senha</label><input id="home-password" type="password" class="form-control" name="password" autocomplete="current-password" required>
+          <button type="submit" class="btn-zeus w-100">Entrar</button></form><a class="side-text-link" href="/register">Ainda não tenho uma conta</a><% } %>
+      </section>
+      <section class="side-panel ranking-panel"><div class="side-panel-title"><div><span class="eyebrow">Hall dos heróis</span><h3>Top jogadores</h3></div><a href="/rankings">Ranking</a></div>
+        <ol class="mini-ranking"><% if (!ranking || ranking.length === 0) { %><li class="empty-state">Sem dados no momento.</li><% } else { %><% ranking.slice(0, 5).forEach(function(row, idx) { %>
+          <li><span class="rank-position"><%= idx + 1 %></span><img src="<%= row.ClassIcon %>" alt="<%= row.ClassName %>"><span class="rank-name"><strong><%= row.Name %></strong><small><%= row.ClassName %></small></span><span class="rank-value"><strong><%= row.ResetCount %></strong><small>resets</small></span></li>
+        <% }); %><% } %></ol>
+      </section>
+      <section class="side-panel events-panel"><div class="side-panel-title"><div><span class="eyebrow">Agenda</span><h3>Próximos eventos</h3></div></div><div class="event-list">
+        <% if (!events || events.length === 0) { %><div class="empty-state">Nenhum evento programado.</div><% } else { %><% events.slice(0, 5).forEach(function(ev) { %><div class="event-row"><span><strong><%= ev.name %></strong><small><%= ev.nextTime %></small></span><span class="event-countdown" data-countdown="<%= ev.nextAt %>"><%= ev.remainingSeconds %></span></div><% }); %><% } %>
+      </div></section>
+    </aside>
+  </div></section>
+</main>
+<%- include('partials/site_footer') %>

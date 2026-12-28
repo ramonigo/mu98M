@@ -1,0 +1,4057 @@
+diff --git a/web/config/downloads.json b/web/config/downloads.json
+index 897f2cf..d46696d 100644
+--- a/web/config/downloads.json
++++ b/web/config/downloads.json
+@@ -1,6 +1,6 @@
+ {
+-  "clientUrl": "",
+-  "clientSubtitle": "",
+-  "patchUrl": "",
+-  "patchSubtitle": ""
++  "clientUrl": "http://orbisroleplay.ddns.net:8085/launcher/MuZeus-Cliente-Completo.zip",
++  "clientSubtitle": "Cliente completo do MuZeus 0.97k para Windows.",
++  "patchUrl": "http://orbisroleplay.ddns.net:8085/launcher/MuZeus-Launcher-AutoUpdate.zip",
++  "patchSubtitle": "Launcher 1.2 com atualizacao automatica. Instale uma vez na pasta do cliente."
+ }
+diff --git a/web/public/assets/css/custom.css b/web/public/assets/css/custom.css
+index 7cbcb7f..12ad202 100644
+--- a/web/public/assets/css/custom.css
++++ b/web/public/assets/css/custom.css
+@@ -1,168 +1,161 @@
+-/* General Body Styles */
+-body {
+-  background-image: url(../images/background.jpg);
+-  background-repeat: no-repeat;
+-  background-size: cover;
+-  background-attachment: fixed;
+-}
+-
+-/* Apply blur only to header background */
+-header {
+-  background-color: rgba(129, 129, 129, 0.1);
+-  border-bottom: 1px solid #5c5c5c;
+-  backdrop-filter: blur(5px);
+-  position: relative;
+-  z-index: 1;
+-}
+-
+-/* Top Navbar */
+-.top-navbar {
+-  background-color: #0e1420;
+-  position: relative;
+-  z-index: 2;
+-  border-bottom: 1px solid #5c5c5c;
+-}
+-
+-/* Nav and for Top Navbar Text */
+-nav .nav-link,
+-nav .dropdown-item {
+-  color: #ffffff !important;
+-}
+-
+-nav .nav-link:hover,
+-nav .dropdown-item:hover {
+-  color: #ffffff;
+-  background-color: rgba(255, 255, 255, 0.1);
+-}
+-
+-/* User Avatar Dropdown */
+-nav .dropdown-menu {
+-  background-color: #0e1420;
+-  color: #ffffff;
+-  border: none;
+-}
+-
+-nav .dropdown-menu .dropdown-divider {
+-  border-color: rgba(255, 255, 255, 0.2);
+-}
+-
+-/* Make navbar-toggler (hamburger) white for dark background */
+-.navbar-toggler {
+-  filter: invert(100%);
+-}
+-
+-/* Make navbar links with uppercase text */
+-.navbar .nav-link {
+-  text-transform: uppercase;
+-  letter-spacing: 1px;
+-  font-weight: 500;
+-  transition: color 0.2s ease;
+-  color: #e3e3e3;
+-}
+-
+-.navbar .nav-link:hover {
+-  color: #ffffff;
+-  background-color: rgba(255, 255, 255, 0.05);
+-  border-radius: 5px;
+-}
+-
+-/* Dropdown Menu */
+-.dropdown-menu {
+-  background-color: rgba(0, 0, 0, 0.8);
+-  color: #e1e1e1;
+-  backdrop-filter: none;
+-  position: absolute;
+-  z-index: 1050;
+-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+-}
+-
+-/* Dropdown Toggle */
+-.dropdown-toggle {
+-  backdrop-filter: none;
+-}
+-
+-/* Make sure the dropdown items are visible */
+-.dropdown-item {
+-  color: #e1e1e1;
+-}
+-
+-.dropdown-item:hover {
+-  background-color: rgba(255, 255, 255, 0.1);
+-  color: #ffffff;
+-}
+-
+-/* Footer */
+-footer {
+-  padding: 20px;
+-  background-color: #0d1321e3;
+-  color: #e3e3e3;
+-  text-align: center;
+-}
+-
+-footer a {
+-  color: #e3e3e3;
+-  text-decoration: none;
+-  transition: color 0.2s ease;
+-}
+-
+-footer a:hover {
+-  color: #ffffff;
+-  text-decoration: underline;
+-}
+-
+-.class-icon {
+-  width: 24px;
+-  height: 24px;
+-  display: inline-block;
+-  vertical-align: middle;
+-  border-radius: 4px;
+-}
+-
+-.news-content img {
+-  max-width: 100%;
+-  height: auto;
+-  display: block;
+-  margin: 0.75rem auto;
+-}
+-
+-.news-content .center {
+-  text-align: center;
+-}
+-
+-.news-content .img-center {
+-  display: block;
+-  margin-left: auto;
+-  margin-right: auto;
+-}
+-
+-.news-body {
+-  display: block;
+-}
+-
+-.news-body--thumb {
+-  display: grid;
+-  grid-template-columns: minmax(120px, 180px) 1fr;
+-  gap: 16px;
+-  align-items: center;
+-}
+-
+-.news-thumb img,
+-.news-banner img {
+-  width: 100%;
+-  height: auto;
+-  display: block;
+-  border-radius: 10px;
+-  border: 1px solid rgba(0, 0, 0, 0.08);
+-}
+-
+-.news-banner img {
+-  max-height: 320px;
+-  object-fit: contain;
+-  background-color: #0e1420;
+-}
+-
+-@media (max-width: 768px) {
+-  .news-body--thumb {
+-    grid-template-columns: 1fr;
+-  }
++:root {
++  --zeus-bg: #090b10;
++  --zeus-bg-soft: #10141b;
++  --zeus-panel: #151a22;
++  --zeus-panel-2: #1b212b;
++  --zeus-line: rgba(220, 181, 101, 0.2);
++  --zeus-gold: #dcb565;
++  --zeus-gold-light: #f5d99a;
++  --zeus-blue: #5ea6d9;
++  --zeus-text: #f3f0e9;
++  --zeus-muted: #a7a9ae;
++  --font-title: "Cinzel", Georgia, serif;
++  --font-body: "Inter", "Segoe UI", sans-serif;
++}
++
++* { box-sizing: border-box; }
++html { scroll-behavior: smooth; }
++body.muzeus-page { min-height: 100vh; margin: 0; overflow-x: hidden; color: var(--zeus-text); background: var(--zeus-bg); font-family: var(--font-body); }
++a { transition: color .2s ease, border-color .2s ease, background-color .2s ease, transform .2s ease; }
++
++.top-navbar { position: relative; z-index: 1050; min-height: 82px; background: rgba(7, 9, 13, .97); border-bottom: 1px solid var(--zeus-line); box-shadow: 0 10px 35px rgba(0,0,0,.22); }
++.muzeus-nav-row { min-height: 82px; display: flex; align-items: center; gap: 36px; }
++.muzeus-brand { display: inline-flex; align-items: center; gap: 12px; color: var(--zeus-text); text-decoration: none; }
++.muzeus-brand:hover { color: var(--zeus-gold-light); }
++.brand-mark { width: 46px; height: 46px; display: grid; place-items: center; border: 1px solid var(--zeus-gold); clip-path: polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%); color: var(--zeus-gold-light); background: linear-gradient(145deg,#202631,#0e1117); font: 700 14px var(--font-title); box-shadow: inset 0 0 16px rgba(220,181,101,.15), 0 0 20px rgba(0,0,0,.35); }
++.brand-copy { display: flex; flex-direction: column; line-height: 1; }
++.brand-copy strong { font: 700 22px var(--font-title); letter-spacing: .04em; text-transform: uppercase; }
++.brand-copy small { margin-top: 5px; color: var(--zeus-muted); font-size: 9px; letter-spacing: .18em; text-transform: uppercase; }
++.muzeus-main-nav { margin: 0 auto; align-items: stretch; min-height: 82px; }
++.muzeus-main-nav a { position: relative; display: flex; align-items: center; padding: 0 18px; color: #d8d8d8; font: 600 12px var(--font-title); letter-spacing: .08em; text-decoration: none; text-transform: uppercase; }
++.muzeus-main-nav a::after { content: ""; position: absolute; height: 2px; left: 18px; right: 18px; bottom: 0; background: var(--zeus-gold); transform: scaleX(0); transition: transform .2s ease; }
++.muzeus-main-nav a:hover,.muzeus-main-nav a.active { color: var(--zeus-gold-light); }
++.muzeus-main-nav a:hover::after,.muzeus-main-nav a.active::after { transform: scaleX(1); }
++.muzeus-account-nav { display: flex; align-items: center; gap: 18px; }
++.account-link,.logout-link { color: #ddd; text-decoration: none; font-size: 13px; }
++.account-link:hover,.logout-link:hover { color: var(--zeus-gold-light); }
++.muzeus-toggler { width: 44px; padding: 8px; margin-left: auto; border: 1px solid var(--zeus-line); border-radius: 0; }
++.muzeus-toggler span { display: block; height: 2px; margin: 5px 0; background: var(--zeus-gold-light); }
++.muzeus-offcanvas { color: var(--zeus-text); background: #0c1016; border-left: 1px solid var(--zeus-line); }
++.mobile-nav { display: flex; flex-direction: column; }
++.mobile-nav a:not(.btn-zeus) { padding: 16px 4px; border-bottom: 1px solid rgba(255,255,255,.08); color: var(--zeus-text); text-decoration: none; font: 600 16px var(--font-title); }
++
++.btn-zeus,.btn-ghost { min-height: 48px; display: inline-flex; align-items: center; justify-content: center; padding: 12px 25px; border: 1px solid var(--zeus-gold); text-decoration: none; text-transform: uppercase; letter-spacing: .08em; font: 700 12px var(--font-title); cursor: pointer; }
++.btn-zeus { color: #17120a; background: linear-gradient(135deg,#f2d28c,#b88635); box-shadow: 0 10px 28px rgba(184,134,53,.2); }
++.btn-zeus:hover { color: #080604; background: linear-gradient(135deg,#ffe5a8,#d49d43); transform: translateY(-2px); }
++.btn-zeus--small { min-height: 38px; padding: 8px 16px; font-size: 10px; }
++.btn-ghost { color: var(--zeus-text); background: rgba(8,10,14,.5); border-color: rgba(255,255,255,.35); }
++.btn-ghost:hover { color: var(--zeus-gold-light); border-color: var(--zeus-gold); background: rgba(8,10,14,.78); }
++
++.muzeus-hero { position: relative; min-height: 690px; display: flex; align-items: center; background: #0b0e13 url("../images/muzeus-hero-v1.png") center center/cover no-repeat; }
++.hero-shade { position: absolute; inset: 0; background: linear-gradient(90deg,rgba(5,7,10,.96) 0%,rgba(5,7,10,.78) 32%,rgba(5,7,10,.2) 68%,rgba(5,7,10,.35) 100%),linear-gradient(0deg,#090b10 0%,transparent 34%); }
++.hero-content { position: relative; z-index: 1; padding-top: 30px; padding-bottom: 130px; }
++.hero-kicker,.eyebrow { color: var(--zeus-gold); font-size: 11px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
++.hero-content h1 { margin: 12px 0 10px; color: #f7f0df; font: 800 clamp(54px,8vw,108px)/.92 var(--font-title); letter-spacing: -.055em; text-shadow: 0 5px 35px #000; }
++.hero-content h1 span { color: transparent; -webkit-text-stroke: 1px var(--zeus-gold); text-shadow: 0 0 30px rgba(220,181,101,.22); }
++.hero-content p { max-width: 620px; margin: 24px 0 30px; color: #d0d0d0; font-size: 17px; line-height: 1.75; }
++.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
++.hero-status-wrap { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; }
++.hero-status { display: grid; grid-template-columns: 1.25fr repeat(3,1fr); background: rgba(12,15,20,.94); border: 1px solid var(--zeus-line); border-bottom: 0; backdrop-filter: blur(12px); }
++.hero-status > div { min-height: 94px; display: flex; flex-direction: column; justify-content: center; padding: 20px 28px; border-right: 1px solid rgba(255,255,255,.08); }
++.hero-status > div:last-child { border-right: 0; }
++.hero-status small { color: var(--zeus-muted); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
++.hero-status strong { margin-top: 5px; color: #fff; font: 600 17px var(--font-title); }
++.hero-status .status-state { flex-direction: row; align-items: center; justify-content: flex-start; gap: 14px; }
++.status-dot { width: 11px; height: 11px; flex: 0 0 auto; border-radius: 50%; background: #55d58b; box-shadow: 0 0 14px #55d58b; }
++
++.quick-links-section { background: #0d1016; border-bottom: 1px solid rgba(255,255,255,.06); }
++.quick-links { display: grid; grid-template-columns: repeat(3,1fr); padding-top: 0; padding-bottom: 0; }
++.quick-links > a { min-height: 116px; display: flex; align-items: center; gap: 18px; padding: 24px 30px; border-right: 1px solid rgba(255,255,255,.07); color: var(--zeus-text); text-decoration: none; }
++.quick-links > a:first-child { border-left: 1px solid rgba(255,255,255,.07); }
++.quick-links > a:hover { background: rgba(220,181,101,.055); }
++.quick-icon { color: var(--zeus-gold); font: 600 25px var(--font-title); opacity: .8; }
++.quick-links strong,.quick-links small { display: block; }
++.quick-links strong { font: 600 15px var(--font-title); }
++.quick-links small { margin-top: 6px; color: var(--zeus-muted); font-size: 12px; }
++
++.content-section { position: relative; padding: 80px 0 95px; background: radial-gradient(circle at 50% 0,rgba(67,83,103,.16),transparent 35%),#0a0d12; }
++.content-grid { display: grid; grid-template-columns: minmax(0,1.7fr) minmax(310px,.8fr); gap: 34px; align-items: start; }
++.section-heading,.side-panel-title { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
++.section-heading { padding-bottom: 18px; border-bottom: 1px solid var(--zeus-line); margin-bottom: 24px; }
++.section-heading h2 { margin: 5px 0 0; font: 600 30px var(--font-title); }
++.section-heading > a,.side-panel-title > a { color: var(--zeus-gold); font-size: 11px; letter-spacing: .08em; text-decoration: none; text-transform: uppercase; }
++.news-list { display: grid; gap: 16px; }
++.news-card { display: grid; grid-template-columns: 210px minmax(0,1fr); min-height: 180px; overflow: hidden; border: 1px solid rgba(255,255,255,.075); background: linear-gradient(135deg,#151a22,#10141a); }
++.news-card-image { display: block; min-height: 180px; overflow: hidden; background: #0e1218; }
++.news-card-image img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
++.news-card:hover .news-card-image img { transform: scale(1.04); }
++.news-card-image--fallback { display: grid; place-items: center; background: radial-gradient(circle,rgba(220,181,101,.13),transparent 50%),linear-gradient(135deg,#252d38,#0e1217); text-decoration: none; }
++.news-card-image--fallback span { color: var(--zeus-gold); font: 700 35px var(--font-title); opacity: .65; }
++.news-card-content { padding: 24px; }
++.news-meta { display: flex; align-items: center; gap: 12px; color: var(--zeus-muted); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
++.news-meta span { color: var(--zeus-gold); }
++.news-card h3 { margin: 12px 0 8px; font: 600 20px/1.35 var(--font-title); }
++.news-card h3 a { color: #f5f2eb; text-decoration: none; }
++.news-card h3 a:hover { color: var(--zeus-gold-light); }
++.news-card p { margin: 0 0 13px; color: var(--zeus-muted); font-size: 13px; line-height: 1.65; }
++.read-more { color: var(--zeus-gold); font-size: 12px; text-decoration: none; text-transform: uppercase; letter-spacing: .06em; }
++.read-more span { font-size: 18px; vertical-align: -1px; }
++.content-sidebar { display: grid; gap: 18px; }
++.side-panel { padding: 26px; border: 1px solid rgba(255,255,255,.08); background: linear-gradient(150deg,#171c24,#0f1319); box-shadow: 0 16px 50px rgba(0,0,0,.16); }
++.side-panel h3 { margin: 5px 0 16px; font: 600 21px var(--font-title); }
++.side-panel p { color: var(--zeus-muted); font-size: 13px; }
++.login-panel form { display: grid; gap: 8px; }
++.login-panel label { margin-top: 5px; color: #c7c7c7; font-size: 11px; text-transform: uppercase; letter-spacing: .07em; }
++.login-panel .form-control,.auth-card .form-control { min-height: 46px; color: #eee; background: #0b0e13; border: 1px solid rgba(255,255,255,.12); border-radius: 0; }
++.login-panel .form-control:focus,.auth-card .form-control:focus { color: #fff; background: #0b0e13; border-color: var(--zeus-gold); box-shadow: 0 0 0 .18rem rgba(220,181,101,.12); }
++.side-text-link { display: block; margin-top: 16px; color: var(--zeus-muted); text-align: center; font-size: 12px; text-decoration: none; }
++.side-text-link:hover { color: var(--zeus-gold-light); }
++.mini-ranking { list-style: none; margin: 18px 0 0; padding: 0; }
++.mini-ranking li { min-height: 58px; display: grid; grid-template-columns: 26px 34px minmax(0,1fr) auto; gap: 10px; align-items: center; border-top: 1px solid rgba(255,255,255,.07); }
++.mini-ranking img,.class-icon { width: 28px; height: 28px; object-fit: contain; }
++.rank-position { color: var(--zeus-gold); font: 600 14px var(--font-title); }
++.rank-name strong,.rank-name small,.rank-value strong,.rank-value small { display: block; }
++.rank-name strong { font-size: 13px; }.rank-name small,.rank-value small { color: var(--zeus-muted); font-size: 9px; text-transform: uppercase; }
++.rank-value { text-align: right; }.rank-value strong { color: var(--zeus-gold-light); font-size: 13px; }
++.event-list { margin-top: 16px; }
++.event-row { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 12px 0; border-top: 1px solid rgba(255,255,255,.07); }
++.event-row strong,.event-row small { display: block; }.event-row strong { font-size: 13px; }.event-row small { margin-top: 3px; color: var(--zeus-muted); font-size: 10px; }
++.event-countdown { color: var(--zeus-gold-light); font: 600 12px var(--font-title); white-space: nowrap; }
++.empty-state { padding: 22px; color: var(--zeus-muted); border: 1px dashed rgba(255,255,255,.12); text-align: center; }
++
++.site-section { min-height: 620px; padding: 70px 0 90px; background: radial-gradient(circle at 50% 0,rgba(77,90,110,.16),transparent 32%),#0a0d12; }
++.page-hero-small { padding: 56px 0 44px; text-align: center; background: linear-gradient(rgba(4,6,9,.72),rgba(8,10,14,.94)),url("../images/muzeus-hero-v1.png") center 42%/cover; border-bottom: 1px solid var(--zeus-line); }
++.page-hero-small h1 { margin: 8px 0 0; font: 700 clamp(32px,5vw,54px) var(--font-title); }
++.mu-panel,.auth-card { color: var(--zeus-text); background: linear-gradient(145deg,#171c24,#10141a); border: 1px solid rgba(255,255,255,.09); box-shadow: 0 22px 60px rgba(0,0,0,.28); }
++.mu-panel { padding: clamp(20px,4vw,40px); }
++.auth-card { max-width: 560px; margin: 0 auto; padding: clamp(24px,5vw,44px); }
++.auth-card h2,.mu-panel h2 { font-family: var(--font-title); }
++.auth-card a { color: var(--zeus-gold); }
++.mu-panel .table { --bs-table-bg: transparent; --bs-table-color: #e8e8e8; --bs-table-border-color: rgba(255,255,255,.1); }
++.mu-panel .table thead th { color: var(--zeus-gold-light); background: rgba(220,181,101,.08); font: 600 11px var(--font-title); letter-spacing: .06em; text-transform: uppercase; }
++.mu-panel .table-striped > tbody > tr:nth-of-type(odd) > * { --bs-table-accent-bg: rgba(255,255,255,.025); color: #e8e8e8; }
++.mu-panel .btn-primary,.mu-panel .btn-outline-primary { border-radius: 0; }
++.mu-panel .btn-primary { color: #17120a; background: var(--zeus-gold); border-color: var(--zeus-gold); }
++.mu-panel .btn-outline-primary { color: var(--zeus-gold-light); border-color: rgba(220,181,101,.5); }
++.mu-panel .btn-outline-primary:hover { color: #17120a; background: var(--zeus-gold); }
++.news-content { color: #d0d0d0; line-height: 1.8; }.news-content img { max-width: 100%; height: auto; display: block; margin: 1rem auto; }
++.download-card { height: 100%; padding: 30px; border: 1px solid rgba(255,255,255,.09); background: rgba(255,255,255,.025); }
++.download-card h3 { font: 600 21px var(--font-title); }.download-card p { color: var(--zeus-muted); }
++
++.muzeus-footer { padding: 54px 0 18px; color: var(--zeus-muted); background: #07090d; border-top: 1px solid var(--zeus-line); }
++.footer-grid { display: grid; grid-template-columns: 1.5fr 1fr .6fr; gap: 40px; align-items: start; }
++.footer-brand { color: var(--zeus-gold-light); font: 700 26px var(--font-title); text-transform: uppercase; }.footer-grid p { max-width: 440px; margin: 10px 0 0; font-size: 12px; line-height: 1.65; }
++.footer-links { display: grid; grid-template-columns: 1fr 1fr; gap: 11px 20px; }.footer-links a { color: #d0d0d0; font-size: 12px; text-decoration: none; }.footer-links a:hover { color: var(--zeus-gold-light); }
++.footer-time span,.footer-time strong { display: block; }.footer-time span { font-size: 10px; text-transform: uppercase; letter-spacing: .12em; }.footer-time strong { margin-top: 5px; color: var(--zeus-gold-light); font: 600 20px var(--font-title); }
++.footer-bottom { display: flex; justify-content: space-between; gap: 20px; margin-top: 40px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.07); font-size: 10px; }
++
++@media (max-width: 991.98px) {
++  .top-navbar,.muzeus-nav-row { min-height: 72px; }.muzeus-hero { min-height: 650px; background-position: 63% center; }.hero-content { padding-bottom: 150px; }
++  .hero-status { grid-template-columns: 1fr 1fr; }.hero-status > div { min-height: 75px; padding: 13px 18px; }.hero-status > div:nth-child(2) { border-right: 0; }.hero-status > div:nth-child(-n+2) { border-bottom: 1px solid rgba(255,255,255,.08); }
++  .quick-links { grid-template-columns: 1fr; }.quick-links > a,.quick-links > a:first-child { border: 0; border-bottom: 1px solid rgba(255,255,255,.07); }
++  .content-grid { grid-template-columns: 1fr; }.content-sidebar { grid-template-columns: 1fr 1fr; }.login-panel { grid-row: span 2; }
++  .footer-grid { grid-template-columns: 1fr 1fr; }.footer-time { grid-column: span 2; }
++}
++
++@media (max-width: 767.98px) {
++  .brand-copy strong { font-size: 18px; }.muzeus-hero { min-height: 660px; background-position: 68% center; }.hero-shade { background: linear-gradient(90deg,rgba(5,7,10,.94),rgba(5,7,10,.58)),linear-gradient(0deg,#090b10 0%,transparent 48%); }
++  .hero-content { padding-top: 15px; padding-bottom: 175px; }.hero-content h1 { font-size: 53px; }.hero-content p { font-size: 14px; line-height: 1.65; }.hero-actions { flex-direction: column; align-items: stretch; }.hero-actions a { width: 100%; }
++  .hero-status small { font-size: 8px; }.hero-status strong { font-size: 13px; }.content-section { padding: 55px 0; }.content-sidebar { grid-template-columns: 1fr; }.login-panel { grid-row: auto; }
++  .news-card { grid-template-columns: 1fr; }.news-card-image { min-height: 180px; max-height: 230px; }.section-heading h2 { font-size: 25px; }.footer-grid { grid-template-columns: 1fr; }.footer-time { grid-column: auto; }.footer-bottom { flex-direction: column; }
+ }
+diff --git a/web/public/assets/js/custom.js b/web/public/assets/js/custom.js
+index 350fb56..3825d82 100644
+--- a/web/public/assets/js/custom.js
++++ b/web/public/assets/js/custom.js
+@@ -8,7 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
+   const userTimeEl = document.getElementById('user-time');
+   const serverTimeZone = serverTimeEl?.dataset?.tz;
+   const fallbackTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+-  const serverFormatter = new Intl.DateTimeFormat('es-ES', {
++  const serverFormatter = new Intl.DateTimeFormat('pt-BR', {
+     timeZone: serverTimeZone || fallbackTimeZone,
+     hour: '2-digit',
+     minute: '2-digit',
+@@ -33,7 +33,7 @@ document.addEventListener('DOMContentLoaded', () => {
+ 
+   const countdownEls = Array.from(document.querySelectorAll('[data-countdown]'));
+   const formatCountdown = (totalSeconds) => {
+-    if (totalSeconds <= 0) return 'En curso';
++    if (totalSeconds <= 0) return 'Em andamento';
+     const hours = Math.floor(totalSeconds / 3600);
+     const minutes = Math.floor((totalSeconds % 3600) / 60);
+     const seconds = totalSeconds % 60;
+diff --git a/web/public/css/app.css b/web/public/css/app.css
+index 866e1ed..39df37c 100644
+--- a/web/public/css/app.css
++++ b/web/public/css/app.css
+@@ -738,6 +738,428 @@ button {
+   }
+ }
+ 
++/* MuZeus admin theme */
++:root {
++  --bg: #090a0d;
++  --card: #12151b;
++  --text: #f1eee7;
++  --muted: #9ba2ad;
++  --accent: #d5a84a;
++  --accent-soft: rgba(213, 168, 74, 0.14);
++  --danger: #ef6b73;
++  --line: #282c35;
++}
++
++body {
++  min-height: 100vh;
++  background:
++    radial-gradient(circle at 15% -10%, rgba(213, 168, 74, 0.12), transparent 34rem),
++    linear-gradient(180deg, #0d0f13 0, #08090b 100%);
++}
++
++.site-header {
++  position: sticky;
++  top: 0;
++  z-index: 100;
++  background: rgba(8, 9, 12, 0.94);
++  border-bottom: 1px solid rgba(213, 168, 74, 0.25);
++  backdrop-filter: blur(14px);
++  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.28);
++}
++
++.header-row {
++  min-height: 72px;
++}
++
++.logo {
++  display: inline-flex;
++  align-items: center;
++  gap: 11px;
++  color: #f5d788;
++  text-decoration: none;
++  letter-spacing: 0.04em;
++}
++
++.logo-mark {
++  display: grid;
++  width: 38px;
++  height: 38px;
++  place-items: center;
++  border: 1px solid #c99a3b;
++  border-radius: 10px;
++  background: linear-gradient(145deg, #2a2113, #0e1014);
++  color: #f4d783;
++  font-family: Georgia, serif;
++  font-size: 15px;
++  box-shadow: inset 0 0 16px rgba(213, 168, 74, 0.12);
++}
++
++.logo small {
++  display: block;
++  margin-top: 2px;
++  color: #858b95;
++  font-size: 10px;
++  font-weight: 500;
++  letter-spacing: 0.13em;
++  text-transform: uppercase;
++}
++
++.nav {
++  display: flex;
++  align-items: center;
++  flex-wrap: wrap;
++  gap: 6px;
++}
++
++.nav a {
++  margin: 0;
++  padding: 9px 11px;
++  border-radius: 7px;
++  color: #d5d7dc;
++  transition: color 0.18s ease, background 0.18s ease;
++}
++
++.nav a:hover {
++  background: var(--accent-soft);
++  color: #f3d27c;
++}
++
++.nav .nav-exit {
++  border: 1px solid #3a3030;
++  color: #efb0b4;
++}
++
++.admin-main {
++  padding-top: 30px;
++  padding-bottom: 48px;
++}
++
++.card {
++  border-color: var(--line);
++  border-radius: 14px;
++  background: linear-gradient(145deg, rgba(21, 24, 30, 0.98), rgba(15, 17, 22, 0.98));
++  box-shadow: 0 18px 55px rgba(0, 0, 0, 0.25);
++}
++
++.card > .row-between:first-child {
++  margin-bottom: 22px;
++  padding-bottom: 18px;
++  border-bottom: 1px solid var(--line);
++}
++
++h2,
++h3 {
++  margin-top: 0;
++}
++
++h2 {
++  margin-bottom: 0;
++  font-family: Georgia, "Times New Roman", serif;
++  font-size: clamp(25px, 3vw, 34px);
++  font-weight: 500;
++  color: #f5f0e4;
++}
++
++.eyebrow {
++  display: block;
++  margin-bottom: 6px;
++  color: #cfa64f;
++  font-size: 10px;
++  font-weight: 700;
++  letter-spacing: 0.16em;
++  text-transform: uppercase;
++}
++
++.admin-links {
++  display: flex;
++  flex-wrap: wrap;
++  justify-content: flex-end;
++  gap: 7px;
++}
++
++.admin-links a {
++  min-height: 34px;
++  padding: 7px 10px;
++  border: 1px solid #343945;
++  border-radius: 7px;
++  background: #15181e;
++  color: #d7b866;
++}
++
++.admin-links a:hover {
++  border-color: #8d7138;
++  background: rgba(213, 168, 74, 0.1);
++}
++
++.admin-links a + a::before {
++  display: none;
++}
++
++input,
++textarea,
++select {
++  width: 100%;
++  min-height: 42px;
++  border-color: #343945;
++  background: #0c0e12;
++}
++
++input:focus,
++textarea:focus,
++select:focus {
++  outline: none;
++  border-color: #b98c35;
++  box-shadow: 0 0 0 3px rgba(213, 168, 74, 0.1);
++}
++
++input[readonly] {
++  color: #a9adb5;
++  background: #15171c;
++}
++
++button {
++  min-height: 42px;
++  padding-inline: 18px;
++  background: linear-gradient(180deg, #e0b95e, #b98731);
++  color: #171108;
++  box-shadow: 0 8px 22px rgba(185, 135, 49, 0.18);
++}
++
++button:hover {
++  filter: brightness(1.08);
++}
++
++.alert {
++  border-radius: 9px;
++}
++
++.alert.info {
++  border-color: rgba(83, 159, 214, 0.55);
++  background: rgba(83, 159, 214, 0.1);
++  color: #c3ddf1;
++}
++
++.alert.warning {
++  border-color: rgba(213, 168, 74, 0.65);
++  background: var(--accent-soft);
++  color: #ead7a8;
++}
++
++.admin-form {
++  gap: 18px;
++}
++
++.form-section {
++  padding: 17px;
++  border: 1px solid var(--line);
++  border-radius: 11px;
++  background: rgba(8, 10, 13, 0.4);
++}
++
++.form-section h3 {
++  margin-bottom: 14px;
++  color: #d9ba70;
++  font-size: 15px;
++  letter-spacing: 0.03em;
++}
++
++.form-grid {
++  display: grid;
++  grid-template-columns: repeat(2, minmax(0, 1fr));
++  gap: 14px;
++}
++
++.form-grid-4 {
++  grid-template-columns: repeat(4, minmax(0, 1fr));
++}
++
++.form-field {
++  display: flex;
++  min-width: 0;
++  flex-direction: column;
++  gap: 7px;
++}
++
++.form-field label {
++  color: #c9cbd0;
++  font-size: 12px;
++  font-weight: 600;
++}
++
++.form-field small {
++  color: var(--muted);
++  font-size: 11px;
++}
++
++.checkbox {
++  display: flex;
++  align-items: center;
++  gap: 10px;
++}
++
++.checkbox input[type="checkbox"] {
++  width: 18px;
++  min-height: 18px;
++  margin: 0;
++  accent-color: var(--accent);
++}
++
++.toggle-row {
++  padding: 13px;
++  border: 1px solid #373d48;
++  border-radius: 9px;
++  background: #0c0e12;
++  cursor: pointer;
++}
++
++.toggle-row > span {
++  display: flex;
++  flex-direction: column;
++  gap: 3px;
++}
++
++.toggle-row small,
++.block-expire-field small {
++  color: var(--muted);
++  font-size: 11px;
++}
++
++.block-expire-field {
++  margin-top: 14px;
++}
++
++.actions .action-link {
++  display: inline-flex;
++  align-items: center;
++  min-height: 32px;
++  padding: 6px 10px;
++  border: 1px solid #3c414c;
++  border-radius: 7px;
++  background: #15181e;
++  color: #e1c16e;
++  font-size: 12px;
++  font-weight: 600;
++  text-decoration: none;
++  white-space: nowrap;
++}
++
++.actions .action-link:hover {
++  border-color: #b88a34;
++  background: rgba(213, 168, 74, 0.12);
++  color: #f5d684;
++}
++
++.actions .action-link.inventory {
++  color: #b8d8ef;
++}
++
++.actions .inline-action-form {
++  display: inline-flex;
++  width: auto;
++  margin: 0;
++}
++
++.actions button.action-link {
++  min-height: 32px;
++  padding: 6px 10px;
++  border: 1px solid rgba(239, 107, 115, 0.42);
++  background: rgba(239, 107, 115, 0.08);
++  color: #f2a1a7;
++  box-shadow: none;
++  font-family: inherit;
++}
++
++.actions button.action-link:hover {
++  border-color: #ef6b73;
++  background: rgba(239, 107, 115, 0.16);
++  color: #ffd0d3;
++  filter: none;
++}
++
++.secondary-link {
++  display: inline-flex;
++  min-height: 42px;
++  align-items: center;
++  padding: 9px 15px;
++  border: 1px solid #3b404b;
++  border-radius: 7px;
++  background: #15181e;
++}
++
++.status-pill {
++  padding: 3px 9px;
++  border-radius: 999px;
++  font-size: 11px;
++  font-weight: 700;
++}
++
++.status-pill.online {
++  background: rgba(60, 190, 125, 0.15);
++  color: #7ee0a8;
++}
++
++.status-pill.offline {
++  background: rgba(125, 134, 148, 0.14);
++  color: #b5bbc4;
++}
++
++.table {
++  overflow: hidden;
++  border: 1px solid var(--line);
++  border-radius: 9px;
++  background: rgba(8, 10, 13, 0.34);
++}
++
++.table th {
++  color: #d6b765;
++  font-size: 11px;
++  letter-spacing: 0.08em;
++  text-transform: uppercase;
++}
++
++.table tr:hover td {
++  background: rgba(213, 168, 74, 0.04);
++}
++
++.card-sub {
++  border-color: var(--line);
++  background: #0e1116;
++}
++
++.site-footer {
++  border-top: 1px solid #20242b;
++  color: #777e89;
++  text-align: center;
++}
++
++.site-footer strong {
++  color: #b99a56;
++}
++
++@media (max-width: 780px) {
++  .header-row,
++  .row-between {
++    align-items: flex-start;
++    flex-direction: column;
++  }
++
++  .nav,
++  .admin-links {
++    width: 100%;
++    justify-content: flex-start;
++  }
++
++  .form-grid,
++  .form-grid-4 {
++    grid-template-columns: 1fr;
++  }
++
++  .table {
++    display: block;
++    overflow-x: auto;
++  }
++}
++
+ .cfg-sections {
+   display: flex;
+   flex-direction: column;
+diff --git a/web/public/js/inventory-editor.js b/web/public/js/inventory-editor.js
+index c51e559..5ce1525 100644
+--- a/web/public/js/inventory-editor.js
++++ b/web/public/js/inventory-editor.js
+@@ -14,6 +14,11 @@
+   const hexInput = document.getElementById('inventory-hex');
+   const equipCols = 4;
+   const equipRows = 3;
++  const maxItemType = 32;
++  const maxItemSection = 16;
++  const maxItemTypeEx = 512;
++  const maxItemVanilla = maxItemSection * maxItemType;
++  const maxItemExPerSection = maxItemTypeEx - maxItemType;
+   const frameMeta = {
+     inventory: {
+       frameW: 237,
+@@ -81,6 +86,31 @@
+     occupancy: Array.from({ length: cols * rows }).map(() => null)
+   };
+ 
++  function getItemImageUrl(item) {
++    if (item.section === 13 && [37, 38, 39].includes(item.index)) {
++      return `/assets/items/13/${item.index}.png`;
++    }
++    return `/assets/items/${item.section}/${item.index}.jpg`;
++  }
++
++  function getItemCode(section, index) {
++    if (index < maxItemType) return section * maxItemType + index;
++    return maxItemVanilla + section * maxItemExPerSection + (index - maxItemType);
++  }
++
++  function splitItemCode(itemCode) {
++    if (itemCode < maxItemVanilla) {
++      return {
++        section: Math.floor(itemCode / maxItemType),
++        index: itemCode % maxItemType
++      };
++    }
++    return {
++      section: Math.floor((itemCode - maxItemVanilla) / maxItemExPerSection),
++      index: ((itemCode - maxItemVanilla) % maxItemExPerSection) + maxItemType
++    };
++  }
++
+   function setMessage(text, type) {
+     const box = root.querySelector('.editor-message');
+     if (!box) return;
+@@ -120,8 +150,7 @@
+   function decodeItem(bytes) {
+     if (!bytes || bytes.length < 10 || isEmptyItem(bytes)) return null;
+     const itemIndex = bytes[0] | ((bytes[9] & 0xf0) * 32) | ((bytes[7] & 0x80) * 2);
+-    const section = Math.floor(itemIndex / 32);
+-    const index = itemIndex % 32;
++    const { section, index } = splitItemCode(itemIndex);
+     const def = itemDefsMap.get(`${section}:${index}`);
+     const level = (bytes[1] / 8) & 15;
+     const durability = bytes[2];
+@@ -147,7 +176,7 @@
+   }
+ 
+   function encodeItem(item) {
+-    const itemIndex = item.section * 32 + item.index;
++    const itemIndex = getItemCode(item.section, item.index);
+     const bytes = new Uint8Array(10).fill(0xff);
+     bytes[0] = itemIndex & 0xff;
+     bytes[1] = (item.level & 0x0f) * 8;
+@@ -165,7 +194,9 @@
+     if (item.add > 3) bytes[7] |= 0x40;
+     bytes[7] |= item.excellent & 0x3f;
+     bytes[8] = 0;
+-    bytes[9] = ((itemIndex & 0x1e0) >> 5) & 0xff;
++    // Mesmo formato de DBItemByteConvert do GameServer:
++    // nibble alto = bits 9-12 do indice completo; nibble baixo = secao.
++    bytes[9] = (((itemIndex >> 9) & 0x0f) << 4) | (item.section & 0x0f);
+     return bytes;
+   }
+ 
+@@ -378,7 +409,7 @@
+       el.style.width = `${def.width * cellSize}px`;
+       el.style.height = `${def.height * cellSize}px`;
+       const img = document.createElement('img');
+-      img.src = `/assets/items/${item.section}/${item.index}.jpg`;
++      img.src = getItemImageUrl(item);
+       img.alt = item.def?.name || 'Item';
+       img.onerror = () => {
+         img.src = '/assets/inventory/unknownItem.jpg';
+@@ -398,7 +429,7 @@
+         if (item.id === selectedItemId) el.classList.add('selected');
+         el.dataset.itemId = String(item.id);
+         const img = document.createElement('img');
+-        img.src = `/assets/items/${item.section}/${item.index}.jpg`;
++        img.src = getItemImageUrl(item);
+         img.alt = item.def?.name || 'Item';
+         img.onerror = () => {
+           img.src = '/assets/inventory/unknownItem.jpg';
+diff --git a/web/public/js/shop-editor.js b/web/public/js/shop-editor.js
+index 836d167..628d630 100644
+--- a/web/public/js/shop-editor.js
++++ b/web/public/js/shop-editor.js
+@@ -29,6 +29,13 @@
+     occupancy: Array.from({ length: cols * rows }).map(() => null)
+   };
+ 
++  function getItemImageUrl(item) {
++    if (item.section === 13 && [37, 38, 39].includes(item.index)) {
++      return `/assets/items/13/${item.index}.png`;
++    }
++    return `/assets/items/${item.section}/${item.index}.jpg`;
++  }
++
+   function defaultHeader() {
+     return [
+       '//==============================================================',
+@@ -253,7 +260,7 @@
+       el.style.width = `${def.width * cellSize}px`;
+       el.style.height = `${def.height * cellSize}px`;
+       const img = document.createElement('img');
+-      img.src = `/assets/items/${item.section}/${item.index}.jpg`;
++      img.src = getItemImageUrl(item);
+       img.alt = item.def?.name || 'Item';
+       img.onerror = () => {
+         img.src = '/assets/inventory/unknownItem.jpg';
+diff --git a/web/server.js b/web/server.js
+index 48d1718..665ebc9 100644
+--- a/web/server.js
++++ b/web/server.js
+@@ -30,7 +30,8 @@ const {
+   EDITOR_API_URL = 'http://mu-editor:8090',
+   EDITOR_MAX_BACKUPS = '5',
+   EDITOR_MAX_SNAPSHOTS = '5',
+-  DOWNLOADS_CONFIG_PATH = ''
++  DOWNLOADS_CONFIG_PATH = '',
++  LAUNCHER_UPDATES_PATH = ''
+ } = process.env;
+ 
+ const trustProxyEnabled = String(TRUST_PROXY).toLowerCase() === '1' || String(TRUST_PROXY).toLowerCase() === 'true';
+@@ -45,6 +46,9 @@ const editorMaxSnapshots = Number.parseInt(EDITOR_MAX_SNAPSHOTS, 10) || 5;
+ const downloadsConfigPath = DOWNLOADS_CONFIG_PATH
+   ? path.resolve(DOWNLOADS_CONFIG_PATH)
+   : path.join(__dirname, 'config', 'downloads.json');
++const launcherUpdatesPath = LAUNCHER_UPDATES_PATH
++  ? path.resolve(LAUNCHER_UPDATES_PATH)
++  : '';
+ 
+ const pool = mysql.createPool({
+   host: DB_HOST,
+@@ -65,6 +69,33 @@ app.use(helmet({
+ app.set('trust proxy', trustProxyEnabled ? 1 : false);
+ app.use(express.json({ limit: '1mb' }));
+ app.use(express.urlencoded({ extended: false }));
++
++if (launcherUpdatesPath) {
++  const manifestPath = path.join(launcherUpdatesPath, 'manifest.json');
++  const launcherPackagePath = path.join(launcherUpdatesPath, 'MuZeus-Launcher-AutoUpdate.zip');
++  const fullClientPackagePath = path.join(launcherUpdatesPath, 'MuZeus-Cliente-Completo.zip');
++  const launcherObjectsPath = path.join(launcherUpdatesPath, 'objects');
++
++  app.get('/launcher/manifest.json', (req, res) => {
++    res.set('Cache-Control', 'no-store, no-cache, must-revalidate');
++    return res.sendFile(manifestPath);
++  });
++  app.get('/launcher/MuZeus-Launcher-AutoUpdate.zip', (req, res) => {
++    res.set('Cache-Control', 'no-store');
++    return res.download(launcherPackagePath, 'MuZeus-Launcher-AutoUpdate.zip');
++  });
++  app.get('/launcher/MuZeus-Cliente-Completo.zip', (req, res) => {
++    res.set('Cache-Control', 'no-store');
++    return res.download(fullClientPackagePath, 'MuZeus-Cliente-Completo.zip');
++  });
++  app.use('/launcher/objects', express.static(launcherObjectsPath, {
++    fallthrough: false,
++    immutable: true,
++    maxAge: '365d',
++    dotfiles: 'deny'
++  }));
++}
++
+ app.use(express.static('public'));
+ app.set('view engine', 'ejs');
+ 
+@@ -740,7 +771,7 @@ async function verifyTurnstile(token, remoteIp) {
+ app.use((req, res, next) => {
+   res.locals.turnstileSiteKey = TURNSTILE_SITE_KEY;
+   res.locals.session = req.session;
+-  res.locals.appName = 'MuLinux';
++  res.locals.appName = 'MuZeus';
+   res.locals.year = new Date().getFullYear();
+   res.locals.timeZone = resolvedTimeZone;
+   res.locals.assetsVersion = resolvedAssetVersion;
+@@ -772,7 +803,7 @@ app.get('/', async (req, res) => {
+   const timeOptions = resolvedTimeZone
+     ? { hour12: false, timeZone: resolvedTimeZone }
+     : { hour12: false };
+-  const serverTime = new Date().toLocaleTimeString('es-ES', timeOptions);
++  const serverTime = new Date().toLocaleTimeString('pt-BR', timeOptions);
+   const eventConfig = loadEventConfig();
+   const now = new Date();
+   const events = (eventConfig.events || []).map((ev) => {
+@@ -782,7 +813,7 @@ app.get('/', async (req, res) => {
+     return {
+       name: ev.name,
+       nextAt: nextAt.toISOString(),
+-      nextTime: nextAt.toLocaleTimeString('es-ES', {
++      nextTime: nextAt.toLocaleTimeString('pt-BR', {
+         hour: '2-digit',
+         minute: '2-digit',
+         hour12: false,
+@@ -792,32 +823,32 @@ app.get('/', async (req, res) => {
+     };
+   }).filter(Boolean);
+ 
+-  res.render('home', { news, ranking: rankingView, playersOnline, serverTime, events, page: 'home', pageTitle: 'MuLinux - Inicio' });
++  res.render('home', { news, ranking: rankingView, playersOnline, serverTime, events, page: 'home', pageTitle: 'MuZeus - Início' });
+ });
+ 
+ app.get('/register', (req, res) => {
+-  res.render('register', { error: null, page: 'register', pageTitle: 'MuLinux - Registro' });
++  res.render('register', { error: null, page: 'register', pageTitle: 'MuZeus - Criar conta' });
+ });
+ 
+ app.post('/register', authLimiter, async (req, res) => {
+   const { account, password, confirm, email, name } = req.body;
+ 
+   if (!account || !password || !confirm || !email) {
+-    return res.render('register', { error: 'Completa todos los campos.', page: 'register', pageTitle: 'MuLinux - Registro' });
++    return res.render('register', { error: 'Preencha todos os campos obrigatórios.', page: 'register', pageTitle: 'MuZeus - Criar conta' });
+   }
+ 
+   if (!/^[a-zA-Z0-9]{4,10}$/.test(account)) {
+-    return res.render('register', { error: 'El usuario debe tener 4-10 caracteres alfanumericos.', page: 'register', pageTitle: 'MuLinux - Registro' });
++    return res.render('register', { error: 'O usuário deve ter entre 4 e 10 caracteres alfanuméricos.', page: 'register', pageTitle: 'MuZeus - Criar conta' });
+   }
+ 
+   if (password.length < 6 || password !== confirm) {
+-    return res.render('register', { error: 'La contrasena debe tener al menos 6 caracteres y coincidir.', page: 'register', pageTitle: 'MuLinux - Registro' });
++    return res.render('register', { error: 'A senha deve ter pelo menos 6 caracteres e as duas senhas devem ser iguais.', page: 'register', pageTitle: 'MuZeus - Criar conta' });
+   }
+ 
+   const turnstileToken = req.body['cf-turnstile-response'];
+   const turnstileOk = await verifyTurnstile(turnstileToken, req.ip);
+   if (!turnstileOk) {
+-    return res.render('register', { error: 'Captcha invalido. Intenta nuevamente.', page: 'register', pageTitle: 'MuLinux - Registro' });
++    return res.render('register', { error: 'Captcha inválido. Tente novamente.', page: 'register', pageTitle: 'MuZeus - Criar conta' });
+   }
+ 
+   const conn = await pool.getConnection();
+@@ -826,7 +857,7 @@ app.post('/register', authLimiter, async (req, res) => {
+     const [existing] = await conn.query('SELECT memb___id FROM MEMB_INFO WHERE memb___id = ? LIMIT 1', [account]);
+     if (existing.length > 0) {
+       await conn.rollback();
+-      return res.render('register', { error: 'La cuenta ya existe.', page: 'register', pageTitle: 'MuLinux - Registro' });
++      return res.render('register', { error: 'Esta conta já existe.', page: 'register', pageTitle: 'MuZeus - Criar conta' });
+     }
+ 
+     const membName = name && name.trim().length > 0 ? name.trim().slice(0, 10) : account;
+@@ -853,20 +884,20 @@ app.post('/register', authLimiter, async (req, res) => {
+     return res.redirect('/login');
+   } catch (err) {
+     await conn.rollback();
+-    return res.render('register', { error: 'Error al crear la cuenta.', page: 'register', pageTitle: 'MuLinux - Registro' });
++    return res.render('register', { error: 'Não foi possível criar a conta.', page: 'register', pageTitle: 'MuZeus - Criar conta' });
+   } finally {
+     conn.release();
+   }
+ });
+ 
+ app.get('/login', (req, res) => {
+-  res.render('login', { error: null, page: 'login', pageTitle: 'MuLinux - Login' });
++  res.render('login', { error: null, page: 'login', pageTitle: 'MuZeus - Entrar' });
+ });
+ 
+ app.post('/login', authLimiter, async (req, res) => {
+   const { account, password } = req.body;
+   if (!account || !password) {
+-    return res.render('login', { error: 'Completa usuario y contrasena.', page: 'login', pageTitle: 'MuLinux - Login' });
++    return res.render('login', { error: 'Informe o usuário e a senha.', page: 'login', pageTitle: 'MuZeus - Entrar' });
+   }
+ 
+   const [rows] = await pool.query(
+@@ -875,7 +906,7 @@ app.post('/login', authLimiter, async (req, res) => {
+   );
+ 
+   if (rows.length === 0) {
+-    return res.render('login', { error: 'Credenciales invalidas.', page: 'login', pageTitle: 'MuLinux - Login' });
++    return res.render('login', { error: 'Usuário ou senha inválidos.', page: 'login', pageTitle: 'MuZeus - Entrar' });
+   }
+ 
+   req.session.user = { id: account };
+@@ -906,7 +937,7 @@ app.get('/account', requireUser, async (req, res) => {
+     notice,
+     error,
+     page: 'account',
+-    pageTitle: 'MuLinux - Cuenta'
++    pageTitle: 'MuZeus - Minha conta'
+   });
+ });
+ 
+@@ -949,20 +980,20 @@ async function touchCooldown(accountId, charName, action) {
+ 
+ function formatCooldown(seconds) {
+   const mins = Math.ceil(seconds / 60);
+-  return `Espera ${mins} minuto(s) para volver a usar esta accion.`;
++  return `Aguarde ${mins} minuto(s) para usar esta ação novamente.`;
+ }
+ 
+ app.post('/account/character/:name/clear-inventory', requireUser, async (req, res) => {
+   const accountId = req.session.user.id;
+   const charName = String(req.params.name || '');
+   const offline = await ensureAccountOffline(accountId);
+-  if (!offline) return res.redirect('/account?err=La cuenta esta en linea. Desconectate para continuar.');
++  if (!offline) return res.redirect('/account?err=A conta está online. Desconecte-se do jogo para continuar.');
+ 
+   const [rows] = await pool.query(
+     'SELECT Name FROM `Character` WHERE AccountID = ? AND Name = ? LIMIT 1',
+     [accountId, charName]
+   );
+-  if (rows.length === 0) return res.redirect('/account?err=Personaje no encontrado.');
++  if (rows.length === 0) return res.redirect('/account?err=Personagem não encontrado.');
+ 
+   const cd = await checkCooldown(accountId, charName, 'clear_inventory');
+   if (!cd.ok) return res.redirect(`/account?err=${encodeURIComponent(formatCooldown(cd.remainingSeconds))}`);
+@@ -973,23 +1004,23 @@ app.post('/account/character/:name/clear-inventory', requireUser, async (req, re
+     [emptyInv, accountId, charName]
+   );
+   if (!result || result.affectedRows === 0) {
+-    return res.redirect('/account?err=No se pudo borrar el inventario. Intenta de nuevo.');
++    return res.redirect('/account?err=Não foi possível apagar o inventário. Tente novamente.');
+   }
+   await touchCooldown(accountId, charName, 'clear_inventory');
+-  return res.redirect(`/account?ok=Inventario de ${encodeURIComponent(charName)} borrado. Cooldown: ${ACTION_COOLDOWN_MINUTES} min.`);
++  return res.redirect(`/account?ok=Inventário de ${encodeURIComponent(charName)} apagado. Intervalo: ${ACTION_COOLDOWN_MINUTES} min.`);
+ });
+ 
+ app.post('/account/character/:name/move-home', requireUser, async (req, res) => {
+   const accountId = req.session.user.id;
+   const charName = String(req.params.name || '');
+   const offline = await ensureAccountOffline(accountId);
+-  if (!offline) return res.redirect('/account?err=La cuenta esta en linea. Desconectate para continuar.');
++  if (!offline) return res.redirect('/account?err=A conta está online. Desconecte-se do jogo para continuar.');
+ 
+   const [rows] = await pool.query(
+     'SELECT Name, Class FROM `Character` WHERE AccountID = ? AND Name = ? LIMIT 1',
+     [accountId, charName]
+   );
+-  if (rows.length === 0) return res.redirect('/account?err=Personaje no encontrado.');
++  if (rows.length === 0) return res.redirect('/account?err=Personagem não encontrado.');
+ 
+   const cd = await checkCooldown(accountId, charName, 'move_home');
+   if (!cd.ok) return res.redirect(`/account?err=${encodeURIComponent(formatCooldown(cd.remainingSeconds))}`);
+@@ -1005,10 +1036,10 @@ app.post('/account/character/:name/move-home', requireUser, async (req, res) =>
+     [target.map, target.x, target.y, accountId, charName]
+   );
+   if (!result || result.affectedRows === 0) {
+-    return res.redirect('/account?err=No se pudo mover el personaje. Intenta de nuevo.');
++    return res.redirect('/account?err=Não foi possível mover o personagem. Tente novamente.');
+   }
+   await touchCooldown(accountId, charName, 'move_home');
+-  return res.redirect(`/account?ok=Personaje ${encodeURIComponent(charName)} movido a zona segura. Cooldown: ${ACTION_COOLDOWN_MINUTES} min.`);
++  return res.redirect(`/account?ok=Personagem ${encodeURIComponent(charName)} movido para a zona segura. Intervalo: ${ACTION_COOLDOWN_MINUTES} min.`);
+ });
+ 
+ app.get('/rankings', async (req, res) => {
+@@ -1021,7 +1052,7 @@ app.get('/rankings', async (req, res) => {
+     { value: '', label: 'Todas' },
+     ...ACTIVE_CLASSES.map((id) => ({
+       value: String(id),
+-      label: CLASS_NAMES[id] || `Clase ${id}`
++      label: CLASS_NAMES[id] || `Classe ${id}`
+     }))
+   ];
+ 
+@@ -1043,7 +1074,7 @@ app.get('/rankings', async (req, res) => {
+       classOptions,
+       rows,
+       page: 'rankings',
+-      pageTitle: 'MuLinux - Rankings'
++      pageTitle: 'MuZeus - Rankings'
+     });
+   }
+ 
+@@ -1086,13 +1117,13 @@ app.get('/rankings', async (req, res) => {
+     classOptions,
+     rows: viewRows,
+     page: 'rankings',
+-    pageTitle: 'MuLinux - Rankings'
++    pageTitle: 'MuZeus - Rankings'
+   });
+ });
+ 
+ app.get('/download', (req, res) => {
+   const downloads = loadDownloadsConfig();
+-  res.render('download', { page: 'download', pageTitle: 'MuLinux - Descargas', downloads });
++  res.render('download', { page: 'download', pageTitle: 'MuZeus - Downloads', downloads });
+ });
+ 
+ app.get('/news', async (req, res) => {
+@@ -1101,13 +1132,13 @@ app.get('/news', async (req, res) => {
+     ...row,
+     excerpt: makeExcerpt(row.body)
+   }));
+-  res.render('news', { news, page: 'news', pageTitle: 'MuLinux - Noticias' });
++  res.render('news', { news, page: 'news', pageTitle: 'MuZeus - Notícias' });
+ });
+ 
+ app.get('/news/:id', async (req, res) => {
+   const [rows] = await pool.query('SELECT id, title, body, body_is_html, hide_title, created_at FROM web_news WHERE published = 1 AND id = ? LIMIT 1', [req.params.id]);
+   if (rows.length === 0) return res.redirect('/news');
+-  res.render('news_detail', { item: rows[0], page: 'news', pageTitle: `MuLinux - ${rows[0].title}` });
++  res.render('news_detail', { item: rows[0], page: 'news', pageTitle: `MuZeus - ${rows[0].title}` });
+ });
+ 
+ app.get('/admin/login', (req, res) => {
+@@ -1174,13 +1205,13 @@ app.post('/admin/downloads', requireAdmin, requireAdminPasswordChange, (req, res
+   const patchUrl = sanitizeDownloadUrl(rawPatch);
+ 
+   if (rawClient && !clientUrl) {
+-    return res.redirect(`/admin/downloads?err=${encodeURIComponent('URL de cliente invalida. Usa http(s):// o una ruta /downloads/...')}`);
++    return res.redirect(`/admin/downloads?err=${encodeURIComponent('URL do cliente inválida. Use http(s):// ou uma rota /downloads/...')}`);
+   }
+   if (rawPatch && !patchUrl) {
+-    return res.redirect(`/admin/downloads?err=${encodeURIComponent('URL de parches invalida. Usa http(s):// o una ruta /downloads/...')}`);
++    return res.redirect(`/admin/downloads?err=${encodeURIComponent('URL de patch inválida. Use http(s):// ou uma rota /downloads/...')}`);
+   }
+   saveDownloadsConfig({ clientUrl, clientSubtitle, patchUrl, patchSubtitle });
+-  return res.redirect(`/admin/downloads?ok=${encodeURIComponent('Links de descargas actualizados.')}`);
++  return res.redirect(`/admin/downloads?ok=${encodeURIComponent('Links de download atualizados.')}`);
+ });
+ 
+ app.get('/admin/accounts', requireAdmin, requireAdminPasswordChange, async (req, res) => {
+@@ -2012,7 +2043,7 @@ app.get('/admin/server-editor/api/characters', requireAdmin, requireAdminPasswor
+   }
+   const account = String(req.query?.account || '').trim();
+   if (!account) {
+-    return res.status(400).json({ error: 'Cuenta requerida.' });
++    return res.status(400).json({ error: 'Informe uma conta.' });
+   }
+   try {
+     const [rows] = await pool.query(
+@@ -2022,7 +2053,7 @@ app.get('/admin/server-editor/api/characters', requireAdmin, requireAdminPasswor
+     const characters = rows.map((row) => row.Name);
+     return res.json({ characters });
+   } catch (err) {
+-    return res.status(500).json({ error: 'No se pudieron cargar los personajes.' });
++    return res.status(500).json({ error: 'Não foi possível carregar os personagens.' });
+   }
+ });
+ 
+@@ -2047,7 +2078,7 @@ app.get('/admin/server-editor/api/accounts', requireAdmin, requireAdminPasswordC
+     const accounts = rows.map((row) => row.memb___id);
+     return res.json({ accounts });
+   } catch (err) {
+-    return res.status(500).json({ error: 'No se pudieron cargar las cuentas.' });
++    return res.status(500).json({ error: 'Não foi possível carregar as contas.' });
+   }
+ });
+ 
+@@ -2104,31 +2135,31 @@ app.post('/admin/accounts/new', requireAdmin, requireAdminPasswordChange, async
+   };
+ 
+   if (!validateAccountId(account)) {
+-    return res.render('admin_account_new', { error: 'El usuario debe tener 4-10 caracteres (letras, numeros o _).', form });
++    return res.render('admin_account_new', { error: 'O usuário deve ter de 4 a 10 caracteres (letras, números ou _).', form });
+   }
+   if (!validatePassword(password) || password !== confirm) {
+-    return res.render('admin_account_new', { error: 'La contrasena debe tener 4-10 caracteres y coincidir.', form });
++    return res.render('admin_account_new', { error: 'A senha deve ter de 4 a 10 caracteres e a confirmação deve ser igual.', form });
+   }
+   if (!validateName(name)) {
+-    return res.render('admin_account_new', { error: 'El nombre debe tener 4-10 caracteres (letras, numeros o _).', form });
++    return res.render('admin_account_new', { error: 'O nome deve ter de 4 a 10 caracteres (letras, números ou _).', form });
+   }
+   if (!validateCode(code)) {
+-    return res.render('admin_account_new', { error: 'El codigo debe tener 18 numeros.', form });
++    return res.render('admin_account_new', { error: 'O código deve ter 18 números.', form });
+   }
+   if (!validateEmail(email)) {
+-    return res.render('admin_account_new', { error: 'El email no es valido.', form });
++    return res.render('admin_account_new', { error: 'O e-mail informado não é válido.', form });
+   }
+   if (!accountLevelField.ok) {
+     return res.render('admin_account_new', { error: 'Account Level invalido (0-3).', form });
+   }
+   if (!accountExpire.ok) {
+-    return res.render('admin_account_new', { error: 'Fecha de expiracion invalida.', form });
++    return res.render('admin_account_new', { error: 'Data de expiração inválida.', form });
+   }
+   if (blocked && !blockExpire.ok) {
+-    return res.render('admin_account_new', { error: 'Fecha de bloqueo invalida.', form });
++    return res.render('admin_account_new', { error: 'Data de bloqueio invalida.', form });
+   }
+-  if (blocked && !blockExpire.value) {
+-    return res.render('admin_account_new', { error: 'Debes indicar fecha de bloqueo.', form });
++  if (blocked && blockExpire.value && new Date(blockExpire.value.replace(' ', 'T')).getTime() <= Date.now()) {
++    return res.render('admin_account_new', { error: 'A data final do bloqueio precisa estar no futuro.', form });
+   }
+ 
+   const conn = await pool.getConnection();
+@@ -2137,11 +2168,11 @@ app.post('/admin/accounts/new', requireAdmin, requireAdminPasswordChange, async
+     const [existing] = await conn.query('SELECT memb___id FROM MEMB_INFO WHERE memb___id = ? LIMIT 1', [account]);
+     if (existing.length > 0) {
+       await conn.rollback();
+-      return res.render('admin_account_new', { error: 'La cuenta ya existe.', form });
++      return res.render('admin_account_new', { error: 'Esta conta já existe.', form });
+     }
+ 
+     const accountExpireValue = accountExpire.value ? accountExpire.value : new Date();
+-    const blockExpireValue = blocked ? blockExpire.value : '1900-01-01 00:00:00';
++    const blockExpireValue = blocked ? (blockExpire.value || '2099-12-31 23:59:59') : '1900-01-01 00:00:00';
+ 
+     await conn.query(
+       `INSERT INTO MEMB_INFO
+@@ -2161,10 +2192,10 @@ app.post('/admin/accounts/new', requireAdmin, requireAdminPasswordChange, async
+     );
+ 
+     await conn.commit();
+-    return res.redirect(`/admin/accounts/${encodeURIComponent(account)}?ok=${encodeURIComponent('Cuenta creada')}`);
++    return res.redirect(`/admin/accounts/${encodeURIComponent(account)}?ok=${encodeURIComponent('Conta criada')}`);
+   } catch {
+     await conn.rollback();
+-    return res.render('admin_account_new', { error: 'No se pudo crear la cuenta.', form });
++    return res.render('admin_account_new', { error: 'Não foi possível criar a conta.', form });
+   } finally {
+     conn.release();
+   }
+@@ -2180,7 +2211,7 @@ app.get('/admin/accounts/:id', requireAdmin, requireAdminPasswordChange, async (
+     [accountId]
+   );
+   if (rows.length === 0) {
+-    return res.redirect('/admin/accounts?err=Cuenta no encontrada.');
++    return res.redirect('/admin/accounts?err=Conta não encontrada.');
+   }
+ 
+   const [chars] = await pool.query(
+@@ -2244,19 +2275,19 @@ app.post('/admin/accounts/:id', requireAdmin, requireAdminPasswordChange, async
+     [accountId]
+   );
+   if (rows.length === 0) {
+-    return res.redirect('/admin/accounts?err=Cuenta no encontrada.');
++    return res.redirect('/admin/accounts?err=Conta não encontrada.');
+   }
+ 
+   const offline = await ensureAccountOffline(accountId);
+   if (!offline) {
+-    return res.redirect(`/admin/accounts/${encodeURIComponent(accountId)}?err=${encodeURIComponent('La cuenta esta en linea. Desconectala para editar.')}`);
++    return res.redirect(`/admin/accounts/${encodeURIComponent(accountId)}?err=${encodeURIComponent('A conta está online. Desconecte-a para editar.')}`);
+   }
+ 
+   if (!validateName(name)) {
+-    return res.redirect(`/admin/accounts/${encodeURIComponent(accountId)}?err=${encodeURIComponent('Nombre invalido (4-10, letras/numeros/_).')}`);
++    return res.redirect(`/admin/accounts/${encodeURIComponent(accountId)}?err=${encodeURIComponent('Nome inválido (4 a 10 letras, números ou _).')}`);
+   }
+   if (!validateCode(code)) {
+-    return res.redirect(`/admin/accounts/${encodeURIComponent(accountId)}?err=${encodeURIComponent('Codigo invalido (18 numeros).')}`);
++    return res.redirect(`/admin/accounts/${encodeURIComponent(accountId)}?err=${encodeURIComponent('Código inválido: informe exatamente 18 números.')}`);
+   }
+   if (!validateEmail(email)) {
+     return res.redirect(`/admin/accounts/${encodeURIComponent(accountId)}?err=${encodeURIComponent('Email invalido.')}`);
+@@ -2266,17 +2297,17 @@ app.post('/admin/accounts/:id', requireAdmin, requireAdminPasswordChange, async
+   }
+   if (password) {
+     if (!validatePassword(password) || password !== confirm) {
+-      return res.redirect(`/admin/accounts/${encodeURIComponent(accountId)}?err=${encodeURIComponent('Contrasena invalida o no coincide.')}`);
++      return res.redirect(`/admin/accounts/${encodeURIComponent(accountId)}?err=${encodeURIComponent('A senha é inválida ou a confirmação não coincide.')}`);
+     }
+   }
+   if (!accountExpire.ok) {
+-    return res.redirect(`/admin/accounts/${encodeURIComponent(accountId)}?err=${encodeURIComponent('Fecha de expiracion invalida.')}`);
++    return res.redirect(`/admin/accounts/${encodeURIComponent(accountId)}?err=${encodeURIComponent('Data de expiração inválida.')}`);
+   }
+   if (blocked && !blockExpire.ok) {
+-    return res.redirect(`/admin/accounts/${encodeURIComponent(accountId)}?err=${encodeURIComponent('Fecha de bloqueo invalida.')}`);
++    return res.redirect(`/admin/accounts/${encodeURIComponent(accountId)}?err=${encodeURIComponent('Data de bloqueio invalida.')}`);
+   }
+-  if (blocked && !blockExpire.value) {
+-    return res.redirect(`/admin/accounts/${encodeURIComponent(accountId)}?err=${encodeURIComponent('Debes indicar fecha de bloqueo.')}`);
++  if (blocked && blockExpire.value && new Date(blockExpire.value.replace(' ', 'T')).getTime() <= Date.now()) {
++    return res.redirect(`/admin/accounts/${encodeURIComponent(accountId)}?err=${encodeURIComponent('A data final do bloqueio precisa estar no futuro.')}`);
+   }
+ 
+   const fields = [
+@@ -2295,7 +2326,7 @@ app.post('/admin/accounts/:id', requireAdmin, requireAdminPasswordChange, async
+     accountLevelField.value,
+     accountExpire.value ? accountExpire.value : rows[0].AccountExpireDate,
+     blocked ? 1 : 0,
+-    blocked ? blockExpire.value : '1900-01-01 00:00:00'
++    blocked ? (blockExpire.value || '2099-12-31 23:59:59') : '1900-01-01 00:00:00'
+   ];
+ 
+   if (password) {
+@@ -2307,7 +2338,7 @@ app.post('/admin/accounts/:id', requireAdmin, requireAdminPasswordChange, async
+ 
+   await pool.query(`UPDATE MEMB_INFO SET ${fields.join(', ')} WHERE memb___id = ?`, params);
+ 
+-  return res.redirect(`/admin/accounts/${encodeURIComponent(accountId)}?ok=${encodeURIComponent('Cuenta actualizada')}`);
++  return res.redirect(`/admin/accounts/${encodeURIComponent(accountId)}?ok=${encodeURIComponent(blocked ? 'Conta atualizada e bloqueio aplicado' : 'Conta atualizada')}`);
+ });
+ 
+ app.get('/admin/accounts/:id/characters/:name', requireAdmin, requireAdminPasswordChange, async (req, res) => {
+@@ -2325,7 +2356,7 @@ app.get('/admin/accounts/:id/characters/:name', requireAdmin, requireAdminPasswo
+     [accountId, charName]
+   );
+   if (rows.length === 0) {
+-    return res.redirect(`/admin/accounts/${encodeURIComponent(accountId)}?err=${encodeURIComponent('Personaje no encontrado.')}`);
++    return res.redirect(`/admin/accounts/${encodeURIComponent(accountId)}?err=${encodeURIComponent('Personagem não encontrado.')}`);
+   }
+ 
+   const character = {
+@@ -2346,17 +2377,19 @@ app.get('/admin/accounts/:id/characters/:name', requireAdmin, requireAdminPasswo
+     MapPosY: rows[0].MapPosY ?? 0,
+     MapDir: rows[0].MapDir ?? 0
+   };
+-  const classOptions = buildOptionsFromMap(CLASS_NAMES);
++  const classOptions = ACTIVE_CLASSES.map((id) => ({
++    value: id,
++    label: CLASS_NAMES[id]
++  }));
+   const mapOptions = buildOptionsFromMap(MAP_NAMES);
+   const typeOptions = [
+     { value: 0, label: 'Player' },
+     { value: 1, label: 'Banned' },
+-    { value: 32, label: 'GameMaster' }
++    { value: 32, label: 'GameMaster' },
++    { value: 40, label: 'Administrador' }
+   ];
+ 
+-  if (!CLASS_NAMES[character.Class]) {
+-    classOptions.unshift({ value: character.Class, label: `Clase ${character.Class}` });
+-  }
++  const unsupportedClass = !ACTIVE_CLASSES.includes(Number(character.Class));
+   if (!MAP_NAMES[character.MapNumber]) {
+     mapOptions.unshift({ value: character.MapNumber, label: `Mapa ${character.MapNumber}` });
+   }
+@@ -2367,6 +2400,7 @@ app.get('/admin/accounts/:id/characters/:name', requireAdmin, requireAdminPasswo
+     classOptions,
+     mapOptions,
+     typeOptions,
++    unsupportedClass,
+     notice,
+     error
+   });
+@@ -2383,7 +2417,7 @@ app.get('/admin/accounts/:id/characters/:name/inventory', requireAdmin, requireA
+     [accountId, charName]
+   );
+   if (rows.length === 0) {
+-    return res.redirect(`/admin/accounts/${encodeURIComponent(accountId)}?err=${encodeURIComponent('Personaje no encontrado.')}`);
++    return res.redirect(`/admin/accounts/${encodeURIComponent(accountId)}?err=${encodeURIComponent('Personagem não encontrado.')}`);
+   }
+ 
+   const inventoryHex = bufferToHex(rows[0].Inventory, 760);
+@@ -2405,7 +2439,7 @@ app.post('/admin/accounts/:id/characters/:name/inventory', requireAdmin, require
+ 
+   const offline = await ensureAccountOffline(accountId);
+   if (!offline) {
+-    return res.redirect(`/admin/accounts/${encodeURIComponent(accountId)}/characters/${encodeURIComponent(charName)}/inventory?err=${encodeURIComponent('La cuenta esta en linea. Desconectala para editar.')}`);
++    return res.redirect(`/admin/accounts/${encodeURIComponent(accountId)}/characters/${encodeURIComponent(charName)}/inventory?err=${encodeURIComponent('A conta está online. Desconecte-a para editar.')}`);
+   }
+ 
+   const [rows] = await pool.query(
+@@ -2413,7 +2447,7 @@ app.post('/admin/accounts/:id/characters/:name/inventory', requireAdmin, require
+     [accountId, charName]
+   );
+   if (rows.length === 0) {
+-    return res.redirect(`/admin/accounts/${encodeURIComponent(accountId)}?err=${encodeURIComponent('Personaje no encontrado.')}`);
++    return res.redirect(`/admin/accounts/${encodeURIComponent(accountId)}?err=${encodeURIComponent('Personagem não encontrado.')}`);
+   }
+ 
+   const parsed = normalizeHexInput(req.body.inventory_hex, 760);
+@@ -2437,7 +2471,7 @@ app.post('/admin/accounts/:id/characters/:name', requireAdmin, requireAdminPassw
+ 
+   const offline = await ensureAccountOffline(accountId);
+   if (!offline) {
+-    return res.redirect(`/admin/accounts/${encodeURIComponent(accountId)}/characters/${encodeURIComponent(charName)}?err=${encodeURIComponent('La cuenta esta en linea. Desconectala para editar.')}`);
++    return res.redirect(`/admin/accounts/${encodeURIComponent(accountId)}/characters/${encodeURIComponent(charName)}?err=${encodeURIComponent('A conta está online. Desconecte-a para editar.')}`);
+   }
+ 
+   const [rows] = await pool.query(
+@@ -2445,7 +2479,7 @@ app.post('/admin/accounts/:id/characters/:name', requireAdmin, requireAdminPassw
+     [accountId, charName]
+   );
+   if (rows.length === 0) {
+-    return res.redirect(`/admin/accounts/${encodeURIComponent(accountId)}?err=${encodeURIComponent('Personaje no encontrado.')}`);
++    return res.redirect(`/admin/accounts/${encodeURIComponent(accountId)}?err=${encodeURIComponent('Personagem não encontrado.')}`);
+   }
+ 
+   const level = parseIntField(req.body.level, { min: 1, max: 2147483647 });
+@@ -2465,7 +2499,19 @@ app.post('/admin/accounts/:id/characters/:name', requireAdmin, requireAdminPassw
+   const mapDir = parseIntField(req.body.map_dir, { min: 0, max: 255 });
+ 
+   if (!level.ok || !reset.ok || !grandReset.ok || !classId.ok || !ctlCode.ok || !points.ok || !strength.ok || !dexterity.ok || !vitality.ok || !energy.ok || !money.ok || !mapNumber.ok || !posX.ok || !posY.ok || !mapDir.ok) {
+-    return res.redirect(`/admin/accounts/${encodeURIComponent(accountId)}/characters/${encodeURIComponent(charName)}?err=${encodeURIComponent('Hay valores invalidos.')}`);
++    return res.redirect(`/admin/accounts/${encodeURIComponent(accountId)}/characters/${encodeURIComponent(charName)}?err=${encodeURIComponent('Existem valores invalidos.')}`);
++  }
++
++  if (!ACTIVE_CLASSES.includes(classId.value)) {
++    return res.redirect(`/admin/accounts/${encodeURIComponent(accountId)}/characters/${encodeURIComponent(charName)}?err=${encodeURIComponent('Esta classe nao existe no Mu 0.97k. Selecione uma das classes compativeis.')}`);
++  }
++
++  if (![0, 1, 32, 40].includes(ctlCode.value)) {
++    return res.redirect(`/admin/accounts/${encodeURIComponent(accountId)}/characters/${encodeURIComponent(charName)}?err=${encodeURIComponent('Tipo de personagem invalido.')}`);
++  }
++
++  if (!Object.prototype.hasOwnProperty.call(MAP_NAMES, mapNumber.value)) {
++    return res.redirect(`/admin/accounts/${encodeURIComponent(accountId)}/characters/${encodeURIComponent(charName)}?err=${encodeURIComponent('Mapa invalido para esta versao.')}`);
+   }
+ 
+   await pool.query(
+@@ -2495,7 +2541,7 @@ app.post('/admin/accounts/:id/characters/:name', requireAdmin, requireAdminPassw
+     ]
+   );
+ 
+-  return res.redirect(`/admin/accounts/${encodeURIComponent(accountId)}/characters/${encodeURIComponent(charName)}?ok=${encodeURIComponent('Personaje actualizado')}`);
++  return res.redirect(`/admin/accounts/${encodeURIComponent(accountId)}/characters/${encodeURIComponent(charName)}?ok=${encodeURIComponent('Personagem atualizado')}`);
+ });
+ 
+ app.get('/admin/accounts/:id/warehouse', requireAdmin, requireAdminPasswordChange, async (req, res) => {
+@@ -2550,7 +2596,7 @@ app.post('/admin/accounts/:id/warehouse/editor', requireAdmin, requireAdminPassw
+ 
+   const offline = await ensureAccountOffline(accountId);
+   if (!offline) {
+-    return res.redirect(`/admin/accounts/${encodeURIComponent(accountId)}/warehouse/editor?err=${encodeURIComponent('La cuenta esta en linea. Desconectala para editar.')}`);
++    return res.redirect(`/admin/accounts/${encodeURIComponent(accountId)}/warehouse/editor?err=${encodeURIComponent('A conta está online. Desconecte-a para editar.')}`);
+   }
+ 
+   const parsed = normalizeHexInput(req.body.items_hex, 1200);
+@@ -2581,7 +2627,7 @@ app.post('/admin/accounts/:id/warehouse', requireAdmin, requireAdminPasswordChan
+ 
+   const offline = await ensureAccountOffline(accountId);
+   if (!offline) {
+-    return res.redirect(`/admin/accounts/${encodeURIComponent(accountId)}/warehouse?err=${encodeURIComponent('La cuenta esta en linea. Desconectala para editar.')}`);
++    return res.redirect(`/admin/accounts/${encodeURIComponent(accountId)}/warehouse?err=${encodeURIComponent('A conta está online. Desconecte-a para editar.')}`);
+   }
+ 
+   const money = parseIntField(req.body.money, { min: 0, max: 2147483647 });
+@@ -2627,7 +2673,7 @@ app.get('/admin/news/new', requireAdmin, requireAdminPasswordChange, (req, res)
+ 
+ app.post('/admin/news/new', requireAdmin, requireAdminPasswordChange, async (req, res) => {
+   const { title, body, published, allow_html, hide_title } = req.body;
+-  if (!title || !body) return res.render('admin_news_form', { item: null, error: 'Titulo y contenido son obligatorios.' });
++  if (!title || !body) return res.render('admin_news_form', { item: null, error: 'Título e conteúdo são obrigatórios.' });
+   const allowHtml = allow_html === '1' || allow_html === 'on';
+   const safeBody = sanitizeNewsBody(body, allowHtml);
+   const hideTitle = hide_title === '1' || hide_title === 'on';
+@@ -2661,7 +2707,7 @@ app.post('/admin/news/:id/edit', requireAdmin, requireAdminPasswordChange, async
+         body_is_html: allow_html === '1' || allow_html === 'on' ? 1 : 0,
+         hide_title: hide_title === '1' || hide_title === 'on' ? 1 : 0
+       },
+-      error: 'Titulo y contenido son obligatorios.'
++      error: 'Título e conteúdo são obrigatórios.'
+     });
+   }
+   const allowHtml = allow_html === '1' || allow_html === 'on';
+diff --git a/web/views/account.ejs b/web/views/account.ejs
+index 7ae684d..e322c6c 100644
+--- a/web/views/account.ejs
++++ b/web/views/account.ejs
+@@ -1,90 +1,14 @@
+ <%- include('partials/site_head', { pageTitle, page }) %>
+-
+-<main class="flex-grow-1">
+-  <div class="container my-5">
+-    <div class="row justify-content-center">
+-      <div class="col-12 col-lg-6">
+-        <div class="bg-white border p-4 shadow-sm rounded-3">
+-          <h3 class="fw-bold mb-3 text-center">Mi cuenta</h3>
+-          <% if (notice) { %>
+-            <div class="alert alert-success"><%= notice.text %></div>
+-          <% } %>
+-          <% if (error) { %>
+-            <div class="alert alert-danger"><%= error.text %></div>
+-          <% } %>
+-          <table class="table table-bordered mb-0">
+-            <tbody>
+-              <tr>
+-                <th>Usuario</th>
+-                <td><%= account?.memb___id %></td>
+-              </tr>
+-              <tr>
+-                <th>Nombre</th>
+-                <td><%= account?.memb_name %></td>
+-              </tr>
+-              <tr>
+-                <th>Email</th>
+-                <td><%= account?.mail_addr || '-' %></td>
+-              </tr>
+-              <tr>
+-                <th>Nivel cuenta</th>
+-                <td><%= account?.AccountLevel %></td>
+-              </tr>
+-            </tbody>
+-          </table>
+-          <div class="d-grid mt-3">
+-            <a class="btn btn-outline-secondary" href="/logout">Salir</a>
+-          </div>
+-        </div>
+-
+-        <div class="bg-white border p-4 shadow-sm rounded-3 mt-4">
+-          <h4 class="fw-bold mb-3 text-center">Personajes</h4>
+-          <p class="text-muted small">Las acciones solo funcionan si la cuenta esta desconectada. Cooldown: 30 min por personaje y accion.</p>
+-          <div class="table-responsive">
+-            <table class="table table-bordered align-middle mb-0">
+-              <thead>
+-                <tr>
+-                  <th>Nombre</th>
+-                  <th>Nivel</th>
+-                  <th>Clase</th>
+-                  <th>Mapa</th>
+-                  <th>Acciones</th>
+-                </tr>
+-              </thead>
+-              <tbody>
+-                <% if (!characters || characters.length === 0) { %>
+-                  <tr>
+-                    <td colspan="5" class="text-center">Sin personajes</td>
+-                  </tr>
+-                <% } else { %>
+-                  <% characters.forEach(function(char) { %>
+-                    <tr>
+-                      <td><%= char.Name %></td>
+-                      <td><%= char.cLevel %></td>
+-                      <td class="text-center">
+-                        <img src="<%= char.ClassIcon %>" alt="<%= char.ClassName %>" title="<%= char.ClassName %>" class="class-icon" />
+-                      </td>
+-                      <td title="Mapa <%= char.MapNumber %>"><%= char.MapName %></td>
+-                      <td>
+-                        <div class="d-flex flex-wrap gap-2">
+-                          <form method="post" action="/account/character/<%= encodeURIComponent(char.Name) %>/move-home">
+-                            <button class="btn btn-sm btn-outline-primary" type="submit">Mover a zona segura</button>
+-                          </form>
+-                          <form method="post" action="/account/character/<%= encodeURIComponent(char.Name) %>/clear-inventory" onsubmit="return confirm('Seguro que queres borrar el inventario de este personaje?');">
+-                            <button class="btn btn-sm btn-outline-danger" type="submit">Borrar inventario</button>
+-                          </form>
+-                        </div>
+-                      </td>
+-                    </tr>
+-                  <% }); %>
+-                <% } %>
+-              </tbody>
+-            </table>
+-          </div>
+-        </div>
+-      </div>
+-    </div>
++<section class="page-hero-small"><div class="container"><span class="eyebrow">Área do jogador</span><h1>Minha conta</h1></div></section>
++<main class="site-section flex-grow-1"><div class="container">
++  <% if (notice) { %><div class="alert alert-success"><%= notice.text %></div><% } %><% if (error) { %><div class="alert alert-danger"><%= error.text %></div><% } %>
++  <div class="mu-panel mb-4"><div class="section-heading"><div><span class="eyebrow">Dados do jogador</span><h2>Conta</h2></div><a href="/logout">Sair</a></div>
++    <div class="table-responsive"><table class="table table-bordered mb-0"><tbody><tr><th>Usuário</th><td><%= account?.memb___id %></td></tr><tr><th>Nome</th><td><%= account?.memb_name || '-' %></td></tr><tr><th>E-mail</th><td><%= account?.mail_addr || '-' %></td></tr><tr><th>Nível da conta</th><td><%= account?.AccountLevel %></td></tr></tbody></table></div>
+   </div>
+-</main>
+-
++  <div class="mu-panel"><div class="section-heading"><div><span class="eyebrow">Seus heróis</span><h2>Personagens</h2></div></div><p class="text-secondary small">As ações funcionam apenas com a conta desconectada. Há um intervalo de 30 minutos por personagem e ação.</p>
++    <div class="table-responsive"><table class="table table-bordered align-middle mb-0"><thead><tr><th>Nome</th><th>Nível</th><th>Classe</th><th>Mapa</th><th>Ações</th></tr></thead><tbody>
++      <% if (!characters || characters.length === 0) { %><tr><td colspan="5" class="text-center">Você ainda não possui personagens.</td></tr><% } else { %><% characters.forEach(function(char) { %><tr><td><strong><%= char.Name %></strong></td><td><%= char.cLevel %></td><td><img src="<%= char.ClassIcon %>" alt="<%= char.ClassName %>" title="<%= char.ClassName %>" class="class-icon"> <%= char.ClassName %></td><td title="Mapa <%= char.MapNumber %>"><%= char.MapName %></td><td><div class="d-flex flex-wrap gap-2"><form method="post" action="/account/character/<%= encodeURIComponent(char.Name) %>/move-home"><button class="btn btn-sm btn-outline-primary" type="submit">Mover para zona segura</button></form><form method="post" action="/account/character/<%= encodeURIComponent(char.Name) %>/clear-inventory" onsubmit="return confirm('Tem certeza de que deseja apagar o inventário deste personagem?');"><button class="btn btn-sm btn-outline-danger" type="submit">Apagar inventário</button></form></div></td></tr><% }); %><% } %>
++    </tbody></table></div>
++  </div>
++</div></main>
+ <%- include('partials/site_footer') %>
+diff --git a/web/views/admin_account_edit.ejs b/web/views/admin_account_edit.ejs
+index fa662f3..ade3c9b 100644
+--- a/web/views/admin_account_edit.ejs
++++ b/web/views/admin_account_edit.ejs
+@@ -2,15 +2,15 @@
+ 
+ <section class="card">
+   <div class="row-between">
+-    <h2>Editar cuenta</h2>
++    <div><span class="eyebrow">Gerenciamento de conta</span><h2>Editar <%= account.memb___id %></h2></div>
+     <div class="admin-links">
+-      <a class="button-link" href="/admin/accounts">Cuentas</a>
++      <a class="button-link" href="/admin/accounts">Contas</a>
+       <% if (editorEnabled) { %>
+         <a class="button-link" href="/admin/server-editor">Editor servidor</a>
+       <% } %>
+-      <a class="button-link" href="/admin/downloads">Descargas</a>
+-      <a class="button-link" href="/admin/news">Noticias</a>
+-      <a class="button-link" href="/admin/logout">Salir</a>
++      <a class="button-link" href="/admin/downloads">Downloads</a>
++      <a class="button-link" href="/admin/news">Notícias</a>
++      <a class="button-link" href="/admin/logout">Sair</a>
+     </div>
+   </div>
+ 
+@@ -25,81 +25,82 @@
+     <h3>Estado</h3>
+     <% if (stat) { %>
+       <ul class="list">
+-        <li><span>Online</span><span><%= stat.ConnectStat === 1 ? 'Si' : 'No' %></span></li>
+-        <li><span>Server</span><span><%= stat.ServerName || '-' %></span></li>
++        <li><span>Online</span><span class="status-pill <%= stat.ConnectStat === 1 ? 'online' : 'offline' %>"><%= stat.ConnectStat === 1 ? 'Sim' : 'Não' %></span></li>
++        <li><span>Servidor</span><span><%= stat.ServerName || '-' %></span></li>
+         <li><span>IP</span><span><%= stat.IP || '-' %></span></li>
+-        <li><span>Conecto</span><span><%= stat.ConnectLocal || '-' %></span></li>
+-        <li><span>Desconecto</span><span><%= stat.DisconnectLocal || '-' %></span></li>
++        <li><span>Conectou em</span><span><%= stat.ConnectLocal || '-' %></span></li>
++        <li><span>Desconectou em</span><span><%= stat.DisconnectLocal || '-' %></span></li>
+       </ul>
+     <% } else { %>
+-      <p class="muted">Sin datos de conexion.</p>
++      <p class="muted">Sem dados de conexão.</p>
+     <% } %>
+   </div>
+ 
+-  <form method="post" action="/admin/accounts/<%= account.memb___id %>">
+-    <label>Usuario</label>
+-    <input type="text" value="<%= account.memb___id %>" readonly />
+-
+-    <label>Nombre</label>
+-    <input type="text" name="name" value="<%= account.memb_name %>" required maxlength="10" />
+-
+-    <label>Email</label>
+-    <input type="email" name="email" value="<%= account.mail_addr || '' %>" maxlength="50" />
+-
+-    <label>Codigo (18 numeros)</label>
+-    <input type="text" name="code" value="<%= account.sno__numb %>" required maxlength="18" />
+-
+-    <label>Account Level</label>
+-    <select name="account_level">
+-      <option value="0" <%= Number(account.AccountLevel) === 0 ? 'selected' : '' %>>0 - Cuenta normal</option>
+-      <option value="1" <%= Number(account.AccountLevel) === 1 ? 'selected' : '' %>>1 - VIP 1</option>
+-      <option value="2" <%= Number(account.AccountLevel) === 2 ? 'selected' : '' %>>2 - VIP 2</option>
+-      <option value="3" <%= Number(account.AccountLevel) === 3 ? 'selected' : '' %>>3 - VIP 3</option>
+-    </select>
+-
+-    <label>Expira</label>
+-    <input type="datetime-local" name="account_expire" value="<%= account.AccountExpireLocal %>" />
+-
+-    <label class="checkbox">
+-      <input type="checkbox" name="blocked" value="1" <%= account.blocked ? 'checked' : '' %> />
+-      Bloqueado
+-    </label>
+-
+-    <label>Expira bloqueo</label>
+-    <input type="datetime-local" name="block_expire" value="<%= account.BlocExpireLocal %>" />
++  <form class="admin-form" method="post" action="/admin/accounts/<%= account.memb___id %>">
++    <div class="form-section">
++      <h3>Dados da conta</h3>
++      <div class="form-grid">
++        <div class="form-field"><label>Usuário</label><input type="text" value="<%= account.memb___id %>" readonly /></div>
++        <div class="form-field"><label>Nome</label><input type="text" name="name" value="<%= account.memb_name %>" required maxlength="10" /></div>
++        <div class="form-field"><label>E-mail</label><input type="email" name="email" value="<%= account.mail_addr || '' %>" maxlength="50" /></div>
++        <div class="form-field"><label>Código de segurança (18 números)</label><input type="text" name="code" value="<%= account.sno__numb %>" required maxlength="18" /></div>
++        <div class="form-field"><label>Nível da conta</label><select name="account_level">
++          <option value="0" <%= Number(account.AccountLevel) === 0 ? 'selected' : '' %>>0 - Conta normal</option>
++          <option value="1" <%= Number(account.AccountLevel) === 1 ? 'selected' : '' %>>1 - VIP 1</option>
++          <option value="2" <%= Number(account.AccountLevel) === 2 ? 'selected' : '' %>>2 - VIP 2</option>
++          <option value="3" <%= Number(account.AccountLevel) === 3 ? 'selected' : '' %>>3 - VIP 3</option>
++        </select></div>
++        <div class="form-field"><label>Expiração da conta</label><input type="datetime-local" name="account_expire" value="<%= account.AccountExpireLocal %>" /></div>
++      </div>
++    </div>
+ 
+-    <label>Nueva contraseña (opcional)</label>
+-    <input type="password" name="password" maxlength="10" />
++    <div class="form-section block-section">
++      <h3>Acesso e bloqueio</h3>
++      <label class="checkbox toggle-row">
++        <input id="blocked" type="checkbox" name="blocked" value="1" <%= account.blocked ? 'checked' : '' %> />
++        <span><strong>Bloquear esta conta</strong><small>Impede novos logins enquanto o bloqueio estiver ativo.</small></span>
++      </label>
++      <div class="form-field block-expire-field">
++        <label for="block_expire">Bloqueada até</label>
++        <input id="block_expire" type="datetime-local" name="block_expire" value="<%= account.blocked ? account.BlocExpireLocal : '' %>" />
++        <small>Deixe vazio para bloqueio permanente. Ao desmarcar, a conta será desbloqueada.</small>
++      </div>
++    </div>
+ 
+-    <label>Confirmar nueva contraseña</label>
+-    <input type="password" name="confirm" maxlength="10" />
++    <div class="form-section">
++      <h3>Alterar senha</h3>
++      <div class="form-grid">
++        <div class="form-field"><label>Nova senha (opcional)</label><input type="password" name="password" maxlength="10" /></div>
++        <div class="form-field"><label>Confirmar nova senha</label><input type="password" name="confirm" maxlength="10" /></div>
++      </div>
++    </div>
+ 
+     <div class="row-between">
+-      <button type="submit">Guardar</button>
+-      <a class="button-link" href="/admin/accounts">Volver</a>
++      <button type="submit">Salvar alterações</button>
++      <a class="button-link secondary-link" href="/admin/accounts">Voltar</a>
+     </div>
+   </form>
+ 
+   <div class="card" style="margin-top:18px">
+     <div class="row-between">
+-      <h3>Personajes</h3>
++      <h3>Personagens</h3>
+       <div class="admin-links">
+-        <a class="button-link" href="/admin/accounts/<%= account.memb___id %>/warehouse">Editar baul</a>
++        <a class="button-link" href="/admin/accounts/<%= account.memb___id %>/warehouse">Editar baú</a>
+       </div>
+     </div>
+     <% if (!characters || characters.length === 0) { %>
+-      <p class="muted">Sin personajes.</p>
++      <p class="muted">Nenhum personagem encontrado.</p>
+     <% } else { %>
+       <table class="table">
+         <thead>
+           <tr>
+-            <th>Nombre</th>
++            <th>Nome</th>
+             <th>Nivel</th>
+             <th>Resets</th>
+             <th>Grand</th>
+-            <th>Clase</th>
++            <th>Classe</th>
+             <th>Mapa</th>
+-            <th>Acciones</th>
++            <th>Ações</th>
+           </tr>
+         </thead>
+         <tbody>
+@@ -112,8 +113,8 @@
+               <td><%= char.ClassName %></td>
+               <td><%= char.MapName %></td>
+             <td class="actions">
+-              <a href="/admin/accounts/<%= account.memb___id %>/characters/<%= encodeURIComponent(char.Name) %>">Editar</a>
+-              <a href="/admin/accounts/<%= account.memb___id %>/characters/<%= encodeURIComponent(char.Name) %>/inventory">Inventario</a>
++              <a class="action-link edit" href="/admin/accounts/<%= account.memb___id %>/characters/<%= encodeURIComponent(char.Name) %>">Editar</a>
++              <a class="action-link inventory" href="/admin/accounts/<%= account.memb___id %>/characters/<%= encodeURIComponent(char.Name) %>/inventory">Inventário</a>
+             </td>
+           </tr>
+         <% }) %>
+@@ -124,20 +125,20 @@
+ 
+   <div class="card" style="margin-top:18px">
+     <div class="row-between">
+-      <h3>Baul</h3>
++      <h3>Baú</h3>
+       <div class="admin-links">
+         <a class="button-link" href="/admin/accounts/<%= account.memb___id %>/warehouse">Editar</a>
+-        <a class="button-link" href="/admin/accounts/<%= account.memb___id %>/warehouse/editor">Editor grafico</a>
++        <a class="button-link" href="/admin/accounts/<%= account.memb___id %>/warehouse/editor">Editor gráfico</a>
+       </div>
+     </div>
+     <% if (warehouse) { %>
+       <ul class="list">
+         <li><span>Zen</span><span><%= warehouse.Money %></span></li>
+-        <li><span>Password</span><span><%= warehouse.pw %></span></li>
+-        <li><span>Items (bytes)</span><span><%= warehouse.itemsBytes %></span></li>
++        <li><span>Senha</span><span><%= warehouse.pw %></span></li>
++        <li><span>Itens (bytes)</span><span><%= warehouse.itemsBytes %></span></li>
+       </ul>
+     <% } else { %>
+-      <p class="muted">No hay baul creado para esta cuenta.</p>
++      <p class="muted">Esta conta ainda não possui baú.</p>
+     <% } %>
+   </div>
+ </section>
+diff --git a/web/views/admin_account_new.ejs b/web/views/admin_account_new.ejs
+index 7dc42b3..d81f750 100644
+--- a/web/views/admin_account_new.ejs
++++ b/web/views/admin_account_new.ejs
+@@ -2,14 +2,14 @@
+ 
+ <section class="card">
+   <div class="row-between">
+-    <h2>Nueva cuenta</h2>
++    <div><span class="eyebrow">Gerenciamento de conta</span><h2>Nova conta</h2></div>
+     <div class="admin-links">
+-      <a class="button-link" href="/admin/accounts">Volver</a>
++      <a class="button-link" href="/admin/accounts">Voltar</a>
+       <% if (editorEnabled) { %>
+         <a class="button-link" href="/admin/server-editor">Editor servidor</a>
+       <% } %>
+-      <a class="button-link" href="/admin/downloads">Descargas</a>
+-      <a class="button-link" href="/admin/logout">Salir</a>
++      <a class="button-link" href="/admin/downloads">Downloads</a>
++      <a class="button-link" href="/admin/logout">Sair</a>
+     </div>
+   </div>
+ 
+@@ -18,45 +18,45 @@
+   <% } %>
+ 
+   <form method="post" action="/admin/accounts/new">
+-    <label>Usuario</label>
++    <label>Usuário</label>
+     <input type="text" name="account" value="<%= form.account %>" required maxlength="10" />
+ 
+-    <label>Contraseña</label>
++    <label>Senha</label>
+     <input type="password" name="password" required maxlength="10" />
+ 
+-    <label>Confirmar contraseña</label>
++    <label>Confirmar senha</label>
+     <input type="password" name="confirm" required maxlength="10" />
+ 
+-    <label>Nombre</label>
++    <label>Nome</label>
+     <input type="text" name="name" value="<%= form.name %>" required maxlength="10" />
+ 
+     <label>Email</label>
+     <input type="email" name="email" value="<%= form.email %>" maxlength="50" />
+ 
+-    <label>Codigo (18 numeros)</label>
++    <label>Código de segurança (18 números)</label>
+     <input type="text" name="code" value="<%= form.code %>" required maxlength="18" />
+ 
+-    <label>Account Level</label>
++    <label>Nível da conta</label>
+     <select name="account_level">
+-      <option value="0" <%= Number(form.accountLevel) === 0 ? 'selected' : '' %>>0 - Cuenta normal</option>
++      <option value="0" <%= Number(form.accountLevel) === 0 ? 'selected' : '' %>>0 - Conta normal</option>
+       <option value="1" <%= Number(form.accountLevel) === 1 ? 'selected' : '' %>>1 - VIP 1</option>
+       <option value="2" <%= Number(form.accountLevel) === 2 ? 'selected' : '' %>>2 - VIP 2</option>
+       <option value="3" <%= Number(form.accountLevel) === 3 ? 'selected' : '' %>>3 - VIP 3</option>
+     </select>
+ 
+-    <label>Expira</label>
++    <label>Expiração da conta</label>
+     <input type="datetime-local" name="account_expire" value="<%= form.accountExpire %>" />
+ 
+     <label class="checkbox">
+       <input type="checkbox" name="blocked" value="1" <%= form.blocked ? 'checked' : '' %> />
+-      Bloqueado
++      Bloquear esta conta
+     </label>
+ 
+-    <label>Expira bloqueo</label>
++    <label>Bloqueada até (opcional; vazio = permanente)</label>
+     <input type="datetime-local" name="block_expire" value="<%= form.blockExpire %>" />
+ 
+     <div class="row-between">
+-      <button type="submit">Crear</button>
++      <button type="submit">Criar conta</button>
+       <a class="button-link" href="/admin/accounts">Cancelar</a>
+     </div>
+   </form>
+diff --git a/web/views/admin_accounts.ejs b/web/views/admin_accounts.ejs
+index d263fc2..5dbed93 100644
+--- a/web/views/admin_accounts.ejs
++++ b/web/views/admin_accounts.ejs
+@@ -2,15 +2,15 @@
+ 
+ <section class="card">
+   <div class="row-between">
+-    <h2>Cuentas</h2>
++    <div><span class="eyebrow">Administração</span><h2>Contas</h2></div>
+     <div class="admin-links">
+-      <a class="button-link" href="/admin/accounts/new">Nueva cuenta</a>
++      <a class="button-link" href="/admin/accounts/new">Nova conta</a>
+       <% if (editorEnabled) { %>
+-        <a class="button-link" href="/admin/server-editor">Editor servidor</a>
++        <a class="button-link" href="/admin/server-editor">Configurar servidor</a>
+       <% } %>
+-      <a class="button-link" href="/admin/downloads">Descargas</a>
+-      <a class="button-link" href="/admin/news">Noticias</a>
+-      <a class="button-link" href="/admin/logout">Salir</a>
++      <a class="button-link" href="/admin/downloads">Downloads</a>
++      <a class="button-link" href="/admin/news">Notícias</a>
++      <a class="button-link" href="/admin/logout">Sair</a>
+     </div>
+   </div>
+ 
+@@ -22,24 +22,24 @@
+   <% } %>
+ 
+   <form method="get" action="/admin/accounts">
+-    <label>Buscar (usuario, nombre o email)</label>
++    <label>Buscar por usuário, nome ou e-mail</label>
+     <input type="text" name="q" value="<%= q %>" maxlength="50" />
+     <button type="submit">Buscar</button>
+   </form>
+ 
+   <% if (accounts.length === 0) { %>
+-    <p class="muted">No hay cuentas para mostrar.</p>
++    <p class="muted">Nenhuma conta encontrada.</p>
+   <% } else { %>
+     <table class="table">
+       <thead>
+         <tr>
+-          <th>Usuario</th>
+-          <th>Nombre</th>
++          <th>Usuário</th>
++          <th>Nome</th>
+           <th>Email</th>
+-          <th>Nivel</th>
++          <th>Nível</th>
+           <th>Estado</th>
+           <th>Online</th>
+-          <th>Acciones</th>
++          <th>Ações</th>
+         </tr>
+       </thead>
+       <tbody>
+@@ -52,7 +52,7 @@
+             <td><%= String(item.bloc_code) === '1' ? 'Bloqueado' : 'OK' %></td>
+             <td><%= item.ConnectStat === 1 ? 'Online' : 'Offline' %></td>
+             <td class="actions">
+-              <a href="/admin/accounts/<%= item.memb___id %>">Editar</a>
++              <a class="action-link edit" href="/admin/accounts/<%= item.memb___id %>">Editar</a>
+             </td>
+           </tr>
+         <% }) %>
+diff --git a/web/views/admin_blacklist_editor.ejs b/web/views/admin_blacklist_editor.ejs
+index c085758..3a11824 100644
+--- a/web/views/admin_blacklist_editor.ejs
++++ b/web/views/admin_blacklist_editor.ejs
+@@ -5,17 +5,17 @@
+     <h2>Editor de blacklist</h2>
+     <div class="admin-links">
+       <a class="button-link" href="/admin/server-editor">Editor servidor</a>
+-      <a class="button-link" href="/admin/accounts">Cuentas</a>
+-      <a class="button-link" href="/admin/downloads">Descargas</a>
+-      <a class="button-link" href="/admin/news">Noticias</a>
+-      <a class="button-link" href="/admin/logout">Salir</a>
++      <a class="button-link" href="/admin/accounts">Contas</a>
++      <a class="button-link" href="/admin/downloads">Downloads</a>
++      <a class="button-link" href="/admin/news">Notícias</a>
++      <a class="button-link" href="/admin/logout">Sair</a>
+     </div>
+   </div>
+ 
+   <% if (!editorEnabled) { %>
+     <div class="alert">
+-      El editor del servidor esta deshabilitado. Para activarlo, inicia el stack con
+-      <code>EDITOR_ENABLED=1</code> y el compose del editor.
++      O editor do servidor está desativado. Para ativá-lo, inicie o stack com
++      <code>EDITOR_ENABLED=1</code> e o compose do editor.
+     </div>
+   <% } else { %>
+     <div id="blacklist-editor"></div>
+diff --git a/web/views/admin_character_edit.ejs b/web/views/admin_character_edit.ejs
+index 448db02..9bd1127 100644
+--- a/web/views/admin_character_edit.ejs
++++ b/web/views/admin_character_edit.ejs
+@@ -2,16 +2,19 @@
+ 
+ <section class="card">
+   <div class="row-between">
+-    <h2>Editar personaje</h2>
++    <div>
++      <span class="eyebrow">Gerenciamento de personagem</span>
++      <h2>Editar <%= character.Name %></h2>
++    </div>
+     <div class="admin-links">
+-      <a class="button-link" href="/admin/accounts/<%= accountId %>/characters/<%= encodeURIComponent(character.Name) %>/inventory">Inventario</a>
+-      <a class="button-link" href="/admin/accounts/<%= accountId %>">Cuenta</a>
+-      <a class="button-link" href="/admin/accounts">Cuentas</a>
++      <a class="button-link" href="/admin/accounts/<%= accountId %>/characters/<%= encodeURIComponent(character.Name) %>/inventory">Inventário</a>
++      <a class="button-link" href="/admin/accounts/<%= accountId %>">Conta</a>
++      <a class="button-link" href="/admin/accounts">Contas</a>
+       <% if (editorEnabled) { %>
+         <a class="button-link" href="/admin/server-editor">Editor servidor</a>
+       <% } %>
+-      <a class="button-link" href="/admin/downloads">Descargas</a>
+-      <a class="button-link" href="/admin/logout">Salir</a>
++      <a class="button-link" href="/admin/downloads">Downloads</a>
++      <a class="button-link" href="/admin/logout">Sair</a>
+     </div>
+   </div>
+ 
+@@ -22,75 +25,94 @@
+     <div class="alert"><%= error.text %></div>
+   <% } %>
+ 
+-  <p class="muted">Para editar, la cuenta debe estar desconectada.</p>
+-
+-  <form method="post" action="/admin/accounts/<%= accountId %>/characters/<%= encodeURIComponent(character.Name) %>">
+-    <label>Cuenta</label>
+-    <input type="text" value="<%= accountId %>" readonly />
+-
+-    <label>Personaje</label>
+-    <input type="text" value="<%= character.Name %>" readonly />
+-
+-    <label>Nivel</label>
+-    <input type="number" name="level" value="<%= character.cLevel %>" min="1" />
+-
+-    <label>Resets</label>
+-    <input type="number" name="reset" value="<%= character.ResetCount %>" min="0" />
+-
+-    <label>Grand Resets</label>
+-    <input type="number" name="grand_reset" value="<%= character.GrandResetCount %>" min="0" />
+-
+-    <label>Clase</label>
+-    <select name="class_id">
+-      <% classOptions.forEach(opt => { %>
+-        <option value="<%= opt.value %>" <%= opt.value === character.Class ? 'selected' : '' %>><%= opt.label %></option>
+-      <% }) %>
+-    </select>
+-
+-    <label>Tipo</label>
+-    <select name="ctl_code">
+-      <% typeOptions.forEach(opt => { %>
+-        <option value="<%= opt.value %>" <%= opt.value === character.CtlCode ? 'selected' : '' %>><%= opt.label %></option>
+-      <% }) %>
+-    </select>
+-
+-    <label>Puntos</label>
+-    <input type="number" name="points" value="<%= character.LevelUpPoint %>" min="0" />
+-
+-    <label>Fuerza</label>
+-    <input type="number" name="strength" value="<%= character.Strength %>" min="0" />
++  <div class="alert info">A conta precisa estar desconectada para salvar as alterações.</div>
+ 
+-    <label>Agilidad</label>
+-    <input type="number" name="dexterity" value="<%= character.Dexterity %>" min="0" />
+-
+-    <label>Vitalidad</label>
+-    <input type="number" name="vitality" value="<%= character.Vitality %>" min="0" />
+-
+-    <label>Energia</label>
+-    <input type="number" name="energy" value="<%= character.Energy %>" min="0" />
+-
+-    <label>Zen</label>
+-    <input type="number" name="money" value="<%= character.Money %>" min="0" />
+-
+-    <label>Mapa</label>
+-    <select name="map_number">
+-      <% mapOptions.forEach(opt => { %>
+-        <option value="<%= opt.value %>" <%= opt.value === character.MapNumber ? 'selected' : '' %>><%= opt.label %></option>
+-      <% }) %>
+-    </select>
++  <% if (unsupportedClass) { %>
++    <div class="alert warning">
++      Este personagem esta com a classe invalida <strong><%= character.Class %></strong> para o Mu 0.97k.
++      Escolha uma das classes compativeis abaixo para corrigir o acesso ao jogo.
++    </div>
++  <% } %>
+ 
+-    <label>Posicion X</label>
+-    <input type="number" name="pos_x" value="<%= character.MapPosX %>" min="0" max="255" />
++  <form class="admin-form" method="post" action="/admin/accounts/<%= accountId %>/characters/<%= encodeURIComponent(character.Name) %>">
++    <div class="form-section">
++      <h3>Identificação e progresso</h3>
++      <div class="form-grid">
++        <div class="form-field">
++          <label>Conta</label>
++          <input type="text" value="<%= accountId %>" readonly />
++        </div>
++
++        <div class="form-field">
++          <label>Personagem</label>
++          <input type="text" value="<%= character.Name %>" readonly />
++        </div>
++
++        <div class="form-field">
++          <label>Nivel</label>
++          <input type="number" name="level" value="<%= character.cLevel %>" min="1" />
++        </div>
++
++        <div class="form-field">
++          <label>Resets</label>
++          <input type="number" name="reset" value="<%= character.ResetCount %>" min="0" />
++        </div>
++
++        <div class="form-field">
++          <label>Grand Resets</label>
++          <input type="number" name="grand_reset" value="<%= character.GrandResetCount %>" min="0" />
++        </div>
++
++        <div class="form-field">
++          <label>Classe compativel com 0.97k</label>
++          <select name="class_id">
++            <% classOptions.forEach(opt => { %>
++              <option value="<%= opt.value %>" <%= opt.value === character.Class ? 'selected' : '' %>><%= opt.label %></option>
++            <% }) %>
++          </select>
++          <small>DW/SM, DK/BK, Elf/ME e Magic Gladiator.</small>
++        </div>
++
++        <div class="form-field">
++          <label>Tipo</label>
++          <select name="ctl_code">
++            <% typeOptions.forEach(opt => { %>
++              <option value="<%= opt.value %>" <%= opt.value === character.CtlCode ? 'selected' : '' %>><%= opt.label %></option>
++            <% }) %>
++          </select>
++        </div>
++
++        <div class="form-field">
++          <label>Pontos disponiveis</label>
++          <input type="number" name="points" value="<%= character.LevelUpPoint %>" min="0" />
++        </div>
++      </div>
++    </div>
+ 
+-    <label>Posicion Y</label>
+-    <input type="number" name="pos_y" value="<%= character.MapPosY %>" min="0" max="255" />
++    <div class="form-section">
++      <h3>Atributos</h3>
++      <div class="form-grid form-grid-4">
++        <div class="form-field"><label>Força</label><input type="number" name="strength" value="<%= character.Strength %>" min="0" /></div>
++        <div class="form-field"><label>Agilidade</label><input type="number" name="dexterity" value="<%= character.Dexterity %>" min="0" /></div>
++        <div class="form-field"><label>Vitalidade</label><input type="number" name="vitality" value="<%= character.Vitality %>" min="0" /></div>
++        <div class="form-field"><label>Energia</label><input type="number" name="energy" value="<%= character.Energy %>" min="0" /></div>
++        <div class="form-field"><label>Zen</label><input type="number" name="money" value="<%= character.Money %>" min="0" /></div>
++      </div>
++    </div>
+ 
+-    <label>Direccion</label>
+-    <input type="number" name="map_dir" value="<%= character.MapDir %>" min="0" max="255" />
++    <div class="form-section">
++      <h3>Localização</h3>
++      <div class="form-grid form-grid-4">
++        <div class="form-field"><label>Mapa</label><select name="map_number"><% mapOptions.forEach(opt => { %><option value="<%= opt.value %>" <%= opt.value === character.MapNumber ? 'selected' : '' %>><%= opt.label %></option><% }) %></select></div>
++        <div class="form-field"><label>Posição X</label><input type="number" name="pos_x" value="<%= character.MapPosX %>" min="0" max="255" /></div>
++        <div class="form-field"><label>Posição Y</label><input type="number" name="pos_y" value="<%= character.MapPosY %>" min="0" max="255" /></div>
++        <div class="form-field"><label>Direção</label><input type="number" name="map_dir" value="<%= character.MapDir %>" min="0" max="255" /></div>
++      </div>
++    </div>
+ 
+     <div class="row-between">
+-      <button type="submit">Guardar</button>
+-      <a class="button-link" href="/admin/accounts/<%= accountId %>">Volver</a>
++      <button type="submit">Salvar alterações</button>
++      <a class="button-link" href="/admin/accounts/<%= accountId %>">Voltar</a>
+     </div>
+   </form>
+ </section>
+diff --git a/web/views/admin_config_editor.ejs b/web/views/admin_config_editor.ejs
+index 7d92a0d..48757f3 100644
+--- a/web/views/admin_config_editor.ejs
++++ b/web/views/admin_config_editor.ejs
+@@ -5,17 +5,17 @@
+     <h2><%= title %></h2>
+     <div class="admin-links">
+       <a class="button-link" href="/admin/server-editor">Editor servidor</a>
+-      <a class="button-link" href="/admin/accounts">Cuentas</a>
+-      <a class="button-link" href="/admin/downloads">Descargas</a>
+-      <a class="button-link" href="/admin/news">Noticias</a>
+-      <a class="button-link" href="/admin/logout">Salir</a>
++      <a class="button-link" href="/admin/accounts">Contas</a>
++      <a class="button-link" href="/admin/downloads">Downloads</a>
++      <a class="button-link" href="/admin/news">Notícias</a>
++      <a class="button-link" href="/admin/logout">Sair</a>
+     </div>
+   </div>
+ 
+   <% if (!editorEnabled) { %>
+     <div class="alert">
+-      El editor del servidor esta deshabilitado. Para activarlo, inicia el stack con
+-      <code>EDITOR_ENABLED=1</code> y el compose del editor.
++      O editor do servidor está desativado. Para ativá-lo, inicie o stack com
++      <code>EDITOR_ENABLED=1</code> e o compose do editor.
+     </div>
+   <% } else { %>
+     <div
+diff --git a/web/views/admin_custom_editor.ejs b/web/views/admin_custom_editor.ejs
+index 30682f0..a64ec28 100644
+--- a/web/views/admin_custom_editor.ejs
++++ b/web/views/admin_custom_editor.ejs
+@@ -5,17 +5,17 @@
+     <h2>Customs</h2>
+     <div class="admin-links">
+       <a class="button-link" href="/admin/server-editor">Editor servidor</a>
+-      <a class="button-link" href="/admin/accounts">Cuentas</a>
+-      <a class="button-link" href="/admin/downloads">Descargas</a>
+-      <a class="button-link" href="/admin/news">Noticias</a>
+-      <a class="button-link" href="/admin/logout">Salir</a>
++      <a class="button-link" href="/admin/accounts">Contas</a>
++      <a class="button-link" href="/admin/downloads">Downloads</a>
++      <a class="button-link" href="/admin/news">Notícias</a>
++      <a class="button-link" href="/admin/logout">Sair</a>
+     </div>
+   </div>
+ 
+   <% if (!editorEnabled) { %>
+     <div class="alert">
+-      El editor del servidor esta deshabilitado. Para activarlo, inicia el stack con
+-      <code>EDITOR_ENABLED=1</code> y el compose del editor.
++      O editor do servidor está desativado. Para ativá-lo, inicie o stack com
++      <code>EDITOR_ENABLED=1</code> e o compose do editor.
+     </div>
+   <% } else { %>
+     <div id="custom-editor"></div>
+diff --git a/web/views/admin_downloads.ejs b/web/views/admin_downloads.ejs
+index 620a9d4..adf2543 100644
+--- a/web/views/admin_downloads.ejs
++++ b/web/views/admin_downloads.ejs
+@@ -2,14 +2,14 @@
+ 
+ <section class="card">
+   <div class="row-between">
+-    <h2>Descargas</h2>
++    <div><span class="eyebrow">Publicação</span><h2>Downloads</h2></div>
+     <div class="admin-links">
+       <% if (editorEnabled) { %>
+         <a class="button-link" href="/admin/server-editor">Editor servidor</a>
+       <% } %>
+-      <a class="button-link" href="/admin/accounts">Cuentas</a>
+-      <a class="button-link" href="/admin/news">Noticias</a>
+-      <a class="button-link" href="/admin/logout">Salir</a>
++      <a class="button-link" href="/admin/accounts">Contas</a>
++      <a class="button-link" href="/admin/news">Notícias</a>
++      <a class="button-link" href="/admin/logout">Sair</a>
+     </div>
+   </div>
+ 
+@@ -21,30 +21,30 @@
+   <% } %>
+ 
+   <div class="card-sub">
+-    <h3>Links publicos</h3>
+-    <p class="muted">Usa URLs externas (MediaFire, Drive, R2) o rutas locales como <code>/downloads/cliente.zip</code>.</p>
++    <h3>Links públicos</h3>
++    <p class="muted">Use URLs externas (MEGA, MediaFire, Drive, R2) ou arquivos locais como <code>/downloads/cliente.zip</code>.</p>
+     <form method="post" action="/admin/downloads">
+       <label for="client_url">Cliente completo (URL)</label>
+-      <input id="client_url" name="client_url" type="text" value="<%= config.clientUrl %>" placeholder="https://... o /downloads/cliente.zip" />
++      <input id="client_url" name="client_url" type="text" value="<%= config.clientUrl %>" placeholder="https://... ou /downloads/cliente.zip" />
+ 
+-      <label for="client_subtitle">Descripcion cliente</label>
+-      <input id="client_subtitle" name="client_subtitle" type="text" value="<%= config.clientSubtitle %>" placeholder="Ej: Incluye todo para jugar." />
++      <label for="client_subtitle">Descrição do cliente</label>
++      <input id="client_subtitle" name="client_subtitle" type="text" value="<%= config.clientSubtitle %>" placeholder="Ex.: Inclui tudo necessário para jogar." />
+ 
+-      <label for="patch_url">Parches / updates manuales (URL)</label>
+-      <input id="patch_url" name="patch_url" type="text" value="<%= config.patchUrl %>" placeholder="https://... o /downloads/updates.zip" />
++      <label for="patch_url">Patches e atualizações manuais (URL)</label>
++      <input id="patch_url" name="patch_url" type="text" value="<%= config.patchUrl %>" placeholder="https://... ou /downloads/updates.zip" />
+ 
+-      <label for="patch_subtitle">Descripcion parche</label>
+-      <input id="patch_subtitle" name="patch_subtitle" type="text" value="<%= config.patchSubtitle %>" placeholder="Ej: Glow rosa Grand Soul." />
++      <label for="patch_subtitle">Descrição do patch</label>
++      <input id="patch_subtitle" name="patch_subtitle" type="text" value="<%= config.patchSubtitle %>" placeholder="Ex.: Atualização manual mais recente." />
+ 
+       <div class="actions">
+-        <button type="submit">Guardar</button>
++        <button type="submit">Salvar</button>
+       </div>
+     </form>
+   </div>
+ 
+   <div class="card-sub">
+-    <h3>Archivos locales detectados</h3>
+-    <p class="muted">Coloca archivos en <code>web/public/downloads</code> para servirlos desde el contenedor.</p>
++    <h3>Arquivos locais detectados</h3>
++    <p class="muted">Coloque os arquivos em <code>web/public/downloads</code> para disponibilizá-los pelo servidor.</p>
+ 
+     <h4>Downloads</h4>
+     <ul class="list">
+diff --git a/web/views/admin_drop_editor.ejs b/web/views/admin_drop_editor.ejs
+index 15557ab..b217cf0 100644
+--- a/web/views/admin_drop_editor.ejs
++++ b/web/views/admin_drop_editor.ejs
+@@ -5,17 +5,17 @@
+     <h2>Editor de drop</h2>
+     <div class="admin-links">
+       <a class="button-link" href="/admin/server-editor">Editor servidor</a>
+-      <a class="button-link" href="/admin/accounts">Cuentas</a>
+-      <a class="button-link" href="/admin/downloads">Descargas</a>
+-      <a class="button-link" href="/admin/news">Noticias</a>
+-      <a class="button-link" href="/admin/logout">Salir</a>
++      <a class="button-link" href="/admin/accounts">Contas</a>
++      <a class="button-link" href="/admin/downloads">Downloads</a>
++      <a class="button-link" href="/admin/news">Notícias</a>
++      <a class="button-link" href="/admin/logout">Sair</a>
+     </div>
+   </div>
+ 
+   <% if (!editorEnabled) { %>
+     <div class="alert">
+-      El editor del servidor esta deshabilitado. Para activarlo, inicia el stack con
+-      <code>EDITOR_ENABLED=1</code> y el compose del editor.
++      O editor do servidor está desativado. Para ativá-lo, inicie o stack com
++      <code>EDITOR_ENABLED=1</code> e o compose do editor.
+     </div>
+   <% } else { %>
+     <div
+diff --git a/web/views/admin_event_item_bag_editor.ejs b/web/views/admin_event_item_bag_editor.ejs
+index 21fc192..7b773e0 100644
+--- a/web/views/admin_event_item_bag_editor.ejs
++++ b/web/views/admin_event_item_bag_editor.ejs
+@@ -5,17 +5,17 @@
+     <h2>Event ItemBag</h2>
+     <div class="admin-links">
+       <a class="button-link" href="/admin/server-editor">Editor servidor</a>
+-      <a class="button-link" href="/admin/accounts">Cuentas</a>
+-      <a class="button-link" href="/admin/downloads">Descargas</a>
+-      <a class="button-link" href="/admin/news">Noticias</a>
+-      <a class="button-link" href="/admin/logout">Salir</a>
++      <a class="button-link" href="/admin/accounts">Contas</a>
++      <a class="button-link" href="/admin/downloads">Downloads</a>
++      <a class="button-link" href="/admin/news">Notícias</a>
++      <a class="button-link" href="/admin/logout">Sair</a>
+     </div>
+   </div>
+ 
+   <% if (!editorEnabled) { %>
+     <div class="alert">
+-      El editor del servidor esta deshabilitado. Para activarlo, inicia el stack con
+-      <code>EDITOR_ENABLED=1</code> y el compose del editor.
++      O editor do servidor está desativado. Para ativá-lo, inicie o stack com
++      <code>EDITOR_ENABLED=1</code> e o compose do editor.
+     </div>
+   <% } else { %>
+     <div id="event-item-bag-editor"></div>
+diff --git a/web/views/admin_gate_editor.ejs b/web/views/admin_gate_editor.ejs
+index d746472..2dac470 100644
+--- a/web/views/admin_gate_editor.ejs
++++ b/web/views/admin_gate_editor.ejs
+@@ -5,17 +5,17 @@
+     <h2>Editor de gates</h2>
+     <div class="admin-links">
+       <a class="button-link" href="/admin/server-editor">Editor servidor</a>
+-      <a class="button-link" href="/admin/accounts">Cuentas</a>
+-      <a class="button-link" href="/admin/downloads">Descargas</a>
+-      <a class="button-link" href="/admin/news">Noticias</a>
+-      <a class="button-link" href="/admin/logout">Salir</a>
++      <a class="button-link" href="/admin/accounts">Contas</a>
++      <a class="button-link" href="/admin/downloads">Downloads</a>
++      <a class="button-link" href="/admin/news">Notícias</a>
++      <a class="button-link" href="/admin/logout">Sair</a>
+     </div>
+   </div>
+ 
+   <% if (!editorEnabled) { %>
+     <div class="alert">
+-      El editor del servidor esta deshabilitado. Para activarlo, inicia el stack con
+-      <code>EDITOR_ENABLED=1</code> y el compose del editor.
++      O editor do servidor está desativado. Para ativá-lo, inicie o stack com
++      <code>EDITOR_ENABLED=1</code> e o compose do editor.
+     </div>
+   <% } else { %>
+     <div id="gate-editor"></div>
+diff --git a/web/views/admin_gm_editor.ejs b/web/views/admin_gm_editor.ejs
+index 8692a87..e823cc6 100644
+--- a/web/views/admin_gm_editor.ejs
++++ b/web/views/admin_gm_editor.ejs
+@@ -5,17 +5,17 @@
+     <h2>Editor de GM</h2>
+     <div class="admin-links">
+       <a class="button-link" href="/admin/server-editor">Editor servidor</a>
+-      <a class="button-link" href="/admin/accounts">Cuentas</a>
+-      <a class="button-link" href="/admin/downloads">Descargas</a>
+-      <a class="button-link" href="/admin/news">Noticias</a>
+-      <a class="button-link" href="/admin/logout">Salir</a>
++      <a class="button-link" href="/admin/accounts">Contas</a>
++      <a class="button-link" href="/admin/downloads">Downloads</a>
++      <a class="button-link" href="/admin/news">Notícias</a>
++      <a class="button-link" href="/admin/logout">Sair</a>
+     </div>
+   </div>
+ 
+   <% if (!editorEnabled) { %>
+     <div class="alert">
+-      El editor del servidor esta deshabilitado. Para activarlo, inicia el stack con
+-      <code>EDITOR_ENABLED=1</code> y el compose del editor.
++      O editor do servidor está desativado. Para ativá-lo, inicie o stack com
++      <code>EDITOR_ENABLED=1</code> e o compose do editor.
+     </div>
+   <% } else { %>
+     <div id="gm-editor"></div>
+diff --git a/web/views/admin_inventory_edit.ejs b/web/views/admin_inventory_edit.ejs
+index 1a6d043..7964027 100644
+--- a/web/views/admin_inventory_edit.ejs
++++ b/web/views/admin_inventory_edit.ejs
+@@ -2,15 +2,15 @@
+ 
+ <section class="card">
+   <div class="row-between">
+-    <h2>Inventario - <%= charName %></h2>
++    <div><span class="eyebrow">Itens do personagem</span><h2>Inventário de <%= charName %></h2></div>
+     <div class="admin-links">
+-      <a class="button-link" href="/admin/accounts/<%= accountId %>">Cuenta</a>
+-      <a class="button-link" href="/admin/accounts">Cuentas</a>
++      <a class="button-link" href="/admin/accounts/<%= accountId %>">Conta</a>
++      <a class="button-link" href="/admin/accounts">Contas</a>
+       <% if (editorEnabled) { %>
+         <a class="button-link" href="/admin/server-editor">Editor servidor</a>
+       <% } %>
+-      <a class="button-link" href="/admin/downloads">Descargas</a>
+-      <a class="button-link" href="/admin/logout">Salir</a>
++      <a class="button-link" href="/admin/downloads">Downloads</a>
++      <a class="button-link" href="/admin/logout">Sair</a>
+     </div>
+   </div>
+ 
+@@ -22,7 +22,7 @@
+   <% } %>
+ 
+   <% if (!offline) { %>
+-    <div class="alert">La cuenta esta en linea. Desconectala para guardar cambios.</div>
++    <div class="alert">A conta está online. Desconecte-a para salvar as alterações.</div>
+   <% } %>
+ 
+   <div id="inventory-editor"
+@@ -35,8 +35,8 @@
+   <form method="post" action="/admin/accounts/<%= accountId %>/characters/<%= encodeURIComponent(charName) %>/inventory">
+     <input type="hidden" name="inventory_hex" id="inventory-hex" value="<%= inventoryHex %>" />
+     <div class="row-between">
+-      <button type="submit">Guardar inventario</button>
+-      <a class="button-link" href="/admin/accounts/<%= accountId %>/characters/<%= encodeURIComponent(charName) %>">Volver</a>
++      <button type="submit">Salvar inventário</button>
++      <a class="button-link" href="/admin/accounts/<%= accountId %>/characters/<%= encodeURIComponent(charName) %>">Voltar</a>
+     </div>
+   </form>
+ </section>
+diff --git a/web/views/admin_items_editor.ejs b/web/views/admin_items_editor.ejs
+index 11c3bac..b9a08c3 100644
+--- a/web/views/admin_items_editor.ejs
++++ b/web/views/admin_items_editor.ejs
+@@ -5,17 +5,17 @@
+     <h2>Editor de items base</h2>
+     <div class="admin-links">
+       <a class="button-link" href="/admin/server-editor">Editor servidor</a>
+-      <a class="button-link" href="/admin/accounts">Cuentas</a>
+-      <a class="button-link" href="/admin/downloads">Descargas</a>
+-      <a class="button-link" href="/admin/news">Noticias</a>
+-      <a class="button-link" href="/admin/logout">Salir</a>
++      <a class="button-link" href="/admin/accounts">Contas</a>
++      <a class="button-link" href="/admin/downloads">Downloads</a>
++      <a class="button-link" href="/admin/news">Notícias</a>
++      <a class="button-link" href="/admin/logout">Sair</a>
+     </div>
+   </div>
+ 
+   <% if (!editorEnabled) { %>
+     <div class="alert">
+-      El editor del servidor esta deshabilitado. Para activarlo, inicia el stack con
+-      <code>EDITOR_ENABLED=1</code> y el compose del editor.
++      O editor do servidor está desativado. Para ativá-lo, inicie o stack com
++      <code>EDITOR_ENABLED=1</code> e o compose do editor.
+     </div>
+   <% } else { %>
+     <div id="items-editor"></div>
+diff --git a/web/views/admin_login.ejs b/web/views/admin_login.ejs
+index dc091aa..0037350 100644
+--- a/web/views/admin_login.ejs
++++ b/web/views/admin_login.ejs
+@@ -6,10 +6,10 @@
+     <div class="alert"><%= error %></div>
+   <% } %>
+   <form method="post" action="/admin/login">
+-    <label>Usuario</label>
++    <label>Usuário</label>
+     <input type="text" name="username" required />
+ 
+-    <label>Contraseña</label>
++    <label>Senha</label>
+     <input type="password" name="password" required />
+ 
+     <button type="submit">Entrar</button>
+diff --git a/web/views/admin_mapmanager_editor.ejs b/web/views/admin_mapmanager_editor.ejs
+index 112144c..0ede3b3 100644
+--- a/web/views/admin_mapmanager_editor.ejs
++++ b/web/views/admin_mapmanager_editor.ejs
+@@ -5,17 +5,17 @@
+     <h2>Editor de mapas</h2>
+     <div class="admin-links">
+       <a class="button-link" href="/admin/server-editor">Editor servidor</a>
+-      <a class="button-link" href="/admin/accounts">Cuentas</a>
+-      <a class="button-link" href="/admin/downloads">Descargas</a>
+-      <a class="button-link" href="/admin/news">Noticias</a>
+-      <a class="button-link" href="/admin/logout">Salir</a>
++      <a class="button-link" href="/admin/accounts">Contas</a>
++      <a class="button-link" href="/admin/downloads">Downloads</a>
++      <a class="button-link" href="/admin/news">Notícias</a>
++      <a class="button-link" href="/admin/logout">Sair</a>
+     </div>
+   </div>
+ 
+   <% if (!editorEnabled) { %>
+     <div class="alert">
+-      El editor del servidor esta deshabilitado. Para activarlo, inicia el stack con
+-      <code>EDITOR_ENABLED=1</code> y el compose del editor.
++      O editor do servidor está desativado. Para ativá-lo, inicie o stack com
++      <code>EDITOR_ENABLED=1</code> e o compose do editor.
+     </div>
+   <% } else { %>
+     <div class="alert warning" style="margin-bottom: 12px;">
+diff --git a/web/views/admin_monster_editor.ejs b/web/views/admin_monster_editor.ejs
+index f624726..70aa346 100644
+--- a/web/views/admin_monster_editor.ejs
++++ b/web/views/admin_monster_editor.ejs
+@@ -5,17 +5,17 @@
+     <h2>Editor de monsters</h2>
+     <div class="admin-links">
+       <a class="button-link" href="/admin/server-editor">Editor servidor</a>
+-      <a class="button-link" href="/admin/accounts">Cuentas</a>
+-      <a class="button-link" href="/admin/downloads">Descargas</a>
+-      <a class="button-link" href="/admin/news">Noticias</a>
+-      <a class="button-link" href="/admin/logout">Salir</a>
++      <a class="button-link" href="/admin/accounts">Contas</a>
++      <a class="button-link" href="/admin/downloads">Downloads</a>
++      <a class="button-link" href="/admin/news">Notícias</a>
++      <a class="button-link" href="/admin/logout">Sair</a>
+     </div>
+   </div>
+ 
+   <% if (!editorEnabled) { %>
+     <div class="alert">
+-      El editor del servidor esta deshabilitado. Para activarlo, inicia el stack con
+-      <code>EDITOR_ENABLED=1</code> y el compose del editor.
++      O editor do servidor está desativado. Para ativá-lo, inicie o stack com
++      <code>EDITOR_ENABLED=1</code> e o compose do editor.
+     </div>
+   <% } else { %>
+     <div id="monster-editor"></div>
+diff --git a/web/views/admin_monsterset_editor.ejs b/web/views/admin_monsterset_editor.ejs
+index 4ae9c32..084ff92 100644
+--- a/web/views/admin_monsterset_editor.ejs
++++ b/web/views/admin_monsterset_editor.ejs
+@@ -5,17 +5,17 @@
+     <h2>Editor de spawns</h2>
+     <div class="admin-links">
+       <a class="button-link" href="/admin/server-editor">Editor servidor</a>
+-      <a class="button-link" href="/admin/accounts">Cuentas</a>
+-      <a class="button-link" href="/admin/downloads">Descargas</a>
+-      <a class="button-link" href="/admin/news">Noticias</a>
+-      <a class="button-link" href="/admin/logout">Salir</a>
++      <a class="button-link" href="/admin/accounts">Contas</a>
++      <a class="button-link" href="/admin/downloads">Downloads</a>
++      <a class="button-link" href="/admin/news">Notícias</a>
++      <a class="button-link" href="/admin/logout">Sair</a>
+     </div>
+   </div>
+ 
+   <% if (!editorEnabled) { %>
+     <div class="alert">
+-      El editor del servidor esta deshabilitado. Para activarlo, inicia el stack con
+-      <code>EDITOR_ENABLED=1</code> y el compose del editor.
++      O editor do servidor está desativado. Para ativá-lo, inicie o stack com
++      <code>EDITOR_ENABLED=1</code> e o compose do editor.
+     </div>
+   <% } else { %>
+     <div id="monsterset-editor"></div>
+diff --git a/web/views/admin_move_editor.ejs b/web/views/admin_move_editor.ejs
+index fc7d8b8..4000226 100644
+--- a/web/views/admin_move_editor.ejs
++++ b/web/views/admin_move_editor.ejs
+@@ -5,17 +5,17 @@
+     <h2>Editor de moves</h2>
+     <div class="admin-links">
+       <a class="button-link" href="/admin/server-editor">Editor servidor</a>
+-      <a class="button-link" href="/admin/accounts">Cuentas</a>
+-      <a class="button-link" href="/admin/downloads">Descargas</a>
+-      <a class="button-link" href="/admin/news">Noticias</a>
+-      <a class="button-link" href="/admin/logout">Salir</a>
++      <a class="button-link" href="/admin/accounts">Contas</a>
++      <a class="button-link" href="/admin/downloads">Downloads</a>
++      <a class="button-link" href="/admin/news">Notícias</a>
++      <a class="button-link" href="/admin/logout">Sair</a>
+     </div>
+   </div>
+ 
+   <% if (!editorEnabled) { %>
+     <div class="alert">
+-      El editor del servidor esta deshabilitado. Para activarlo, inicia el stack con
+-      <code>EDITOR_ENABLED=1</code> y el compose del editor.
++      O editor do servidor está desativado. Para ativá-lo, inicie o stack com
++      <code>EDITOR_ENABLED=1</code> e o compose do editor.
+     </div>
+   <% } else { %>
+     <div id="move-editor"></div>
+diff --git a/web/views/admin_news.ejs b/web/views/admin_news.ejs
+index 5c76ced..483eabf 100644
+--- a/web/views/admin_news.ejs
++++ b/web/views/admin_news.ejs
+@@ -2,27 +2,27 @@
+ 
+ <section class="card">
+   <div class="row-between">
+-    <h2>Noticias</h2>
++    <div><span class="eyebrow">Conteúdo do site</span><h2>Notícias</h2></div>
+     <div class="admin-links">
+-      <a class="button-link" href="/admin/accounts">Cuentas</a>
++      <a class="button-link" href="/admin/accounts">Contas</a>
+       <% if (editorEnabled) { %>
+         <a class="button-link" href="/admin/server-editor">Editor servidor</a>
+       <% } %>
+-      <a class="button-link" href="/admin/news/new">Nueva noticia</a>
+-      <a class="button-link" href="/admin/downloads">Descargas</a>
+-      <a class="button-link" href="/admin/logout">Salir</a>
++      <a class="button-link" href="/admin/news/new">Nova notícia</a>
++      <a class="button-link" href="/admin/downloads">Downloads</a>
++      <a class="button-link" href="/admin/logout">Sair</a>
+     </div>
+   </div>
+   <% if (news.length === 0) { %>
+-    <p class="muted">No hay noticias.</p>
++    <p class="muted">Nenhuma notícia cadastrada.</p>
+   <% } else { %>
+     <table class="table">
+       <thead>
+         <tr>
+           <th>ID</th>
+-          <th>Titulo</th>
++          <th>Título</th>
+           <th>Estado</th>
+-          <th>Acciones</th>
++          <th>Ações</th>
+         </tr>
+       </thead>
+       <tbody>
+@@ -32,9 +32,9 @@
+             <td><%= item.title %></td>
+             <td><%= item.published ? 'Publicado' : 'Oculto' %></td>
+             <td class="actions">
+-              <a href="/admin/news/<%= item.id %>/edit">Editar</a>
+-              <form method="post" action="/admin/news/<%= item.id %>/delete">
+-                <button type="submit" class="link-button">Eliminar</button>
++              <a class="action-link edit" href="/admin/news/<%= item.id %>/edit">Editar</a>
++              <form class="inline-action-form" method="post" action="/admin/news/<%= item.id %>/delete">
++                <button type="submit" class="action-link delete">Excluir</button>
+               </form>
+             </td>
+           </tr>
+diff --git a/web/views/admin_news_form.ejs b/web/views/admin_news_form.ejs
+index 57a4fda..6596d87 100644
+--- a/web/views/admin_news_form.ejs
++++ b/web/views/admin_news_form.ejs
+@@ -2,39 +2,39 @@
+ 
+ <section class="card">
+   <div class="row-between">
+-    <h2><%= item ? 'Editar noticia' : 'Nueva noticia' %></h2>
++    <h2><%= item ? 'Editar notícia' : 'Nova notícia' %></h2>
+     <div class="admin-links">
+-      <a class="button-link" href="/admin/accounts">Cuentas</a>
++      <a class="button-link" href="/admin/accounts">Contas</a>
+       <% if (editorEnabled) { %>
+         <a class="button-link" href="/admin/server-editor">Editor servidor</a>
+       <% } %>
+-      <a class="button-link" href="/admin/downloads">Descargas</a>
+-      <a class="button-link" href="/admin/news">Noticias</a>
+-      <a class="button-link" href="/admin/logout">Salir</a>
++      <a class="button-link" href="/admin/downloads">Downloads</a>
++      <a class="button-link" href="/admin/news">Notícias</a>
++      <a class="button-link" href="/admin/logout">Sair</a>
+     </div>
+   </div>
+   <% if (error) { %>
+     <div class="alert"><%= error %></div>
+   <% } %>
+   <form method="post" action="<%= item ? '/admin/news/' + item.id + '/edit' : '/admin/news/new' %>">
+-    <label>Titulo</label>
++    <label>Título</label>
+     <input type="text" name="title" value="<%= item ? item.title : '' %>" required maxlength="120" />
+ 
+     <label>Contenido</label>
+     <textarea name="body" rows="10" required><%= item ? item.body : '' %></textarea>
+     <p class="muted" style="margin-top:6px">
+-      Si activas HTML podes usar <code>&lt;img&gt;</code> y <code>&lt;iframe&gt;</code> (YouTube/Vimeo).
+-      Para centrar imagenes usa <code>&lt;img class="img-center"&gt;</code> o envuelve en <code>&lt;p class="center"&gt;...&lt;/p&gt;</code>.
++      Ao ativar HTML, você pode usar <code>&lt;img&gt;</code> e <code>&lt;iframe&gt;</code> (YouTube/Vimeo).
++      Para centralizar imagens, use <code>&lt;img class="img-center"&gt;</code> ou envolva com <code>&lt;p class="center"&gt;...&lt;/p&gt;</code>.
+     </p>
+ 
+     <label class="checkbox">
+       <input type="checkbox" name="allow_html" value="1" <%= item ? (item.body_is_html ? 'checked' : '') : '' %> />
+-      Permitir HTML en el contenido
++      Permitir HTML no conteúdo
+     </label>
+ 
+     <label class="checkbox">
+       <input type="checkbox" name="hide_title" value="1" <%= item ? (item.hide_title ? 'checked' : '') : '' %> />
+-      Ocultar titulo en la noticia
++      Ocultar título na notícia
+     </label>
+ 
+     <label class="checkbox">
+@@ -43,8 +43,8 @@
+     </label>
+ 
+     <div class="row-between">
+-      <button type="submit">Guardar</button>
+-      <a class="button-link" href="/admin/news">Volver</a>
++      <button type="submit">Salvar</button>
++      <a class="button-link" href="/admin/news">Voltar</a>
+     </div>
+   </form>
+ </section>
+diff --git a/web/views/admin_notice_editor.ejs b/web/views/admin_notice_editor.ejs
+index 37e9f65..14df57c 100644
+--- a/web/views/admin_notice_editor.ejs
++++ b/web/views/admin_notice_editor.ejs
+@@ -5,17 +5,17 @@
+     <h2>Editor de notices</h2>
+     <div class="admin-links">
+       <a class="button-link" href="/admin/server-editor">Editor servidor</a>
+-      <a class="button-link" href="/admin/accounts">Cuentas</a>
+-      <a class="button-link" href="/admin/downloads">Descargas</a>
+-      <a class="button-link" href="/admin/news">Noticias</a>
+-      <a class="button-link" href="/admin/logout">Salir</a>
++      <a class="button-link" href="/admin/accounts">Contas</a>
++      <a class="button-link" href="/admin/downloads">Downloads</a>
++      <a class="button-link" href="/admin/news">Notícias</a>
++      <a class="button-link" href="/admin/logout">Sair</a>
+     </div>
+   </div>
+ 
+   <% if (!editorEnabled) { %>
+     <div class="alert">
+-      El editor del servidor esta deshabilitado. Para activarlo, inicia el stack con
+-      <code>EDITOR_ENABLED=1</code> y el compose del editor.
++      O editor do servidor está desativado. Para ativá-lo, inicie o stack com
++      <code>EDITOR_ENABLED=1</code> e o compose do editor.
+     </div>
+   <% } else { %>
+     <div id="notice-editor"></div>
+diff --git a/web/views/admin_password.ejs b/web/views/admin_password.ejs
+index 005b924..f1b515b 100644
+--- a/web/views/admin_password.ejs
++++ b/web/views/admin_password.ejs
+@@ -1,19 +1,19 @@
+ <%- include('partials/header') %>
+ 
+ <section class="card narrow">
+-  <h2>Cambiar contraseña</h2>
+-  <p class="muted">Es obligatorio cambiar la clave inicial.</p>
++  <h2>Alterar senha</h2>
++  <p class="muted">É obrigatório alterar a senha inicial.</p>
+   <% if (error) { %>
+     <div class="alert"><%= error %></div>
+   <% } %>
+   <form method="post" action="/admin/password">
+-    <label>Nueva contraseña</label>
++    <label>Nova senha</label>
+     <input type="password" name="password" required minlength="8" />
+ 
+-    <label>Confirmar contraseña</label>
++    <label>Confirmar nova senha</label>
+     <input type="password" name="confirm" required minlength="8" />
+ 
+-    <button type="submit">Guardar</button>
++    <button type="submit">Salvar</button>
+   </form>
+ </section>
+ 
+diff --git a/web/views/admin_rates_editor.ejs b/web/views/admin_rates_editor.ejs
+index 0395bdb..14e013c 100644
+--- a/web/views/admin_rates_editor.ejs
++++ b/web/views/admin_rates_editor.ejs
+@@ -5,17 +5,17 @@
+     <h2>CFG general</h2>
+     <div class="admin-links">
+       <a class="button-link" href="/admin/server-editor">Editor servidor</a>
+-      <a class="button-link" href="/admin/accounts">Cuentas</a>
+-      <a class="button-link" href="/admin/downloads">Descargas</a>
+-      <a class="button-link" href="/admin/news">Noticias</a>
+-      <a class="button-link" href="/admin/logout">Salir</a>
++      <a class="button-link" href="/admin/accounts">Contas</a>
++      <a class="button-link" href="/admin/downloads">Downloads</a>
++      <a class="button-link" href="/admin/news">Notícias</a>
++      <a class="button-link" href="/admin/logout">Sair</a>
+     </div>
+   </div>
+ 
+   <% if (!editorEnabled) { %>
+     <div class="alert">
+-      El editor del servidor esta deshabilitado. Para activarlo, inicia el stack con
+-      <code>EDITOR_ENABLED=1</code> y el compose del editor.
++      O editor do servidor está desativado. Para ativá-lo, inicie o stack com
++      <code>EDITOR_ENABLED=1</code> e o compose do editor.
+     </div>
+   <% } else { %>
+     <div
+diff --git a/web/views/admin_reset_exp_editor.ejs b/web/views/admin_reset_exp_editor.ejs
+index 08a0f13..12eaeb7 100644
+--- a/web/views/admin_reset_exp_editor.ejs
++++ b/web/views/admin_reset_exp_editor.ejs
+@@ -5,17 +5,17 @@
+     <h2>Editor de reset/exp</h2>
+     <div class="admin-links">
+       <a class="button-link" href="/admin/server-editor">Editor servidor</a>
+-      <a class="button-link" href="/admin/accounts">Cuentas</a>
+-      <a class="button-link" href="/admin/downloads">Descargas</a>
+-      <a class="button-link" href="/admin/news">Noticias</a>
+-      <a class="button-link" href="/admin/logout">Salir</a>
++      <a class="button-link" href="/admin/accounts">Contas</a>
++      <a class="button-link" href="/admin/downloads">Downloads</a>
++      <a class="button-link" href="/admin/news">Notícias</a>
++      <a class="button-link" href="/admin/logout">Sair</a>
+     </div>
+   </div>
+ 
+   <% if (!editorEnabled) { %>
+     <div class="alert">
+-      El editor del servidor esta deshabilitado. Para activarlo, inicia el stack con
+-      <code>EDITOR_ENABLED=1</code> y el compose del editor.
++      O editor do servidor está desativado. Para ativá-lo, inicie o stack com
++      <code>EDITOR_ENABLED=1</code> e o compose do editor.
+     </div>
+   <% } else { %>
+     <div id="reset-exp-editor"></div>
+diff --git a/web/views/admin_server_editor.ejs b/web/views/admin_server_editor.ejs
+index ed48d0d..f022299 100644
+--- a/web/views/admin_server_editor.ejs
++++ b/web/views/admin_server_editor.ejs
+@@ -2,108 +2,108 @@
+ 
+ <section class="card">
+   <div class="row-between">
+-    <h2>Editor del servidor</h2>
++    <div><span class="eyebrow">MuServer 0.97k</span><h2>Editor do servidor</h2></div>
+     <div class="admin-links">
+-      <a class="button-link" href="/admin/accounts">Cuentas</a>
+-      <a class="button-link" href="/admin/downloads">Descargas</a>
+-      <a class="button-link" href="/admin/news">Noticias</a>
+-      <a class="button-link" href="/admin/logout">Salir</a>
++      <a class="button-link" href="/admin/accounts">Contas</a>
++      <a class="button-link" href="/admin/downloads">Downloads</a>
++      <a class="button-link" href="/admin/news">Notícias</a>
++      <a class="button-link" href="/admin/logout">Sair</a>
+     </div>
+   </div>
+ 
+   <% if (!editorEnabled) { %>
+     <div class="alert">
+-      El editor del servidor esta deshabilitado. Para activarlo, inicia el stack con
+-      <code>EDITOR_ENABLED=1</code> y el compose del editor.
++      O editor do servidor está desativado. Para ativá-lo, inicie o stack com
++      <code>EDITOR_ENABLED=1</code> e o compose do editor.
+     </div>
+   <% } else { %>
+     <div class="alert success">
+-      Editor habilitado. API: <code><%= editorApiUrl %></code>
++      Editor ativado. API: <code><%= editorApiUrl %></code>
+     </div>
+ 
+     <div class="card-sub">
+-      <h3>Editor de shops</h3>
+-      <p class="muted">Edita los archivos <code>MuServer/Data/Shop</code> con grid grafico.</p>
+-      <a class="button-link" href="/admin/server-editor/shops">Abrir editor de shops</a>
++      <h3>Editor de lojas</h3>
++      <p class="muted">Edite os arquivos de <code>MuServer/Data/Shop</code> em uma grade visual.</p>
++      <a class="button-link" href="/admin/server-editor/shops">Abrir editor de lojas</a>
+     </div>
+ 
+     <div class="card-sub">
+       <h3>Editor de spawns</h3>
+-      <p class="muted">Edita <code>MonsterSetBase.txt</code> con mapa y posiciones.</p>
++      <p class="muted">Edite o <code>MonsterSetBase.txt</code> com mapas e posições.</p>
+       <a class="button-link" href="/admin/server-editor/spawns">Abrir editor de spawns</a>
+     </div>
+ 
+     <div class="card-sub">
+-      <h3>Editor de monsters</h3>
+-      <p class="muted">Edita <code>Monster.txt</code> (HP, da�o, exp, etc).</p>
+-      <a class="button-link" href="/admin/server-editor/monsters">Abrir editor de monsters</a>
++      <h3>Editor de monstros</h3>
++      <p class="muted">Edite o <code>Monster.txt</code> (HP, dano, experiência etc.).</p>
++      <a class="button-link" href="/admin/server-editor/monsters">Abrir editor de monstros</a>
+     </div>
+ 
+     <div class="card-sub">
+-      <h3>Editor de gates</h3>
+-      <p class="muted">Edita <code>Gate.txt</code> con mapa y rectangulos.</p>
+-      <a class="button-link" href="/admin/server-editor/gates">Abrir editor de gates</a>
++      <h3>Editor de portais</h3>
++      <p class="muted">Edite o <code>Gate.txt</code> com mapas e áreas de destino.</p>
++      <a class="button-link" href="/admin/server-editor/gates">Abrir editor de portais</a>
+     </div>
+ 
+     <div class="card-sub">
+       <h3>Editor de moves</h3>
+-      <p class="muted">Edita <code>Move.txt</code> (lista del boton M).</p>
++      <p class="muted">Edite o <code>Move.txt</code> (lista do atalho M).</p>
+       <a class="button-link" href="/admin/server-editor/moves">Abrir editor de moves</a>
+     </div>
+ 
+     <div class="card-sub">
+       <h3>Customs</h3>
+       <p class="muted">
+-        Edita <code>CustomSafeZone.txt</code>, <code>CustomPkFree.txt</code> y <code>CustomNpcMove.txt</code>.
++        Edite <code>CustomSafeZone.txt</code>, <code>CustomPkFree.txt</code> e <code>CustomNpcMove.txt</code>.
+       </p>
+       <a class="button-link" href="/admin/server-editor/customs">Abrir customs</a>
+     </div>
+ 
+     <div class="card-sub">
+-      <h3>Editor de items base</h3>
+-      <p class="muted">Edita <code>Item.txt</code>, <code>ItemValue.txt</code> y <code>ItemStack.txt</code>.</p>
+-      <a class="button-link" href="/admin/server-editor/items">Abrir editor de items</a>
++      <h3>Editor de itens base</h3>
++      <p class="muted">Edite <code>Item.txt</code>, <code>ItemValue.txt</code> e <code>ItemStack.txt</code>.</p>
++      <a class="button-link" href="/admin/server-editor/items">Abrir editor de itens</a>
+     </div>
+ 
+     <div class="card-sub">
+       <h3>Editor de drop</h3>
+-      <p class="muted">Edita <code>ItemDrop.txt</code> (drops especiales por mapa/monster).</p>
++      <p class="muted">Edite o <code>ItemDrop.txt</code> (drops especiais por mapa ou monstro).</p>
+       <a class="button-link" href="/admin/server-editor/drop">Abrir editor de drop</a>
+     </div>
+ 
+     <div class="card-sub">
+       <h3>Editor de reset/exp</h3>
+-      <p class="muted">Edita <code>ResetTable.txt</code> y <code>ExperienceTable.txt</code>.</p>
++      <p class="muted">Edite <code>ResetTable.txt</code> e <code>ExperienceTable.txt</code>.</p>
+       <a class="button-link" href="/admin/server-editor/reset-exp">Abrir editor de reset/exp</a>
+     </div>
+ 
+     <div class="card-sub">
+       <h3>Editor de mapas</h3>
+-      <p class="muted">Edita <code>MapManager.txt</code> (indices y rates de mapas).</p>
++      <p class="muted">Edite o <code>MapManager.txt</code> (índices e taxas dos mapas).</p>
+       <a class="button-link" href="/admin/server-editor/mapmanager">Abrir editor de mapas</a>
+     </div>
+ 
+     <div class="card-sub">
+       <h3>Editor de GM</h3>
+-      <p class="muted">Edita <code>GameMaster.txt</code> con niveles por personaje.</p>
++      <p class="muted">Edite o <code>GameMaster.txt</code> com níveis por personagem.</p>
+       <a class="button-link" href="/admin/server-editor/gms">Abrir editor de GM</a>
+     </div>
+ 
+     <div class="card-sub">
+-      <h3>Editor de notices</h3>
+-      <p class="muted">Edita <code>Notice.txt</code> (mensajes automaticos).</p>
+-      <a class="button-link" href="/admin/server-editor/notices">Abrir editor de notices</a>
++      <h3>Editor de avisos</h3>
++      <p class="muted">Edite o <code>Notice.txt</code> (mensagens automáticas).</p>
++      <a class="button-link" href="/admin/server-editor/notices">Abrir editor de avisos</a>
+     </div>
+ 
+     <div class="card-sub">
+       <h3>Editor de blacklist</h3>
+-      <p class="muted">Edita <code>Blacklist.dat</code> (IP y HWID).</p>
++      <p class="muted">Edite o <code>Blacklist.dat</code> (IP e HWID).</p>
+       <a class="button-link" href="/admin/server-editor/blacklist">Abrir editor de blacklist</a>
+     </div>
+ 
+     <div class="card-sub">
+       <h3>CFG general</h3>
+-      <p class="muted">Edita toda la configuracion del <code>GameServerInfo - Common.dat</code>.</p>
++      <p class="muted">Edite toda a configuração do <code>GameServerInfo - Common.dat</code>.</p>
+       <a class="button-link" href="/admin/server-editor/rates">Abrir CFG general</a>
+     </div>
+ 
+@@ -127,29 +127,29 @@
+ 
+     <div class="card-sub">
+       <h3>CFG chaos mix</h3>
+-      <p class="muted">Edita <code>GameServerInfo - ChaosMix.dat</code> (maquina del chaos).</p>
++      <p class="muted">Edite o <code>GameServerInfo - ChaosMix.dat</code> (Chaos Machine).</p>
+       <a class="button-link" href="/admin/server-editor/chaosmix">Abrir CFG chaos mix</a>
+     </div>
+ 
+     <div class="card-sub">
+       <h3>Event ItemBag</h3>
+       <p class="muted">
+-        Edita <code>EventItemBagManager.txt</code> y los bags de <code>Data/EventItemBag</code>.
++        Edite o <code>EventItemBagManager.txt</code> e as bags de <code>Data/EventItemBag</code>.
+       </p>
+       <a class="button-link" href="/admin/server-editor/event-item-bag">Abrir Event ItemBag</a>
+     </div>
+ 
+     <div class="card-sub">
+-      <h3>Backups del servidor</h3>
++      <h3>Backups do servidor</h3>
+       <p class="muted">
+-        Se guardan hasta <strong><%= editorMaxBackups %></strong> backups por archivo y
+-        hasta <strong><%= editorMaxSnapshots %></strong> snapshots completos.
++        São mantidos até <strong><%= editorMaxBackups %></strong> backups por arquivo e
++        até <strong><%= editorMaxSnapshots %></strong> snapshots completos.
+       </p>
+ 
+       <div class="backup-actions">
+-        <label>Nombre (opcional)</label>
+-        <input type="text" id="backupLabel" placeholder="ej: antes-de-spawns" maxlength="40" />
+-        <button type="button" id="createBackupBtn">Crear backup</button>
++        <label>Nome (opcional)</label>
++        <input type="text" id="backupLabel" placeholder="ex.: antes-de-spawns" maxlength="40" />
++        <button type="button" id="createBackupBtn">Criar backup</button>
+       </div>
+ 
+       <div class="backup-restore">
+@@ -164,8 +164,8 @@
+     <div class="card-sub">
+       <h3>Notas</h3>
+       <ul>
+-        <li>Restaurar un snapshot sobrescribe <code>Data</code> y <code>GameServer/Data</code> dentro del contenedor.</li>
+-        <li>Recomendado reiniciar el contenedor del GameServer despues de restaurar.</li>
++        <li>Restaurar um snapshot substitui <code>Data</code> e <code>GameServer/Data</code> dentro do container.</li>
++        <li>É recomendado reiniciar o container do GameServer depois da restauração.</li>
+       </ul>
+     </div>
+   <% } %>
+@@ -188,13 +188,13 @@
+     try {
+       const res = await fetch('/admin/server-editor/api/backups');
+       const data = await res.json();
+-      if (!res.ok) throw new Error(data.error || 'No se pudo cargar');
++      if (!res.ok) throw new Error(data.error || 'Não foi possível carregar');
+       const snapshots = data.snapshots || [];
+       selectEl.innerHTML = '';
+       if (snapshots.length === 0) {
+         const option = document.createElement('option');
+         option.value = '';
+-        option.textContent = 'No hay backups';
++        option.textContent = 'Nenhum backup disponível';
+         selectEl.appendChild(option);
+         restoreBtn.disabled = true;
+         return;
+@@ -213,7 +213,7 @@
+   }
+ 
+   createBtn?.addEventListener('click', async () => {
+-    setMessage('Creando backup...', false);
++    setMessage('Criando backup...', false);
+     try {
+       const res = await fetch('/admin/server-editor/api/backups/create', {
+         method: 'POST',
+@@ -221,8 +221,8 @@
+         body: JSON.stringify({ label: labelEl.value })
+       });
+       const data = await res.json();
+-      if (!res.ok) throw new Error(data.error || 'No se pudo crear');
+-      setMessage('Backup creado correctamente.', false);
++      if (!res.ok) throw new Error(data.error || 'Não foi possível criar');
++      setMessage('Backup criado com sucesso.', false);
+       await loadSnapshots();
+     } catch (err) {
+       setMessage(err.message, true);
+@@ -232,7 +232,7 @@
+   restoreBtn?.addEventListener('click', async () => {
+     const name = selectEl.value;
+     if (!name) return;
+-    if (!confirm(`Restaurar el snapshot ${name}? Esto sobrescribira los datos actuales.`)) return;
++    if (!confirm(`Restaurar o snapshot ${name}? Isso substituirá os dados atuais.`)) return;
+     setMessage('Restaurando backup...', false);
+     try {
+       const res = await fetch('/admin/server-editor/api/backups/restore', {
+@@ -241,8 +241,8 @@
+         body: JSON.stringify({ name })
+       });
+       const data = await res.json();
+-      if (!res.ok) throw new Error(data.error || 'No se pudo restaurar');
+-      setMessage('Backup restaurado. Reinicia el GameServer.', false);
++      if (!res.ok) throw new Error(data.error || 'Não foi possível restaurar');
++      setMessage('Backup restaurado. Reinicie o GameServer.', false);
+       await loadSnapshots();
+     } catch (err) {
+       setMessage(err.message, true);
+diff --git a/web/views/admin_shop_editor.ejs b/web/views/admin_shop_editor.ejs
+index c7f321b..a10cde7 100644
+--- a/web/views/admin_shop_editor.ejs
++++ b/web/views/admin_shop_editor.ejs
+@@ -5,17 +5,17 @@
+     <h2>Editor de shops</h2>
+     <div class="admin-links">
+       <a class="button-link" href="/admin/server-editor">Editor servidor</a>
+-      <a class="button-link" href="/admin/accounts">Cuentas</a>
+-      <a class="button-link" href="/admin/downloads">Descargas</a>
+-      <a class="button-link" href="/admin/news">Noticias</a>
+-      <a class="button-link" href="/admin/logout">Salir</a>
++      <a class="button-link" href="/admin/accounts">Contas</a>
++      <a class="button-link" href="/admin/downloads">Downloads</a>
++      <a class="button-link" href="/admin/news">Notícias</a>
++      <a class="button-link" href="/admin/logout">Sair</a>
+     </div>
+   </div>
+ 
+   <% if (!editorEnabled) { %>
+     <div class="alert">
+-      El editor del servidor esta deshabilitado. Para activarlo, inicia el stack con
+-      <code>EDITOR_ENABLED=1</code> y el compose del editor.
++      O editor do servidor está desativado. Para ativá-lo, inicie o stack com
++      <code>EDITOR_ENABLED=1</code> e o compose do editor.
+     </div>
+   <% } else { %>
+     <div id="shop-editor"></div>
+diff --git a/web/views/admin_warehouse_edit.ejs b/web/views/admin_warehouse_edit.ejs
+index e8889a8..66f611c 100644
+--- a/web/views/admin_warehouse_edit.ejs
++++ b/web/views/admin_warehouse_edit.ejs
+@@ -2,15 +2,15 @@
+ 
+ <section class="card">
+   <div class="row-between">
+-    <h2>Editar baul</h2>
++    <div><span class="eyebrow">Armazém da conta</span><h2>Editar baú</h2></div>
+     <div class="admin-links">
+-      <a class="button-link" href="/admin/accounts/<%= accountId %>">Cuenta</a>
+-      <a class="button-link" href="/admin/accounts">Cuentas</a>
++      <a class="button-link" href="/admin/accounts/<%= accountId %>">Conta</a>
++      <a class="button-link" href="/admin/accounts">Contas</a>
+       <% if (editorEnabled) { %>
+         <a class="button-link" href="/admin/server-editor">Editor servidor</a>
+       <% } %>
+-      <a class="button-link" href="/admin/downloads">Descargas</a>
+-      <a class="button-link" href="/admin/logout">Salir</a>
++      <a class="button-link" href="/admin/downloads">Downloads</a>
++      <a class="button-link" href="/admin/logout">Sair</a>
+     </div>
+   </div>
+ 
+@@ -21,7 +21,7 @@
+     <div class="alert"><%= error.text %></div>
+   <% } %>
+ 
+-  <p class="muted">Para editar, la cuenta debe estar desconectada. Si dejas el hex vacio, se completa con FF.</p>
++  <p class="muted">Para editar, a conta precisa estar desconectada. Se o hexadecimal ficar vazio, ele será preenchido com FF.</p>
+ 
+   <form method="post" action="/admin/accounts/<%= accountId %>/warehouse">
+     <label>Cuenta</label>
+@@ -37,7 +37,7 @@
+     <textarea name="items_hex" rows="6" spellcheck="false"><%= warehouse.ItemsHex %></textarea>
+ 
+     <div class="row-between">
+-      <button type="submit" name="action" value="save">Guardar</button>
++      <button type="submit" name="action" value="save">Salvar</button>
+       <button type="submit" name="action" value="clear" class="link-button">Vaciar baul</button>
+     </div>
+   </form>
+diff --git a/web/views/admin_warehouse_graphic.ejs b/web/views/admin_warehouse_graphic.ejs
+index 2ab6a4a..3217ecd 100644
+--- a/web/views/admin_warehouse_graphic.ejs
++++ b/web/views/admin_warehouse_graphic.ejs
+@@ -4,13 +4,13 @@
+   <div class="row-between">
+     <h2>Baul - <%= accountId %></h2>
+     <div class="admin-links">
+-      <a class="button-link" href="/admin/accounts/<%= accountId %>">Cuenta</a>
+-      <a class="button-link" href="/admin/accounts">Cuentas</a>
++      <a class="button-link" href="/admin/accounts/<%= accountId %>">Conta</a>
++      <a class="button-link" href="/admin/accounts">Contas</a>
+       <% if (editorEnabled) { %>
+         <a class="button-link" href="/admin/server-editor">Editor servidor</a>
+       <% } %>
+-      <a class="button-link" href="/admin/downloads">Descargas</a>
+-      <a class="button-link" href="/admin/logout">Salir</a>
++      <a class="button-link" href="/admin/downloads">Downloads</a>
++      <a class="button-link" href="/admin/logout">Sair</a>
+     </div>
+   </div>
+ 
+@@ -22,7 +22,7 @@
+   <% } %>
+ 
+   <% if (!offline) { %>
+-    <div class="alert">La cuenta esta en linea. Desconectala para guardar cambios.</div>
++    <div class="alert">A conta está online. Desconecte-a para salvar as alterações.</div>
+   <% } %>
+ 
+   <div id="inventory-editor"
+@@ -34,8 +34,8 @@
+   <form method="post" action="/admin/accounts/<%= accountId %>/warehouse/editor">
+     <input type="hidden" name="items_hex" id="inventory-hex" value="<%= itemsHex %>" />
+     <div class="row-between">
+-      <button type="submit">Guardar baul</button>
+-      <a class="button-link" href="/admin/accounts/<%= accountId %>/warehouse">Volver</a>
++      <button type="submit">Salvar baú</button>
++      <a class="button-link" href="/admin/accounts/<%= accountId %>/warehouse">Voltar</a>
+     </div>
+   </form>
+ </section>
+diff --git a/web/views/download.ejs b/web/views/download.ejs
+index 477bc31..0027414 100644
+--- a/web/views/download.ejs
++++ b/web/views/download.ejs
+@@ -1,48 +1,12 @@
+ <%- include('partials/site_head', { pageTitle, page }) %>
+-
+-<main class="flex-grow-1">
+-  <div class="container my-5">
+-    <div class="p-4 bg-light shadow-lg">
+-      <div class="bg-white border p-4 shadow-sm">
+-        <h2 class="fw-bold mb-4 text-center text-dark">Descargas</h2>
+-        <p class="text-muted text-center mb-4">Aqui puedes publicar el cliente completo, parches y utilidades.</p>
+-
+-        <% const clientUrl = downloads?.clientUrl || ''; %>
+-        <% const patchUrl = downloads?.patchUrl || ''; %>
+-        <% const clientSubtitle = downloads?.clientSubtitle || 'Incluye todos los archivos necesarios para jugar.'; %>
+-        <% const patchSubtitle = downloads?.patchSubtitle || 'Actualizaciones y fixes manuales.'; %>
+-        <% const hasDownloads = clientUrl || patchUrl; %>
+-
+-        <div class="row g-4">
+-          <% if (clientUrl) { %>
+-            <div class="col-12 col-lg-6">
+-              <div class="border rounded-3 p-4 h-100">
+-                <h5 class="fw-bold mb-2">Cliente completo</h5>
+-                <p class="text-muted mb-3"><%= clientSubtitle %></p>
+-                <a href="<%= clientUrl %>" class="btn btn-primary">Descargar cliente</a>
+-              </div>
+-            </div>
+-          <% } %>
+-
+-          <% if (patchUrl) { %>
+-            <div class="col-12 col-lg-6">
+-              <div class="border rounded-3 p-4 h-100">
+-                <h5 class="fw-bold mb-2">Parches</h5>
+-                <p class="text-muted mb-3"><%= patchSubtitle %></p>
+-                <a href="<%= patchUrl %>" class="btn btn-outline-primary">Descargar parche</a>
+-              </div>
+-            </div>
+-          <% } %>
+-        </div>
+-
+-        <% if (!hasDownloads) { %>
+-          <div class="alert alert-info mt-4">
+-            Descargas no disponibles aun. Vuelve mas tarde.
+-          </div>
+-        <% } %>
+-      </div>
+-    </div>
++<section class="page-hero-small"><div class="container"><span class="eyebrow">Prepare-se para jogar</span><h1>Downloads</h1></div></section>
++<main class="site-section flex-grow-1"><div class="container"><div class="mu-panel">
++  <div class="text-center mb-5"><h2>Baixe o MuZeus</h2><p class="text-secondary">Instale o cliente e entre no continente de MU.</p></div>
++  <% const clientUrl = downloads?.clientUrl || ''; const patchUrl = downloads?.patchUrl || ''; const clientSubtitle = downloads?.clientSubtitle || 'Inclui todos os arquivos necessários para jogar.'; const patchSubtitle = downloads?.patchSubtitle || 'Atualizações e correções manuais.'; const hasDownloads = clientUrl || patchUrl; %>
++  <div class="row g-4 justify-content-center">
++    <% if (clientUrl) { %><div class="col-12 col-lg-6"><div class="download-card"><span class="eyebrow">Recomendado</span><h3 class="mt-2">Cliente completo</h3><p><%= clientSubtitle %></p><a href="<%= clientUrl %>" class="btn-zeus">Baixar cliente</a></div></div><% } %>
++    <% if (patchUrl) { %><div class="col-12 col-lg-6"><div class="download-card"><span class="eyebrow">Atualização</span><h3 class="mt-2">Patch manual</h3><p><%= patchSubtitle %></p><a href="<%= patchUrl %>" class="btn-ghost">Baixar patch</a></div></div><% } %>
+   </div>
+-</main>
+-
++  <% if (!hasDownloads) { %><div class="empty-state mt-4">Os downloads ainda não estão disponíveis. Volte em breve.</div><% } %>
++</div></div></main>
+ <%- include('partials/site_footer') %>
+diff --git a/web/views/home.ejs b/web/views/home.ejs
+index 534e7ad..4b5888f 100644
+--- a/web/views/home.ejs
++++ b/web/views/home.ejs
+@@ -1,166 +1,62 @@
+ <%- include('partials/site_head', { pageTitle, page }) %>
+-
+ <main class="flex-grow-1">
+-  <div class="container mt-5">
+-    <div class="row justify-content-left">
+-      <div class="col-lg-4">
+-        <div class="bg-dark bg-opacity-50 rounded-4 p-3 shadow-lg overflow-hidden">
+-          <div class="d-flex justify-content-between align-items-center">
+-            <div class="flex-shrink-0 rounded-full p-2">
+-              <img src="/assets/images/icon.png" width="130" height="70" alt="Server Icon" class="img-fluid">
+-            </div>
+-            <div class="flex-1 text-end ms-4">
+-              <p class="text-light text-sm mb-2">Jugadores en linea: <span class="badge bg-primary text-white text-xs font-semibold" id="players-online"><%= playersOnline %></span></p>
+-              <p class="text-light text-sm mb-2">Hora del servidor: <span class="badge bg-danger text-white text-xs font-semibold" id="server-time" data-tz="<%= timeZone || '' %>"><%= serverTime %></span></p>
+-              <p class="text-light text-sm mb-2">Tu hora: <span class="badge bg-success text-white text-xs font-semibold" id="user-time">--:--:--</span></p>
+-            </div>
+-          </div>
+-        </div>
++  <section class="muzeus-hero">
++    <div class="hero-shade"></div>
++    <div class="container hero-content">
++      <div class="hero-kicker">O continente precisa de novos heróis</div>
++      <h1><span>MU</span>ZEUS</h1>
++      <p>Reviva a era clássica do MU Online 0.97k em um servidor brasileiro, estável e feito para jogar em comunidade.</p>
++      <div class="hero-actions">
++        <a class="btn-zeus" href="/download">Baixar o cliente</a>
++        <% if (!(session && session.user)) { %><a class="btn-ghost" href="/register">Criar conta grátis</a><% } else { %><a class="btn-ghost" href="/account">Acessar minha conta</a><% } %>
+       </div>
+     </div>
+-  </div>
+-
+-  <div class="container my-5">
+-    <div class="p-4 bg-light shadow-lg">
+-      <div class="row">
+-        <div class="col-12 col-lg-8 bg-white border p-3 shadow-sm">
+-          <h2 class="fw-bold mb-5 text-center text-dark">Ultimas noticias</h2>
+-
+-          <% if (!news || news.length === 0) { %>
+-            <div class="news-item mb-4 p-4 border rounded-3 shadow-sm">
+-              <p class="text-muted mb-0">Todavia no hay noticias publicadas.</p>
+-            </div>
+-          <% } else { %>
+-            <% news.forEach(function(item) { %>
+-              <% const hasImage = item.featuredImage && item.featuredImage.length > 0; %>
+-              <% const hasText = item.excerpt && item.excerpt.trim().length > 0; %>
+-              <div class="news-item mb-4 p-4 border rounded-3 shadow-sm">
+-                <div class="d-flex justify-content-between align-items-center mb-2">
+-                  <span class="text-muted fs-6"><%= new Date(item.created_at).toLocaleDateString('es-ES') %></span>
+-                  <span class="badge text-bg-primary rounded-pill px-3 py-2">Noticia</span>
+-                </div>
+-                <div class="news-body <%= hasImage && hasText ? 'news-body--thumb' : '' %>">
+-                  <% if (hasImage) { %>
+-                    <div class="<%= hasText ? 'news-thumb' : 'news-banner' %>">
+-                      <img src="<%= item.featuredImage %>" alt="<%= item.title %>" loading="lazy" />
+-                    </div>
+-                  <% } %>
+-                  <div class="news-text">
+-                    <% if (!item.hide_title) { %>
+-                      <h5 class="news-title text-dark fs-5 fw-bold mb-2"><%= item.title %></h5>
+-                    <% } %>
+-                    <% if (hasText) { %>
+-                      <p class="news-description text-muted mb-3"><%= item.excerpt %></p>
+-                    <% } %>
+-                    <a href="/news/<%= item.id %>" class="text-decoration-none text-primary fs-6">Leer mas</a>
+-                  </div>
+-                </div>
++    <div class="hero-status-wrap"><div class="container"><div class="hero-status">
++      <div class="status-state"><span class="status-dot"></span><div><small>Status</small><strong>Servidor online</strong></div></div>
++      <div><small>Jogadores online</small><strong id="players-online"><%= playersOnline %></strong></div>
++      <div><small>Horário do servidor</small><strong id="server-time" data-tz="<%= timeZone || '' %>"><%= serverTime %></strong></div>
++      <div><small>Versão</small><strong>0.97k</strong></div>
++    </div></div></div>
++  </section>
++  <section class="quick-links-section"><div class="container quick-links">
++    <a href="/register"><span class="quick-icon">01</span><span><strong>Crie sua conta</strong><small>Comece sua jornada gratuitamente</small></span></a>
++    <a href="/download"><span class="quick-icon">02</span><span><strong>Baixe o jogo</strong><small>Cliente completo do MuZeus</small></span></a>
++    <a href="/rankings"><span class="quick-icon">03</span><span><strong>Veja os melhores</strong><small>Acompanhe o ranking do servidor</small></span></a>
++  </div></section>
++  <section class="content-section"><div class="container content-grid">
++    <div class="content-main">
++      <div class="section-heading"><div><span class="eyebrow">Fique por dentro</span><h2>Últimas notícias</h2></div><a href="/news">Ver todas</a></div>
++      <div class="news-list">
++        <% if (!news || news.length === 0) { %><div class="empty-state">Ainda não há notícias publicadas.</div><% } else { %>
++          <% news.forEach(function(item, idx) { %><% const hasImage = item.featuredImage && item.featuredImage.length > 0; %>
++            <article class="news-card <%= idx === 0 ? 'news-card--featured' : '' %>">
++              <% if (hasImage) { %><a class="news-card-image" href="/news/<%= item.id %>"><img src="<%= item.featuredImage %>" alt="<%= item.title %>" loading="lazy"></a><% } else { %><a class="news-card-image news-card-image--fallback" href="/news/<%= item.id %>"><span>MZ</span></a><% } %>
++              <div class="news-card-content"><div class="news-meta"><span>Notícia</span><time><%= new Date(item.created_at).toLocaleDateString('pt-BR') %></time></div>
++                <% if (!item.hide_title) { %><h3><a href="/news/<%= item.id %>"><%= item.title %></a></h3><% } %>
++                <% if (item.excerpt) { %><p><%= item.excerpt %></p><% } %><a class="read-more" href="/news/<%= item.id %>">Ler notícia <span>›</span></a>
+               </div>
+-            <% }); %>
+-          <% } %>
+-        </div>
+-
+-        <div class="col-12 col-lg-4 bg-white border p-3 shadow-sm">
+-          <div class="bg-white mb-4 p-4 border rounded-3 shadow-sm">
+-            <% if (session && session.user) { %>
+-              <p class="text-center mb-3 fs-5 fw-bold">Sesion iniciada</p>
+-              <p class="text-center mb-3 text-muted">Cuenta: <strong><%= session.user.id %></strong></p>
+-              <div class="d-grid gap-2">
+-                <a class="btn btn-primary" href="/account">Ver cuenta</a>
+-                <a class="btn btn-outline-secondary" href="/logout">Salir</a>
+-              </div>
+-            <% } else { %>
+-              <p class="text-center mb-4 fs-5 fw-bold">Ingresar</p>
+-              <form action="/login" method="POST">
+-                <div class="mb-3">
+-                  <input type="text" class="form-control border-2 rounded-3 shadow-sm" name="account" placeholder="Usuario" required>
+-                </div>
+-                <div class="mb-3">
+-                  <input type="password" class="form-control border-2 rounded-3 shadow-sm" name="password" placeholder="Contrasena" required>
+-                </div>
+-                <div class="text-center">
+-                  <button type="submit" class="btn btn-primary w-100 py-2 px-4 rounded-pill shadow-sm">Entrar</button>
+-                </div>
+-              </form>
+-              <div class="text-center mt-3">
+-                <a href="/register" class="text-decoration-none">Crear cuenta</a>
+-              </div>
+-            <% } %>
+-          </div>
+-
+-          <div class="col-12 bg-white p-4 border rounded-3 shadow-sm">
+-            <h5 class="text-center mb-4 text-dark fw-bold">Top 10 Rankings</h5>
+-            <div class="table-responsive">
+-              <table class="table table-bordered table-striped mb-0">
+-                <thead>
+-                  <tr>
+-                    <th>#</th>
+-                    <th>Nombre</th>
+-                    <th>GR</th>
+-                    <th>Reset</th>
+-                    <th>Nivel</th>
+-                    <th>Clase</th>
+-                  </tr>
+-                </thead>
+-                <tbody>
+-                  <% if (!ranking || ranking.length === 0) { %>
+-                    <tr>
+-                      <td colspan="6" class="text-center">Sin datos</td>
+-                    </tr>
+-                  <% } else { %>
+-                    <% ranking.forEach(function(row, idx) { %>
+-                      <tr>
+-                        <td><%= idx + 1 %></td>
+-                        <td><%= row.Name %></td>
+-                        <td><%= row.GrandResetCount %></td>
+-                        <td><%= row.ResetCount %></td>
+-                        <td><%= row.cLevel %></td>
+-                        <td class="text-center">
+-                          <img src="<%= row.ClassIcon %>" alt="<%= row.ClassName %>" title="<%= row.ClassName %>" class="class-icon" />
+-                        </td>
+-                      </tr>
+-                    <% }); %>
+-                  <% } %>
+-                </tbody>
+-              </table>
+-            </div>
+-          </div>
+-
+-          <div class="col-12 bg-white p-4 border rounded-3 shadow-sm mt-4">
+-            <h5 class="text-center mb-4 text-dark fw-bold">Proximos eventos</h5>
+-            <div class="table-responsive">
+-              <table class="table table-bordered table-striped mb-0">
+-                <thead>
+-                  <tr>
+-                    <th>Evento</th>
+-                    <th>Proxima hora</th>
+-                    <th>Faltan</th>
+-                  </tr>
+-                </thead>
+-                <tbody>
+-                  <% if (!events || events.length === 0) { %>
+-                    <tr>
+-                      <td colspan="3" class="text-center">Sin datos</td>
+-                    </tr>
+-                  <% } else { %>
+-                    <% events.forEach(function(ev) { %>
+-                      <tr>
+-                        <td><%= ev.name %></td>
+-                        <td><%= ev.nextTime %></td>
+-                        <td>
+-                          <span class="event-countdown" data-countdown="<%= ev.nextAt %>"><%= ev.remainingSeconds %></span>
+-                        </td>
+-                      </tr>
+-                    <% }); %>
+-                  <% } %>
+-                </tbody>
+-              </table>
+-            </div>
+-          </div>
+-        </div>
++            </article>
++          <% }); %>
++        <% } %>
+       </div>
+     </div>
+-  </div>
++    <aside class="content-sidebar">
++      <section class="side-panel login-panel">
++        <% if (session && session.user) { %><span class="eyebrow">Bem-vindo de volta</span><h3><%= session.user.id %></h3><p>Gerencie sua conta e seus personagens.</p><a class="btn-zeus w-100" href="/account">Minha conta</a><a class="side-text-link" href="/logout">Sair da conta</a>
++        <% } else { %><span class="eyebrow">Área do jogador</span><h3>Entrar na conta</h3><form action="/login" method="POST">
++          <label for="home-account">Usuário</label><input id="home-account" type="text" class="form-control" name="account" autocomplete="username" required>
++          <label for="home-password">Senha</label><input id="home-password" type="password" class="form-control" name="password" autocomplete="current-password" required>
++          <button type="submit" class="btn-zeus w-100">Entrar</button></form><a class="side-text-link" href="/register">Ainda não tenho uma conta</a><% } %>
++      </section>
++      <section class="side-panel ranking-panel"><div class="side-panel-title"><div><span class="eyebrow">Hall dos heróis</span><h3>Top jogadores</h3></div><a href="/rankings">Ranking</a></div>
++        <ol class="mini-ranking"><% if (!ranking || ranking.length === 0) { %><li class="empty-state">Sem dados no momento.</li><% } else { %><% ranking.slice(0, 5).forEach(function(row, idx) { %>
++          <li><span class="rank-position"><%= idx + 1 %></span><img src="<%= row.ClassIcon %>" alt="<%= row.ClassName %>"><span class="rank-name"><strong><%= row.Name %></strong><small><%= row.ClassName %></small></span><span class="rank-value"><strong><%= row.ResetCount %></strong><small>resets</small></span></li>
++        <% }); %><% } %></ol>
++      </section>
++      <section class="side-panel events-panel"><div class="side-panel-title"><div><span class="eyebrow">Agenda</span><h3>Próximos eventos</h3></div></div><div class="event-list">
++        <% if (!events || events.length === 0) { %><div class="empty-state">Nenhum evento programado.</div><% } else { %><% events.slice(0, 5).forEach(function(ev) { %><div class="event-row"><span><strong><%= ev.name %></strong><small><%= ev.nextTime %></small></span><span class="event-countdown" data-countdown="<%= ev.nextAt %>"><%= ev.remainingSeconds %></span></div><% }); %><% } %>
++      </div></section>
++    </aside>
++  </div></section>
+ </main>
+-
+ <%- include('partials/site_footer') %>
+diff --git a/web/views/login.ejs b/web/views/login.ejs
+index c3cc8ac..6f2951b 100644
+--- a/web/views/login.ejs
++++ b/web/views/login.ejs
+@@ -1,30 +1,13 @@
+ <%- include('partials/site_head', { pageTitle, page }) %>
+-
+-<main class="flex-grow-1">
+-  <div class="container my-5">
+-    <div class="row justify-content-center">
+-      <div class="col-12 col-lg-5">
+-        <div class="bg-white border p-4 shadow-sm rounded-3">
+-          <h3 class="fw-bold mb-3 text-center">Ingresar</h3>
+-          <% if (error) { %>
+-            <div class="alert alert-danger"><%= error %></div>
+-          <% } %>
+-          <form action="/login" method="POST">
+-            <div class="mb-3">
+-              <input type="text" class="form-control" name="account" placeholder="Usuario" required>
+-            </div>
+-            <div class="mb-3">
+-              <input type="password" class="form-control" name="password" placeholder="Contrasena" required>
+-            </div>
+-            <button type="submit" class="btn btn-primary w-100">Entrar</button>
+-          </form>
+-          <div class="text-center mt-3">
+-            <a href="/register">Crear cuenta</a>
+-          </div>
+-        </div>
+-      </div>
+-    </div>
+-  </div>
+-</main>
+-
++<section class="page-hero-small"><div class="container"><span class="eyebrow">Área do jogador</span><h1>Entrar</h1></div></section>
++<main class="site-section flex-grow-1"><div class="container"><div class="auth-card">
++  <h2 class="text-center mb-2">Bem-vindo de volta</h2><p class="text-center text-secondary mb-4">Entre para acessar sua conta e seus personagens.</p>
++  <% if (error) { %><div class="alert alert-danger"><%= error %></div><% } %>
++  <form action="/login" method="POST">
++    <div class="mb-3"><label class="form-label" for="account">Usuário</label><input id="account" type="text" class="form-control" name="account" autocomplete="username" required></div>
++    <div class="mb-4"><label class="form-label" for="password">Senha</label><input id="password" type="password" class="form-control" name="password" autocomplete="current-password" required></div>
++    <button type="submit" class="btn-zeus w-100">Entrar</button>
++  </form>
++  <div class="text-center mt-4"><span class="text-secondary">Ainda não joga?</span> <a href="/register">Crie sua conta</a></div>
++</div></div></main>
+ <%- include('partials/site_footer') %>
+diff --git a/web/views/news.ejs b/web/views/news.ejs
+index ea99efe..31987d0 100644
+--- a/web/views/news.ejs
++++ b/web/views/news.ejs
+@@ -1,30 +1,11 @@
+ <%- include('partials/site_head', { pageTitle, page }) %>
+-
+-<main class="flex-grow-1">
+-  <div class="container my-5">
+-    <div class="p-4 bg-light shadow-lg">
+-      <div class="bg-white border p-4 shadow-sm">
+-        <h2 class="fw-bold mb-4 text-center text-dark">Noticias</h2>
+-        <% if (!news || news.length === 0) { %>
+-          <p class="text-muted">No hay noticias publicadas.</p>
+-        <% } else { %>
+-          <% news.forEach(function(item) { %>
+-            <div class="news-item mb-4 p-4 border rounded-3 shadow-sm">
+-              <div class="d-flex justify-content-between align-items-center mb-2">
+-                <span class="text-muted fs-6"><%= new Date(item.created_at).toLocaleDateString('es-ES') %></span>
+-                <span class="badge text-bg-primary rounded-pill px-3 py-2">Noticia</span>
+-              </div>
+-              <% if (!item.hide_title) { %>
+-                <h5 class="news-title text-dark fs-5 fw-bold mb-2"><%= item.title %></h5>
+-              <% } %>
+-              <p class="news-description text-muted mb-3"><%= item.excerpt %></p>
+-              <a href="/news/<%= item.id %>" class="text-decoration-none text-primary fs-6">Leer mas</a>
+-            </div>
+-          <% }); %>
+-        <% } %>
+-      </div>
+-    </div>
+-  </div>
+-</main>
+-
++<section class="page-hero-small"><div class="container"><span class="eyebrow">Novidades do continente</span><h1>Notícias</h1></div></section>
++<main class="site-section flex-grow-1"><div class="container"><div class="mu-panel"><div class="news-list">
++  <% if (!news || news.length === 0) { %><div class="empty-state">Ainda não há notícias publicadas.</div><% } else { %>
++    <% news.forEach(function(item) { %><article class="news-card"><a class="news-card-image <%= item.featuredImage ? '' : 'news-card-image--fallback' %>" href="/news/<%= item.id %>"><% if (item.featuredImage) { %><img src="<%= item.featuredImage %>" alt="<%= item.title %>" loading="lazy"><% } else { %><span>MZ</span><% } %></a><div class="news-card-content">
++      <div class="news-meta"><span>Notícia</span><time><%= new Date(item.created_at).toLocaleDateString('pt-BR') %></time></div>
++      <% if (!item.hide_title) { %><h3><a href="/news/<%= item.id %>"><%= item.title %></a></h3><% } %><p><%= item.excerpt %></p><a class="read-more" href="/news/<%= item.id %>">Ler notícia <span>›</span></a>
++    </div></article><% }); %>
++  <% } %>
++</div></div></div></main>
+ <%- include('partials/site_footer') %>
+diff --git a/web/views/news_detail.ejs b/web/views/news_detail.ejs
+index 3e12c12..ee67753 100644
+--- a/web/views/news_detail.ejs
++++ b/web/views/news_detail.ejs
+@@ -1,18 +1,7 @@
+ <%- include('partials/site_head', { pageTitle, page }) %>
+-
+-<main class="flex-grow-1">
+-  <div class="container my-5">
+-    <div class="p-4 bg-light shadow-lg">
+-      <div class="bg-white border p-4 shadow-sm">
+-        <% if (!item.hide_title) { %>
+-          <h2 class="fw-bold mb-3 text-dark"><%= item.title %></h2>
+-        <% } %>
+-        <p class="text-muted mb-4"><%= new Date(item.created_at).toLocaleDateString('es-ES') %></p>
+-        <div class="text-muted mb-4 news-content"><%- item.body %></div>
+-        <a href="/news" class="btn btn-outline-secondary">Volver</a>
+-      </div>
+-    </div>
+-  </div>
+-</main>
+-
++<section class="page-hero-small"><div class="container"><span class="eyebrow">Notícia</span><h1><%= item.hide_title ? 'MuZeus' : item.title %></h1></div></section>
++<main class="site-section flex-grow-1"><div class="container"><article class="mu-panel">
++  <div class="news-meta mb-4"><span>Notícia</span><time><%= new Date(item.created_at).toLocaleDateString('pt-BR') %></time></div>
++  <div class="news-content"><%- item.body %></div><a href="/news" class="btn-ghost mt-4">Voltar às notícias</a>
++</article></div></main>
+ <%- include('partials/site_footer') %>
+diff --git a/web/views/partials/footer.ejs b/web/views/partials/footer.ejs
+index 2cf4704..f594154 100644
+--- a/web/views/partials/footer.ejs
++++ b/web/views/partials/footer.ejs
+@@ -1,7 +1,7 @@
+     </main>
+     <footer class="site-footer">
+       <div class="container">
+-        <span>MuLinux Panel - Demo funcional</span>
++        <span><strong>MuZeus</strong> &middot; Painel administrativo &middot; <%= year %></span>
+       </div>
+     </footer>
+   </body>
+diff --git a/web/views/partials/header.ejs b/web/views/partials/header.ejs
+index 54e6616..26439bc 100644
+--- a/web/views/partials/header.ejs
++++ b/web/views/partials/header.ejs
+@@ -1,5 +1,5 @@
+ <!doctype html>
+-<html lang="es">
++<html lang="pt-BR">
+   <head>
+     <meta charset="utf-8" />
+     <meta name="viewport" content="width=device-width, initial-scale=1" />
+@@ -12,19 +12,22 @@
+   <body>
+     <header class="site-header">
+       <div class="container header-row">
+-        <div class="logo"><%= appName %></div>
++        <a class="logo" href="<%= session.admin ? '/admin/accounts' : '/' %>">
++          <span class="logo-mark">MZ</span>
++          <span><%= appName %><small><%= session.admin ? 'Painel administrativo' : 'Administração' %></small></span>
++        </a>
+         <nav class="nav">
+-          <a href="/">Inicio</a>
+-          <a href="/news">Noticias</a>
+-          <a href="/rankings">Rankings</a>
+-          <% if (session.user) { %>
+-            <a href="/account">Cuenta</a>
+-            <a href="/logout">Salir</a>
++          <% if (session.admin) { %>
++            <a href="/admin/accounts">Contas</a>
++            <% if (editorEnabled) { %><a href="/admin/server-editor">Servidor</a><% } %>
++            <a href="/admin/news">Notícias</a>
++            <a href="/admin/downloads">Downloads</a>
++            <a href="/" target="_blank" rel="noopener">Ver site</a>
++            <a class="nav-exit" href="/admin/logout">Sair</a>
+           <% } else { %>
+-            <a href="/login">Ingresar</a>
+-            <a href="/register">Registro</a>
++            <a href="/">Voltar ao site</a>
+           <% } %>
+         </nav>
+       </div>
+     </header>
+-    <main class="container">
++    <main class="container admin-main">
+diff --git a/web/views/partials/site_footer.ejs b/web/views/partials/site_footer.ejs
+index 0573784..a054a73 100644
+--- a/web/views/partials/site_footer.ejs
++++ b/web/views/partials/site_footer.ejs
+@@ -1,36 +1,22 @@
+-  <footer class="py-4 text-light text-center">
+-    <div class="container">
+-      <div class="row justify-content-center mb-4">
+-        <div class="col-auto">
+-          <a href="/" class="footer-logo d-block">
+-            <img src="/assets/images/icon.png" alt="MuLinux Logo" width="200" height="150" class="img-fluid" loading="lazy">
+-          </a>
+-        </div>
+-      </div>
+-      <div class="row justify-content-center mt-3">
+-        <div class="col-auto">
+-          <p class="mb-0">&copy; <%= year %> <%= appName %>. Todos los derechos reservados.</p>
+-          <p class="mb-0">Template by Trifon Dinev</p>
+-        </div>
+-      </div>
++  <footer class="muzeus-footer mt-auto">
++    <div class="container footer-grid">
++      <div><div class="footer-brand">MuZeus</div><p>Uma experiência clássica de MU Online 0.97k feita para a comunidade brasileira.</p></div>
++      <nav class="footer-links" aria-label="Links do rodapé"><a href="/news">Notícias</a><a href="/rankings">Rankings</a><a href="/download">Downloads</a><a href="/register">Criar conta</a></nav>
++      <div class="footer-time"><span>Horário local</span><strong id="user-time">--:--:--</strong></div>
+     </div>
++    <div class="container footer-bottom"><span>&copy; <%= year %> MuZeus. Todos os direitos reservados.</span><span>Servidor independente de MU Online.</span></div>
+   </footer>
+-
+   <script src="/assets/js/bootstrap.bundle.min.js?v=<%= assetsVersion %>"></script>
+   <script src="/assets/js/custom.js?v=<%= assetsVersion %>"></script>
+   <script>
+     (function () {
+-      function pad(n) {
+-        return n < 10 ? '0' + n : String(n);
+-      }
++      function pad(n) { return n < 10 ? '0' + n : String(n); }
+       function updateUserTime() {
+-        var el = document.getElementById('user-time');
+-        if (!el) return;
+-        var now = new Date();
+-        el.textContent = pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
++        document.querySelectorAll('#user-time, [data-user-time]').forEach(function (el) {
++          var now = new Date(); el.textContent = pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
++        });
+       }
+-      updateUserTime();
+-      setInterval(updateUserTime, 1000);
++      updateUserTime(); setInterval(updateUserTime, 1000);
+     })();
+   </script>
+ </body>
+diff --git a/web/views/partials/site_head.ejs b/web/views/partials/site_head.ejs
+index 622addc..e503979 100644
+--- a/web/views/partials/site_head.ejs
++++ b/web/views/partials/site_head.ejs
+@@ -1,72 +1,59 @@
+ <!DOCTYPE html>
+-<html lang="es">
++<html lang="pt-BR">
+ <head>
+   <meta charset="utf-8">
+   <meta http-equiv="X-UA-Compatible" content="IE=edge">
+   <meta name="viewport" content="width=device-width, initial-scale=1">
+-  <meta name="description" content="Servidor MU Online 0.97k">
+-  <meta name="author" content="MuLinux">
++  <meta name="description" content="MuZeus - servidor brasileiro de MU Online 0.97k">
++  <meta name="theme-color" content="#090b10">
+   <title><%= pageTitle || appName %></title>
+   <link rel="icon" href="/favicon.ico" type="image/x-icon">
++  <link rel="preconnect" href="https://fonts.googleapis.com">
++  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
++  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+   <link rel="stylesheet" href="/assets/css/bootstrap.min.css">
+-  <link rel="stylesheet" href="/assets/css/custom.css">
++  <link rel="stylesheet" href="/assets/css/custom.css?v=<%= assetsVersion %>">
+ </head>
+-<body class="d-flex flex-column">
++<body class="d-flex flex-column muzeus-page page-<%= page || 'default' %>">
+   <nav class="top-navbar">
+-    <div class="container d-flex flex-wrap align-items-center">
+-      <a class="navbar-brand text-white fw-bold me-auto" href="/"><%= appName %></a>
+-
+-      <button class="navbar-toggler border-0 d-block d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasNavbar" aria-controls="offcanvasNavbar" aria-expanded="false" aria-label="Menu">
+-        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" class="bi" fill="currentColor" viewBox="0 0 16 16">
+-          <path fill-rule="evenodd" d="M2.5 11.5A.5.5 0 0 1 3 11h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5zm0-4A.5.5 0 0 1 3 7h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5zm0-4A.5.5 0 0 1 3 3h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5z"></path>
+-        </svg>
++    <div class="container muzeus-nav-row">
++      <a class="muzeus-brand" href="/" aria-label="MuZeus - página inicial">
++        <span class="brand-mark">MZ</span>
++        <span class="brand-copy"><strong>MuZeus</strong><small>MU Online 0.97k</small></span>
++      </a>
++      <button class="navbar-toggler muzeus-toggler d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasNavbar" aria-controls="offcanvasNavbar" aria-label="Abrir menu">
++        <span></span><span></span><span></span>
+       </button>
+-
+-      <div class="nav d-none d-lg-flex align-items-center">
++      <div class="muzeus-main-nav d-none d-lg-flex">
++        <a href="/" class="<%= page === 'home' ? 'active' : '' %>">Início</a>
++        <a href="/news" class="<%= page === 'news' ? 'active' : '' %>">Notícias</a>
++        <a href="/rankings" class="<%= page === 'rankings' ? 'active' : '' %>">Rankings</a>
++        <a href="/download" class="<%= page === 'download' ? 'active' : '' %>">Downloads</a>
++      </div>
++      <div class="muzeus-account-nav d-none d-lg-flex">
+         <% if (session && session.user) { %>
+-          <a class="nav-link text-white" href="/account">Cuenta</a>
+-          <a class="nav-link text-white" href="/logout">Salir</a>
++          <a class="account-link" href="/account">Minha conta</a>
++          <a class="logout-link" href="/logout">Sair</a>
+         <% } else { %>
+-          <a class="nav-link text-white" href="/login">Ingresar</a>
+-          <a class="nav-link text-white" href="/register">Crear cuenta</a>
++          <a class="account-link" href="/login">Entrar</a>
++          <a class="btn-zeus btn-zeus--small" href="/register">Criar conta</a>
+         <% } %>
+       </div>
+     </div>
+   </nav>
+-
+-  <header class="navbar navbar-expand-lg transparent-header p-3 mb-3 d-none d-lg-block">
+-    <div class="container">
+-      <div class="collapse navbar-collapse justify-content-center" id="mainNav">
+-        <ul class="navbar-nav mb-2 mb-lg-0">
+-          <li class="nav-item"><a href="/" class="nav-link text-white <%= page === 'home' ? 'active' : '' %>">Inicio</a></li>
+-          <li class="nav-item"><a href="/rankings" class="nav-link text-white <%= page === 'rankings' ? 'active' : '' %>">Rankings</a></li>
+-          <li class="nav-item"><a href="/download" class="nav-link text-white <%= page === 'download' ? 'active' : '' %>">Descargas</a></li>
+-        </ul>
+-      </div>
++  <div class="offcanvas offcanvas-end muzeus-offcanvas" tabindex="-1" id="offcanvasNavbar" aria-labelledby="offcanvasNavbarLabel">
++    <div class="offcanvas-header">
++      <div class="muzeus-brand"><span class="brand-mark">MZ</span><span class="brand-copy"><strong>MuZeus</strong><small>Menu</small></span></div>
++      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Fechar"></button>
+     </div>
+-  </header>
+-
+-  <div class="offcanvas offcanvas-start w-100" tabindex="-1" id="offcanvasNavbar" aria-labelledby="offcanvasNavbarLabel">
+-    <div class="offcanvas-header border-bottom">
+-      <h5 class="offcanvas-title" id="offcanvasNavbarLabel">Menu</h5>
+-      <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+-    </div>
+-
+     <div class="offcanvas-body">
+-      <ul class="navbar-nav">
+-        <li class="nav-item"><a href="/" class="nav-link">Inicio</a></li>
+-        <li class="nav-item"><a href="/rankings" class="nav-link">Rankings</a></li>
+-        <li class="nav-item"><a href="/download" class="nav-link">Descargas</a></li>
+-      </ul>
+-
+-      <div class="mt-3">
++      <nav class="mobile-nav">
++        <a href="/">Início</a><a href="/news">Notícias</a><a href="/rankings">Rankings</a><a href="/download">Downloads</a>
+         <% if (session && session.user) { %>
+-          <a class="btn btn-outline-dark w-100 mb-2" href="/account">Cuenta</a>
+-          <a class="btn btn-outline-secondary w-100" href="/logout">Salir</a>
++          <a href="/account">Minha conta</a><a href="/logout">Sair</a>
+         <% } else { %>
+-          <a class="btn btn-primary w-100 mb-2" href="/login">Ingresar</a>
+-          <a class="btn btn-outline-primary w-100" href="/register">Crear cuenta</a>
++          <a href="/login">Entrar</a><a class="btn-zeus mt-3" href="/register">Criar conta</a>
+         <% } %>
+-      </div>
++      </nav>
+     </div>
+   </div>
+diff --git a/web/views/rankings.ejs b/web/views/rankings.ejs
+index b33203d..55445f0 100644
+--- a/web/views/rankings.ejs
++++ b/web/views/rankings.ejs
+@@ -1,93 +1,20 @@
+ <%- include('partials/site_head', { pageTitle, page }) %>
+-
+-<main class="flex-grow-1">
+-  <div class="container my-5">
+-    <div class="p-4 bg-light shadow-lg">
+-      <div class="bg-white border p-4 shadow-sm">
+-        <h2 class="fw-bold mb-4 text-center text-dark">Rankings</h2>
+-
+-        <div class="d-flex flex-wrap gap-2 justify-content-center mb-4">
+-          <a class="btn btn-sm <%= type === 'level' ? 'btn-primary' : 'btn-outline-primary' %>" href="/rankings?type=level">Nivel</a>
+-          <a class="btn btn-sm <%= type === 'resets' ? 'btn-primary' : 'btn-outline-primary' %>" href="/rankings?type=resets">Resets</a>
+-          <a class="btn btn-sm <%= type === 'gr' ? 'btn-primary' : 'btn-outline-primary' %>" href="/rankings?type=gr">Grand Resets</a>
+-          <a class="btn btn-sm <%= type === 'class' ? 'btn-primary' : 'btn-outline-primary' %>" href="/rankings?type=class">Por Clase</a>
+-          <a class="btn btn-sm <%= type === 'guilds' ? 'btn-primary' : 'btn-outline-primary' %>" href="/rankings?type=guilds">Guilds</a>
+-        </div>
+-
+-        <% if (type === 'class') { %>
+-          <form class="row g-2 align-items-end mb-4" method="get" action="/rankings">
+-            <input type="hidden" name="type" value="class" />
+-            <div class="col-12 col-md-6">
+-              <label class="form-label">Clase</label>
+-              <select class="form-select" name="class">
+-                <% classOptions.forEach(function(opt) { %>
+-                  <option value="<%= opt.value %>" <%= String(classFilter) === String(opt.value) ? 'selected' : '' %>><%= opt.label %></option>
+-                <% }); %>
+-              </select>
+-            </div>
+-            <div class="col-12 col-md-3">
+-              <button class="btn btn-primary w-100" type="submit">Filtrar</button>
+-            </div>
+-          </form>
+-        <% } %>
+-
+-        <div class="table-responsive">
+-          <table class="table table-bordered table-striped mb-0">
+-            <thead>
+-              <% if (type === 'guilds') { %>
+-                <tr>
+-                  <th>#</th>
+-                  <th>Guild</th>
+-                  <th>Master</th>
+-                  <th>Score</th>
+-                  <th>Miembros</th>
+-                </tr>
+-              <% } else { %>
+-                <tr>
+-                  <th>#</th>
+-                  <th>Nombre</th>
+-                  <th>GR</th>
+-                  <th>Reset</th>
+-                  <th>Nivel</th>
+-                  <th>Clase</th>
+-                </tr>
+-              <% } %>
+-            </thead>
+-            <tbody>
+-              <% if (!rows || rows.length === 0) { %>
+-                <tr>
+-                  <td colspan="<%= type === 'guilds' ? 5 : 6 %>" class="text-center">Sin datos</td>
+-                </tr>
+-              <% } else { %>
+-                <% rows.forEach(function(row, idx) { %>
+-                  <% if (type === 'guilds') { %>
+-                    <tr>
+-                      <td><%= idx + 1 %></td>
+-                      <td><%= row.GuildName %></td>
+-                      <td><%= row.GuildMaster || '-' %></td>
+-                      <td><%= row.GuildScore %></td>
+-                      <td><%= row.Members %></td>
+-                    </tr>
+-                  <% } else { %>
+-                    <tr>
+-                      <td><%= idx + 1 %></td>
+-                      <td><%= row.Name %></td>
+-                      <td><%= row.GrandResetCount %></td>
+-                      <td><%= row.ResetCount %></td>
+-                      <td><%= row.cLevel %></td>
+-                      <td class="text-center">
+-                        <img src="<%= row.ClassIcon %>" alt="<%= row.ClassName %>" title="<%= row.ClassName %>" class="class-icon" />
+-                      </td>
+-                    </tr>
+-                  <% } %>
+-                <% }); %>
+-              <% } %>
+-            </tbody>
+-          </table>
+-        </div>
+-      </div>
+-    </div>
++<section class="page-hero-small"><div class="container"><span class="eyebrow">Hall dos heróis</span><h1>Rankings</h1></div></section>
++<main class="site-section flex-grow-1"><div class="container"><div class="mu-panel">
++  <div class="d-flex flex-wrap gap-2 justify-content-center mb-4">
++    <a class="btn btn-sm <%= type === 'level' ? 'btn-primary' : 'btn-outline-primary' %>" href="/rankings?type=level">Nível</a>
++    <a class="btn btn-sm <%= type === 'resets' ? 'btn-primary' : 'btn-outline-primary' %>" href="/rankings?type=resets">Resets</a>
++    <a class="btn btn-sm <%= type === 'gr' ? 'btn-primary' : 'btn-outline-primary' %>" href="/rankings?type=gr">Grand Resets</a>
++    <a class="btn btn-sm <%= type === 'class' ? 'btn-primary' : 'btn-outline-primary' %>" href="/rankings?type=class">Por classe</a>
++    <a class="btn btn-sm <%= type === 'guilds' ? 'btn-primary' : 'btn-outline-primary' %>" href="/rankings?type=guilds">Guildas</a>
+   </div>
+-</main>
+-
++  <% if (type === 'class') { %><form class="row g-2 align-items-end mb-4" method="get" action="/rankings"><input type="hidden" name="type" value="class"><div class="col-12 col-md-6"><label class="form-label">Classe</label><select class="form-select" name="class"><% classOptions.forEach(function(opt) { %><option value="<%= opt.value %>" <%= String(classFilter) === String(opt.value) ? 'selected' : '' %>><%= opt.label %></option><% }); %></select></div><div class="col-12 col-md-3"><button class="btn btn-primary w-100" type="submit">Filtrar</button></div></form><% } %>
++  <div class="table-responsive"><table class="table table-bordered table-striped align-middle mb-0"><thead>
++    <% if (type === 'guilds') { %><tr><th>#</th><th>Guilda</th><th>Guild Master</th><th>Pontos</th><th>Membros</th></tr><% } else { %><tr><th>#</th><th>Personagem</th><th>Grand Reset</th><th>Reset</th><th>Nível</th><th>Classe</th></tr><% } %>
++  </thead><tbody>
++    <% if (!rows || rows.length === 0) { %><tr><td colspan="<%= type === 'guilds' ? 5 : 6 %>" class="text-center">Nenhum resultado encontrado.</td></tr><% } else { %>
++      <% rows.forEach(function(row, idx) { %><% if (type === 'guilds') { %><tr><td><%= idx + 1 %></td><td><%= row.GuildName %></td><td><%= row.GuildMaster || '-' %></td><td><%= row.GuildScore %></td><td><%= row.Members %></td></tr><% } else { %><tr><td><%= idx + 1 %></td><td><strong><%= row.Name %></strong></td><td><%= row.GrandResetCount %></td><td><%= row.ResetCount %></td><td><%= row.cLevel %></td><td><img src="<%= row.ClassIcon %>" alt="<%= row.ClassName %>" title="<%= row.ClassName %>" class="class-icon"> <%= row.ClassName %></td></tr><% } %><% }); %>
++    <% } %>
++  </tbody></table></div>
++</div></div></main>
+ <%- include('partials/site_footer') %>
+diff --git a/web/views/register.ejs b/web/views/register.ejs
+index 85d78f9..091c13b 100644
+--- a/web/views/register.ejs
++++ b/web/views/register.ejs
+@@ -1,50 +1,18 @@
+ <%- include('partials/site_head', { pageTitle, page }) %>
+-
+-<main class="flex-grow-1">
+-  <div class="container my-5">
+-    <div class="row justify-content-center">
+-      <div class="col-12 col-lg-6">
+-        <div class="bg-white border p-4 shadow-sm rounded-3">
+-          <h3 class="fw-bold mb-3 text-center">Crear cuenta</h3>
+-          <% if (error) { %>
+-            <div class="alert alert-danger"><%= error %></div>
+-          <% } %>
+-          <form action="/register" method="POST">
+-            <div class="mb-3">
+-              <input type="text" class="form-control" name="account" placeholder="Usuario (4-10 caracteres)" required>
+-            </div>
+-            <div class="mb-3">
+-              <input type="text" class="form-control" name="name" placeholder="Nombre (opcional)">
+-            </div>
+-            <div class="mb-3">
+-              <input type="email" class="form-control" name="email" placeholder="Email" required>
+-            </div>
+-            <div class="mb-3">
+-              <input type="password" class="form-control" name="password" placeholder="Contrasena" required>
+-            </div>
+-            <div class="mb-3">
+-              <input type="password" class="form-control" name="confirm" placeholder="Repetir contrasena" required>
+-            </div>
+-
+-            <% if (turnstileSiteKey) { %>
+-              <div class="mb-3">
+-                <div class="cf-turnstile" data-sitekey="<%= turnstileSiteKey %>"></div>
+-              </div>
+-            <% } %>
+-
+-            <button type="submit" class="btn btn-primary w-100">Crear cuenta</button>
+-          </form>
+-          <div class="text-center mt-3">
+-            <a href="/login">Ya tengo cuenta</a>
+-          </div>
+-        </div>
+-      </div>
+-    </div>
+-  </div>
+-</main>
+-
+-<% if (turnstileSiteKey) { %>
+-  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+-<% } %>
+-
++<section class="page-hero-small"><div class="container"><span class="eyebrow">Comece sua jornada</span><h1>Criar conta</h1></div></section>
++<main class="site-section flex-grow-1"><div class="container"><div class="auth-card">
++  <h2 class="text-center mb-2">Junte-se ao MuZeus</h2><p class="text-center text-secondary mb-4">O cadastro é gratuito e leva menos de um minuto.</p>
++  <% if (error) { %><div class="alert alert-danger"><%= error %></div><% } %>
++  <form action="/register" method="POST">
++    <div class="mb-3"><label class="form-label" for="account">Usuário</label><input id="account" type="text" class="form-control" name="account" placeholder="4 a 10 caracteres" autocomplete="username" required></div>
++    <div class="mb-3"><label class="form-label" for="name">Nome <span class="text-secondary">(opcional)</span></label><input id="name" type="text" class="form-control" name="name" autocomplete="name"></div>
++    <div class="mb-3"><label class="form-label" for="email">E-mail</label><input id="email" type="email" class="form-control" name="email" autocomplete="email" required></div>
++    <div class="row"><div class="col-12 col-md-6 mb-3"><label class="form-label" for="password">Senha</label><input id="password" type="password" class="form-control" name="password" minlength="6" autocomplete="new-password" required></div>
++    <div class="col-12 col-md-6 mb-3"><label class="form-label" for="confirm">Confirmar senha</label><input id="confirm" type="password" class="form-control" name="confirm" minlength="6" autocomplete="new-password" required></div></div>
++    <% if (turnstileSiteKey) { %><div class="mb-3"><div class="cf-turnstile" data-sitekey="<%= turnstileSiteKey %>"></div></div><% } %>
++    <button type="submit" class="btn-zeus w-100">Criar minha conta</button>
++  </form>
++  <div class="text-center mt-4"><span class="text-secondary">Já tem uma conta?</span> <a href="/login">Entrar</a></div>
++</div></div></main>
++<% if (turnstileSiteKey) { %><script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script><% } %>
+ <%- include('partials/site_footer') %>

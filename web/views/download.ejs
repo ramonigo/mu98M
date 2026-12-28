@@ -1,0 +1,12 @@
+<%- include('partials/site_head', { pageTitle, page }) %>
+<section class="page-hero-small"><div class="container"><span class="eyebrow">Prepare-se para jogar</span><h1>Downloads</h1></div></section>
+<main class="site-section flex-grow-1"><div class="container"><div class="mu-panel">
+  <div class="text-center mb-5"><h2>Baixe o MuZeus</h2><p class="text-secondary">Instale o cliente e entre no continente de MU.</p></div>
+  <% const clientUrl = downloads?.clientUrl || ''; const patchUrl = downloads?.patchUrl || ''; const clientSubtitle = downloads?.clientSubtitle || 'Inclui todos os arquivos necessários para jogar.'; const patchSubtitle = downloads?.patchSubtitle || 'Atualizações e correções manuais.'; const hasDownloads = clientUrl || patchUrl; %>
+  <div class="row g-4 justify-content-center">
+    <% if (clientUrl) { %><div class="col-12 col-lg-6"><div class="download-card"><span class="eyebrow">Recomendado</span><h3 class="mt-2">Cliente completo</h3><p><%= clientSubtitle %></p><a href="<%= clientUrl %>" class="btn-zeus">Baixar cliente</a></div></div><% } %>
+    <% if (patchUrl) { %><div class="col-12 col-lg-6"><div class="download-card"><span class="eyebrow">Atualização</span><h3 class="mt-2">Patch manual</h3><p><%= patchSubtitle %></p><a href="<%= patchUrl %>" class="btn-ghost">Baixar patch</a></div></div><% } %>
+  </div>
+  <% if (!hasDownloads) { %><div class="empty-state mt-4">Os downloads ainda não estão disponíveis. Volte em breve.</div><% } %>
+</div></div></main>
+<%- include('partials/site_footer') %>

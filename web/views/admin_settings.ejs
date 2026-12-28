@@ -1,0 +1,60 @@
+<%- include('partials/header') %>
+<section class="card settings-panel">
+  <p class="muted"><%= t(setup ? 'Primer inicio' : 'Administración') %></p>
+  <h1><%= t(setup ? 'Configura tu servidor' : 'Configuración de la web') %></h1>
+  <p><%= t('Elige el idioma predeterminado de la web y del editor. Los visitantes pueden elegir su propio idioma.') %></p>
+  <% if (saved) { %><div class="alert success"><%= t('Configuración guardada.') %></div><% } %>
+  <% if (error) { %><div class="alert"><%= t(error) %></div><% } %>
+  <div class="editor-connection" role="status" data-editor-status data-connected="<%= t('Editor conectado') %>" data-disconnected="<%= t('Editor sin conexión') %>" data-disabled="<%= t('Editor deshabilitado') %>">
+    <span class="status-dot <%= editorStatus %>"></span>
+    <span data-status-label><%= t({connected:'Editor conectado',disconnected:'Editor sin conexión',disabled:'Editor deshabilitado'}[editorStatus]) %></span>
+    <button type="button" id="check-editor"><%= t('Comprobar conexión') %></button>
+  </div>
+  <form method="post" action="<%= setup ? '/admin/setup' : '/admin/settings' %>">
+    <input type="hidden" name="csrf" value="<%= csrf %>">
+    <label for="site-language"><%= t('Idioma') %></label>
+    <select name="language" id="site-language">
+      <% Object.entries(languages).forEach(([id, label]) => { %><option value="<%= id %>" <%= siteSettings.language === id ? 'selected' : '' %>><%= label %></option><% }) %>
+    </select>
+    <fieldset class="theme-picker">
+      <legend><%= t('Diseño de la página') %></legend>
+      <% Object.entries(themes).forEach(([id, label]) => { %>
+      <label class="theme-option">
+        <input type="radio" name="theme" value="<%= id %>" <%= siteSettings.theme === id ? 'checked' : '' %> required>
+        <span class="theme-preview preview-<%= id %>"></span><strong><%= t(label) %></strong>
+      </label>
+      <% }) %>
+    </fieldset>
+    <p class="muted"><%= t('Después del primer inicio, cambia estas opciones desde Configuración en el admin.') %></p>
+    <button type="submit"><%= t(setup ? 'Finalizar configuración' : 'Guardar cambios') %></button>
+    <% if (!setup) { %><a class="button-link" href="/admin/news"><%= t('Volver al admin') %></a><% } %>
+  </form>
+  <% if (!setup) { %>
+  <form method="post" action="/admin/settings/site" class="site-info-form">
+    <input type="hidden" name="csrf" value="<%= csrf %>">
+    <h2><%= t('Título e información del servidor') %></h2>
+    <label for="site-title"><%= t('Título del sitio') %></label>
+    <input type="text" name="site_title" id="site-title" maxlength="40" value="<%= siteInfo.title %>" placeholder="MuLinux">
+    <p class="muted"><%= t('Aparece en la pestaña del navegador, en el menú y en el pie de página. Vacío: MuLinux.') %></p>
+    <p><%= t('Las filas con título y valor se muestran en una línea que se desliza en el inicio. Sin filas, no se muestra.') %></p>
+    <% const rows = Math.min(siteInfoMax, Math.max(siteInfo.items.length + 1, 4)); %>
+    <table class="site-info-table" data-site-info data-max="<%= siteInfoMax %>">
+      <thead><tr><th><%= t('Título') %></th><th><%= t('Valor') %></th><th><%= t('Detalle (opcional)') %></th><th></th></tr></thead>
+      <tbody>
+        <% for (let i = 0; i < rows; i += 1) { const item = siteInfo.items[i] || {}; const example = siteInfoExamples[i] || {}; %>
+        <tr>
+          <td><input type="text" name="info_label" maxlength="30" value="<%= item.label || '' %>" placeholder="<%= example.label || '' %>"></td>
+          <td><input type="text" name="info_value" maxlength="30" value="<%= item.value || '' %>" placeholder="<%= example.value || '' %>"></td>
+          <td><input type="text" name="info_detail" maxlength="60" value="<%= item.detail || '' %>" placeholder="<%= example.detail || '' %>"></td>
+          <td><button type="button" class="site-info-remove" data-remove-row title="<%= t('Quitar fila') %>" aria-label="<%= t('Quitar fila') %>">&times;</button></td>
+        </tr>
+        <% } %>
+      </tbody>
+    </table>
+    <p><button type="button" class="site-info-add" data-add-row>+ <%= t('Agregar fila') %></button> <span class="muted"><%= t('Hasta') %> <%= siteInfoMax %></span></p>
+    <button type="submit"><%= t('Guardar cambios') %></button>
+  </form>
+  <% } %>
+</section>
+<script src="/js/site-settings.js?v=20261216-info" defer></script>
+<%- include('partials/footer') %>

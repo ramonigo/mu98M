@@ -1,0 +1,78 @@
+# Drops especiales que caen en cualquier mapa. Los de un solo mapa van en
+# Maps/NN-Nombre/Drops.toml.
+#
+# item           [sección, índice] del item (Item.txt)
+# level          nivel del item (+N); sin la clave, 0
+# grade          opciones excelentes fijas, si `exc` no da ninguna
+# options        índices de ItemOptionRate.txt para level, skill, luck,
+#                add y exc; sin la clave, esa opción no sale
+# monster        sólo ese monstruo (Monster.txt); sin la clave, cualquiera
+# monster_level  [mínimo, máximo] del nivel del monstruo; -1 = sin límite
+# rate           chance de 1.000.000 por monstruo muerto; -1 = siempre
+#
+# Se prueban antes que el drop normal del monstruo (un item al azar de
+# nivel cercano al suyo): si cae uno de estos, el monstruo no tira nada más.
+
+drop = [
+  { item = [12, 11], level = 5, options = { skill = 3, luck = 5, add = 1, exc = 0 }, monster_level = [52, 65], rate = 300 }, # Orb of Summoning +5 (Bali)
+  { item = [12, 11], level = 6, options = { skill = 3, luck = 5, add = 1, exc = 0 }, monster_level = [58, 70], rate = 300 }, # Orb of Summoning +6 (Soldier)
+  { item = [12, 11], level = 7, options = { skill = 3, luck = 5, add = 1, exc = 0 }, monster_level = [66, 80], rate = 300 }, # Orb of Summoning +7 (Silver Valkyrie)
+  { item = [12, 11], level = 8, options = { skill = 3, luck = 5, add = 1, exc = 0 }, monster_level = [70, 85], rate = 300 }, # Orb of Summoning +8 (Lizard King)
+  { item = [12, 11], level = 9, options = { skill = 3, luck = 5, add = 1, exc = 0 }, monster_level = [80, 95], rate = 300 }, # Orb of Summoning +9 (Tantalos)
+  { item = [12, 11], level = 10, options = { skill = 3, luck = 5, add = 1, exc = 0 }, monster_level = [85, 400], rate = 300 }, # Orb of Summoning +10 (Beam Knight)
+  { item = [12, 15], options = { level = 1, skill = 3, luck = 5, add = 1, exc = 0 }, monster_level = [1, 400], rate = 100 }, # Jewel of Chaos
+  { item = [13, 16], level = 1, options = { skill = 3, luck = 5, add = 1, exc = 0 }, monster_level = [1, 32], rate = 1000 }, # Scroll of Archangel 1
+  { item = [13, 16], level = 2, options = { skill = 3, luck = 5, add = 1, exc = 0 }, monster_level = [33, 45], rate = 1000 }, # Scroll of Archangel 2
+  { item = [13, 16], level = 3, options = { skill = 3, luck = 5, add = 1, exc = 0 }, monster_level = [46, 57], rate = 1000 }, # Scroll of Archangel 3
+  { item = [13, 16], level = 4, options = { skill = 3, luck = 5, add = 1, exc = 0 }, monster_level = [58, 68], rate = 1000 }, # Scroll of Archangel 4
+  { item = [13, 16], level = 5, options = { skill = 3, luck = 5, add = 1, exc = 0 }, monster_level = [69, 76], rate = 1000 }, # Scroll of Archangel 5
+  { item = [13, 16], level = 6, options = { skill = 3, luck = 5, add = 1, exc = 0 }, monster_level = [77, 84], rate = 1000 }, # Scroll of Archangel 6
+  { item = [13, 17], level = 1, options = { skill = 3, luck = 5, add = 1, exc = 0 }, monster_level = [1, 32], rate = 1000 }, # Blood Bone 1
+  { item = [13, 17], level = 2, options = { skill = 3, luck = 5, add = 1, exc = 0 }, monster_level = [33, 45], rate = 1000 }, # Blood Bone 2
+  { item = [13, 17], level = 3, options = { skill = 3, luck = 5, add = 1, exc = 0 }, monster_level = [46, 57], rate = 1000 }, # Blood Bone 3
+  { item = [13, 17], level = 4, options = { skill = 3, luck = 5, add = 1, exc = 0 }, monster_level = [58, 68], rate = 1000 }, # Blood Bone 4
+  { item = [13, 17], level = 5, options = { skill = 3, luck = 5, add = 1, exc = 0 }, monster_level = [69, 76], rate = 1000 }, # Blood Bone 5
+  { item = [13, 17], level = 6, options = { skill = 3, luck = 5, add = 1, exc = 0 }, monster_level = [77, 84], rate = 1000 }, # Blood Bone 6
+  { item = [14, 11], level = 1, options = { skill = 3, luck = 5, add = 1, exc = 0 }, monster_level = [12, 69], rate = 1000 }, # Star of Christmas
+  { item = [14, 11], level = 3, options = { skill = 3, luck = 5, add = 1, exc = 0 }, monster_level = [12, 69], rate = 1000 }, # Heart of Love
+  { item = [14, 11], level = 5, options = { skill = 3, luck = 5, add = 1, exc = 0 }, monster_level = [12, 49], rate = 1000 }, # Silver Medal
+  { item = [14, 11], level = 6, options = { skill = 3, luck = 5, add = 1, exc = 0 }, monster_level = [50, 69], rate = 1000 }, # Gold Medal
+  { item = [14, 11], level = 7, options = { skill = 3, luck = 5, add = 1, exc = 0 }, monster_level = [50, 69], rate = 1000 }, # Box of Heaven
+  { item = [14, 13], options = { level = 1, skill = 3, luck = 5, add = 1, exc = 0 }, monster_level = [1, 400], rate = 100 }, # Jewel of Bless
+  { item = [14, 14], options = { level = 1, skill = 3, luck = 5, add = 1, exc = 0 }, monster_level = [1, 400], rate = 100 }, # Jewel of Soul
+  { item = [14, 16], options = { level = 1, skill = 3, luck = 5, add = 1, exc = 0 }, monster_level = [1, 400], rate = 50 }, # Jewel of Life
+  { item = [14, 17], level = 1, options = { skill = 3, luck = 5, add = 1, exc = 0 }, monster_level = [1, 32], rate = 1000 }, # Devil's Eye 1
+  { item = [14, 17], level = 2, options = { skill = 3, luck = 5, add = 1, exc = 0 }, monster_level = [33, 45], rate = 1000 }, # Devil's Eye 2
+  { item = [14, 17], level = 3, options = { skill = 3, luck = 5, add = 1, exc = 0 }, monster_level = [46, 57], rate = 1000 }, # Devil's Eye 3
+  { item = [14, 17], level = 4, options = { skill = 3, luck = 5, add = 1, exc = 0 }, monster_level = [58, 68], rate = 1000 }, # Devil's Eye 4
+  { item = [14, 18], level = 1, options = { skill = 3, luck = 5, add = 1, exc = 0 }, monster_level = [1, 32], rate = 1000 }, # Devil's Key 1
+  { item = [14, 18], level = 2, options = { skill = 3, luck = 5, add = 1, exc = 0 }, monster_level = [33, 45], rate = 1000 }, # Devil's Key 2
+  { item = [14, 18], level = 3, options = { skill = 3, luck = 5, add = 1, exc = 0 }, monster_level = [46, 57], rate = 1000 }, # Devil's Key 3
+  { item = [14, 18], level = 4, options = { skill = 3, luck = 5, add = 1, exc = 0 }, monster_level = [58, 68], rate = 1000 }, # Devil's Key 4
+  { item = [14, 22], options = { level = 1, skill = 3, luck = 5, add = 1, exc = 0 }, monster_level = [46, 150], rate = 20 }, # Jewel of Creation
+  # Itens importados: variantes normais em monstros de nivel alto.
+  { item = [0, 20], options = { level = 0, skill = 0, luck = 0, add = 0, exc = 0 }, monster_level = [100, 150], rate = 150 }, # Knight Blade
+  { item = [0, 21], options = { level = 0, skill = 0, luck = 0, add = 0, exc = 0 }, monster_level = [100, 150], rate = 150 }, # Black Reign Blade
+  { item = [0, 32], options = { level = 0, skill = 0, luck = 0, add = 0, exc = 0 }, monster_level = [100, 150], rate = 150 }, # Crimson Knight Blade
+  { item = [4, 32], options = { level = 0, skill = 0, luck = 0, add = 0, exc = 0 }, monster_level = [96, 150], rate = 150 }, # Great Reign Crossbow
+  { item = [5, 11], options = { level = 0, skill = 0, luck = 0, add = 0, exc = 0 }, monster_level = [100, 150], rate = 150 }, # Kundun Staff
+  { item = [7, 21], options = { level = 0, skill = 0, luck = 0, add = 0, exc = 0 }, monster_level = [100, 150], rate = 150 }, # Great Dragon Helm
+  { item = [7, 22], options = { level = 0, skill = 0, luck = 0, add = 0, exc = 0 }, monster_level = [100, 150], rate = 150 }, # Dark Soul Helm
+  { item = [7, 24], options = { level = 0, skill = 0, luck = 0, add = 0, exc = 0 }, monster_level = [89, 150], rate = 150 }, # Red Spirit Helm
+  { item = [8, 21], options = { level = 0, skill = 0, luck = 0, add = 0, exc = 0 }, monster_level = [100, 150], rate = 150 }, # Great Dragon Armor
+  { item = [8, 22], options = { level = 0, skill = 0, luck = 0, add = 0, exc = 0 }, monster_level = [100, 150], rate = 150 }, # Dark Soul Armor
+  { item = [8, 23], options = { level = 0, skill = 0, luck = 0, add = 0, exc = 0 }, monster_level = [100, 150], rate = 150 }, # Hurricane Armor
+  { item = [8, 24], options = { level = 0, skill = 0, luck = 0, add = 0, exc = 0 }, monster_level = [100, 150], rate = 150 }, # Red Spirit Armor
+  { item = [9, 21], options = { level = 0, skill = 0, luck = 0, add = 0, exc = 0 }, monster_level = [100, 150], rate = 150 }, # Great Dragon Pants
+  { item = [9, 22], options = { level = 0, skill = 0, luck = 0, add = 0, exc = 0 }, monster_level = [100, 150], rate = 150 }, # Dark Soul Pants
+  { item = [9, 23], options = { level = 0, skill = 0, luck = 0, add = 0, exc = 0 }, monster_level = [100, 150], rate = 150 }, # Hurricane Pants
+  { item = [9, 24], options = { level = 0, skill = 0, luck = 0, add = 0, exc = 0 }, monster_level = [96, 150], rate = 150 }, # Red Spirit Pants
+  { item = [10, 21], options = { level = 0, skill = 0, luck = 0, add = 0, exc = 0 }, monster_level = [90, 150], rate = 150 }, # Great Dragon Gloves
+  { item = [10, 22], options = { level = 0, skill = 0, luck = 0, add = 0, exc = 0 }, monster_level = [83, 150], rate = 150 }, # Dark Soul Gloves
+  { item = [10, 23], options = { level = 0, skill = 0, luck = 0, add = 0, exc = 0 }, monster_level = [98, 150], rate = 150 }, # Hurricane Gloves
+  { item = [10, 24], options = { level = 0, skill = 0, luck = 0, add = 0, exc = 0 }, monster_level = [80, 150], rate = 150 }, # Red Spirit Gloves
+  { item = [11, 21], options = { level = 0, skill = 0, luck = 0, add = 0, exc = 0 }, monster_level = [94, 150], rate = 150 }, # Great Dragon Boots
+  { item = [11, 22], options = { level = 0, skill = 0, luck = 0, add = 0, exc = 0 }, monster_level = [91, 150], rate = 150 }, # Dark Soul Boots
+  { item = [11, 23], options = { level = 0, skill = 0, luck = 0, add = 0, exc = 0 }, monster_level = [100, 150], rate = 150 }, # Hurricane Boots
+  { item = [11, 24], options = { level = 0, skill = 0, luck = 0, add = 0, exc = 0 }, monster_level = [83, 150], rate = 150 }, # Red Spirit Boots
+]

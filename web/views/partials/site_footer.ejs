@@ -1,0 +1,23 @@
+  <footer class="muzeus-footer mt-auto">
+    <div class="container footer-grid">
+      <div><div class="footer-brand">MuZeus</div><p>Uma experiência clássica de MU Online 0.98i feita para a comunidade brasileira.</p></div>
+      <nav class="footer-links" aria-label="Links do rodapé"><a href="/news">Notícias</a><a href="/rankings">Rankings</a><a href="/shop">Loja</a><a href="/download">Downloads</a><a href="/register">Criar conta</a></nav>
+      <div class="footer-time"><span>Horário local</span><strong id="user-time">--:--:--</strong></div>
+    </div>
+    <div class="container footer-bottom"><span>&copy; <%= year %> MuZeus. Todos os direitos reservados.</span><span>Servidor independente de MU Online.</span></div>
+  </footer>
+  <script src="/assets/js/bootstrap.bundle.min.js?v=<%= assetsVersion %>"></script>
+  <script src="/assets/js/custom.js?v=<%= assetsVersion %>"></script>
+  <script>
+    (function () {
+      function pad(n) { return n < 10 ? '0' + n : String(n); }
+      function updateUserTime() {
+        document.querySelectorAll('#user-time, [data-user-time]').forEach(function (el) {
+          var now = new Date(); el.textContent = pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
+        });
+      }
+      updateUserTime(); setInterval(updateUserTime, 1000);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "item": "13,40",
+  "inventory": { "position": [0.0, -0.05], "rotation": [270, 20, 0], "scale": 0.0045 },
+  "tooltip": [
+    { "text": "Montaria Fenrir Dourado", "color": "gold" },
+    { "text": "Aumenta o dano e reduz o dano recebido", "color": "gold" },
+    { "text": "Habilidade: Plasma Storm", "color": "blue" },
+    { "text": "Ataque em area | Mana: 50 | AG: 20", "color": "blue" }
+  ]
+}

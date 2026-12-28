@@ -1,0 +1,147 @@
+<%- include('partials/header') %>
+
+<section class="card">
+  <div class="row-between">
+    <div><span class="eyebrow">Gerenciamento de conta</span><h2>Editar <%= account.memb___id %></h2></div>
+    <div class="admin-links">
+      <a class="button-link" href="/admin/accounts">Contas</a>
+      <% if (editorEnabled) { %>
+        <a class="button-link" href="/admin/server-editor">Editor servidor</a>
+      <% } %>
+      <a class="button-link" href="/admin/downloads"><%= t("Descargas") %></a>
+      <a class="button-link" href="/admin/mu-guard?q=<%= encodeURIComponent(account.memb___id) %>">MU-Guard</a>
+      <a class="button-link" href="/admin/news"><%= t("Noticias") %></a>
+      <a class="button-link" href="/admin/logout"><%= t("Salir") %></a>
+    </div>
+  </div>
+
+  <% if (notice) { %>
+    <div class="alert success"><%= notice.text %></div>
+  <% } %>
+  <% if (error) { %>
+    <div class="alert"><%= error.text %></div>
+  <% } %>
+
+  <div class="card" style="margin-top:12px">
+    <h3>Estado</h3>
+    <% if (stat) { %>
+      <ul class="list">
+        <li><span>Online</span><span class="status-pill <%= stat.ConnectStat === 1 ? 'online' : 'offline' %>"><%= stat.ConnectStat === 1 ? 'Sim' : 'Não' %></span></li>
+        <li><span>Servidor</span><span><%= stat.ServerName || '-' %></span></li>
+        <li><span>IP</span><span><%= stat.IP || '-' %></span></li>
+        <li><span>Conectou em</span><span><%= stat.ConnectLocal || '-' %></span></li>
+        <li><span>Desconectou em</span><span><%= stat.DisconnectLocal || '-' %></span></li>
+      </ul>
+    <% } else { %>
+      <p class="muted">Sem dados de conexão.</p>
+    <% } %>
+  </div>
+
+  <form class="admin-form" method="post" action="/admin/accounts/<%= account.memb___id %>">
+    <div class="form-section">
+      <h3>Dados da conta</h3>
+      <div class="form-grid">
+        <div class="form-field"><label>Usuário</label><input type="text" value="<%= account.memb___id %>" readonly /></div>
+        <div class="form-field"><label>Nome</label><input type="text" name="name" value="<%= account.memb_name %>" required maxlength="10" /></div>
+        <div class="form-field"><label>E-mail</label><input type="email" name="email" value="<%= account.mail_addr || '' %>" maxlength="50" /></div>
+        <div class="form-field"><label>Código de segurança (18 números)</label><input type="text" name="code" value="<%= account.sno__numb %>" required maxlength="18" /></div>
+        <div class="form-field"><label>Nível da conta</label><select name="account_level">
+          <option value="0" <%= Number(account.AccountLevel) === 0 ? 'selected' : '' %>>0 - Conta normal</option>
+          <option value="1" <%= Number(account.AccountLevel) === 1 ? 'selected' : '' %>>1 - VIP 1</option>
+          <option value="2" <%= Number(account.AccountLevel) === 2 ? 'selected' : '' %>>2 - VIP 2</option>
+          <option value="3" <%= Number(account.AccountLevel) === 3 ? 'selected' : '' %>>3 - VIP 3</option>
+        </select></div>
+        <div class="form-field"><label>Expiração da conta</label><input type="datetime-local" name="account_expire" value="<%= account.AccountExpireLocal %>" /></div>
+      </div>
+    </div>
+
+    <div class="form-section block-section">
+      <h3>Acesso e bloqueio</h3>
+      <label class="checkbox toggle-row">
+        <input id="blocked" type="checkbox" name="blocked" value="1" <%= account.blocked ? 'checked' : '' %> />
+        <span><strong>Bloquear esta conta</strong><small>Impede novos logins enquanto o bloqueio estiver ativo.</small></span>
+      </label>
+      <div class="form-field block-expire-field">
+        <label for="block_expire">Bloqueada até</label>
+        <input id="block_expire" type="datetime-local" name="block_expire" value="<%= account.blocked ? account.BlocExpireLocal : '' %>" />
+        <small>Deixe vazio para bloqueio permanente. Ao desmarcar, a conta será desbloqueada.</small>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h3>Alterar senha</h3>
+      <div class="form-grid">
+        <div class="form-field"><label>Nova senha (opcional)</label><input type="password" name="password" maxlength="10" /></div>
+        <div class="form-field"><label>Confirmar nova senha</label><input type="password" name="confirm" maxlength="10" /></div>
+      </div>
+    </div>
+
+    <div class="row-between">
+      <button type="submit">Salvar alterações</button>
+      <a class="button-link secondary-link" href="/admin/accounts">Voltar</a>
+    </div>
+  </form>
+
+  <div class="card" style="margin-top:18px">
+    <div class="row-between">
+      <h3>Personagens</h3>
+      <div class="admin-links">
+        <a class="button-link" href="/admin/accounts/<%= account.memb___id %>/warehouse/editor">Editar baú</a>
+      </div>
+    </div>
+    <% if (!characters || characters.length === 0) { %>
+      <p class="muted">Nenhum personagem encontrado.</p>
+    <% } else { %>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>Nivel</th>
+            <th>Resets</th>
+            <th>Grand</th>
+            <th>Classe</th>
+            <th>Mapa</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% characters.forEach(char => { %>
+            <tr>
+              <td><%= char.Name %></td>
+              <td><%= char.cLevel %></td>
+              <td><%= char.ResetCount %></td>
+              <td><%= char.GrandResetCount %></td>
+              <td><%= char.ClassName %></td>
+              <td><%= char.MapName %></td>
+            <td class="actions">
+              <a class="action-link edit" href="/admin/accounts/<%= account.memb___id %>/characters/<%= encodeURIComponent(char.Name) %>">Editar</a>
+              <a class="action-link inventory" href="/admin/accounts/<%= account.memb___id %>/characters/<%= encodeURIComponent(char.Name) %>/inventory">Inventário</a>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+      </table>
+    <% } %>
+  </div>
+
+  <div class="card" style="margin-top:18px">
+    <div class="row-between">
+      <h3>Baú</h3>
+      <div class="admin-links">
+        <a class="button-link" href="/admin/accounts/<%= account.memb___id %>/warehouse/editor">Editar</a>
+        <a class="button-link" href="/admin/accounts/<%= account.memb___id %>/warehouse/editor">Editor gráfico</a>
+      </div>
+    </div>
+    <% if (warehouse) { %>
+      <ul class="list">
+        <li><span>Zen</span><span><%= warehouse.Money %></span></li>
+        <li><span>Senha</span><span><%= warehouse.pw %></span></li>
+        <li><span>Itens (bytes)</span><span><%= warehouse.itemsBytes %></span></li>
+      </ul>
+    <% } else { %>
+      <p class="muted">Esta conta ainda não possui baú.</p>
+    <% } %>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

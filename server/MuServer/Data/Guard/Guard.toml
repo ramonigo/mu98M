@@ -1,0 +1,41 @@
+# MU-Guard (docs/mu-guard.md).  Enabled y Required los pisa el entrypoint con
+# MU_GUARD_ENABLED y MU_GUARD_REQUIRED; el resto se edita acá.
+Enabled = true
+Required = false
+Port = 28980
+# Socket local GameServer <-> mu-guard; vacío = Data/Guard/mu-guard.sock
+Socket = ""
+# true: un editor escaneando la memoria del juego (MEMSCAN) lo cierra.
+# false: sólo se registra (por si un antivirus da falsos positivos).
+MemScanCloses = true
+# true: un cliente que no está en Data/Guard/Builds entra igual, sin desafío
+# de memoria.  false: sólo los builds de Data/Guard/Builds.
+AcceptUnknownBuilds = true
+# Cada cuántos segundos se desafía la memoria del juego (5..300).
+ChallengeSeconds = 30
+# true: una herramienta de Lists.toml abierta cierra el juego.
+ToolCloses = true
+# Juegos abiertos a la vez en una misma PC (0 = sin límite).
+MaxPerMachine = 0
+# true: un archivo del juego distinto de Files.txt (mu-guard files) lo cierra.
+FilesCloses = true
+# true: se puede entrar con la versión web (navegador), que no puede tener
+# guardián: entra sin ticket aunque Required esté en true, sólo con los
+# controles del server.  false: la versión web no entra.
+WebClients = true
+
+# Avisos (los cuenta mu-guard en la base): una detección que cierra el juego
+# suma uno.  A los `limit` avisos dentro de `window_days` se banea.
+[warnings]
+limit = 3              # 0 = nunca banear
+window_days = 30
+# MEMSCAN no suma por defecto: un antivirus que lee la memoria del juego
+# lo dispara igual que un editor, y no tiene que terminar en ban.
+codes = ["DEBUGGER", "INJECT", "MEMEDIT", "PATCH", "KILLED"]
+
+[ban]
+account_days = 7       # 0 = permanente, -1 = no banear la cuenta
+machine_days = 7
+ip_hours = 24          # nunca IP privadas ni loopback
+exempt_accounts = []   # staff: se registran pero no se banean
+exempt_ips = []

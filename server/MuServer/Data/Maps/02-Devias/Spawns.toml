@@ -1,0 +1,48 @@
+# 02-Devias (mapa 2): monstruos y NPCs.
+#
+# npc    fijo en `at` = [x, y]
+# area   `count` monstruos repartidos en `box` = [x, y, tx, ty]
+# spot   uno, a 3 tiles o menos de `at`
+# event  como npc, para los eventos del mapa (Blood Castle, Devil Square)
+#
+# Los puntos de las invasiones no van acá: cruzan mapas y viven en
+# Events/Invasions/Spawns.toml.
+#
+# dir: 0 a 7, o -1 (o sin dir) para una al azar. dis: distancia que se
+# mueve el monstruo desde su lugar (0 si no se mueve).
+
+npc = [
+  { monster = 236, at = [226, 66], dir = 1 },
+  { monster = 233, at = [209, 30], dir = 1 },
+  { monster = 233, at = [219, 9], dir = 3 },
+  { monster = 235, at = [183, 32], dir = 3 },
+  { monster = 244, at = [226, 25], dir = 3 },
+  { monster = 245, at = [225, 41], dir = 3 },
+  { monster = 246, at = [186, 47], dir = 3 },
+  { monster = 247, at = [224, 79], dir = 5, dis = 20 },
+  { monster = 247, at = [219, 79], dir = 5, dis = 20 },
+  { monster = 247, at = [169, 45], dir = 7, dis = 20 },
+  { monster = 247, at = [169, 39], dir = 7, dis = 20 },
+  { monster = 241, at = [215, 45], dir = 1 },
+  { monster = 240, at = [218, 63], dir = 2 },
+]
+
+area = [
+  { monster = 24, box = [216, 83, 216, 83], count = 20, dis = 1 },
+  { monster = 24, box = [231, 84, 231, 84], count = 20, dis = 1 },
+  { monster = 21, box = [165, 41, 165, 41], count = 20, dis = 1 },
+  { monster = 23, box = [205, 117, 205, 117], count = 20, dis = 1 },
+  { monster = 22, box = [222, 117, 222, 117], count = 20, dis = 1 },
+  { monster = 19, box = [200, 156, 200, 156], count = 20, dis = 1 },
+  { monster = 20, box = [219, 216, 219, 216], count = 16, dis = 1 },
+  { monster = 20, box = [233, 216, 233, 216], count = 17, dis = 1 },
+  { monster = 20, box = [239, 228, 239, 228], count = 17, dis = 1 },
+  { monster = 41, box = [35, 36, 35, 36], count = 20, dis = 1 },
+  { monster = 41, box = [35, 18, 35, 18], count = 20, dis = 1 },
+  { monster = 25, box = [48, 201, 48, 201], count = 20, dis = 1 },
+  { monster = 25, box = [58, 192, 58, 192], count = 20, dis = 1 },
+]
+
+spot = [
+
+]

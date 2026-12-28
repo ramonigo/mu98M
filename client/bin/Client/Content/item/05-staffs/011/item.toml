@@ -1,0 +1,5 @@
+source = "Item"
+section = 5
+index = 11
+name = "Kundun Staff"
+model = "Staff12.bmd"

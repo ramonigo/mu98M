@@ -1,0 +1,11 @@
+<%- include('partials/site_head', { pageTitle, page }) %>
+<section class="page-hero-small"><div class="container"><span class="eyebrow">Novidades do continente</span><h1>Notícias</h1></div></section>
+<main class="site-section flex-grow-1"><div class="container"><div class="mu-panel"><div class="news-list">
+  <% if (!news || news.length === 0) { %><div class="empty-state">Ainda não há notícias publicadas.</div><% } else { %>
+    <% news.forEach(function(item) { %><article class="news-card"><a class="news-card-image <%= item.featuredImage ? '' : 'news-card-image--fallback' %>" href="/news/<%= item.id %>"><% if (item.featuredImage) { %><img src="<%= item.featuredImage %>" alt="<%= item.title %>" loading="lazy"><% } else { %><span>MZ</span><% } %></a><div class="news-card-content">
+      <div class="news-meta"><span>Notícia</span><time><%= new Date(item.created_at).toLocaleDateString('pt-BR') %></time></div>
+      <% if (!item.hide_title) { %><h3><a href="/news/<%= item.id %>"><%= item.title %></a></h3><% } %><p><%= item.excerpt %></p><a class="read-more" href="/news/<%= item.id %>">Ler notícia <span>›</span></a>
+    </div></article><% }); %>
+  <% } %>
+</div></div></div></main>
+<%- include('partials/site_footer') %>

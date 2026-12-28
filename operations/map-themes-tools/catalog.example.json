@@ -1,0 +1,154 @@
+{
+  "active": "base",
+  "themes": [
+    {
+      "id": "base",
+      "label": "Base 0.98i"
+    }
+  ],
+  "regions": [
+    {
+      "id": "0",
+      "label": "Lorencia",
+      "world": 1,
+      "path": "Content/map/00-Lorencia",
+      "active": "base",
+      "themes": [
+        {
+          "id": "base",
+          "label": "Base 0.98i"
+        }
+      ]
+    },
+    {
+      "id": "1",
+      "label": "Dungeon",
+      "world": 2,
+      "path": "Content/map/01-Dungeon",
+      "active": "base",
+      "themes": [
+        {
+          "id": "base",
+          "label": "Base 0.98i"
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "label": "Davias",
+      "world": 3,
+      "path": "Content/map/02-Devias",
+      "active": "base",
+      "themes": [
+        {
+          "id": "base",
+          "label": "Base 0.98i"
+        }
+      ]
+    },
+    {
+      "id": "3",
+      "label": "Noria",
+      "world": 4,
+      "path": "Content/map/03-Noria",
+      "active": "base",
+      "themes": [
+        {
+          "id": "base",
+          "label": "Base 0.98i"
+        }
+      ]
+    },
+    {
+      "id": "4",
+      "label": "Lost Tower",
+      "world": 5,
+      "path": "Content/map/04-LostTower",
+      "active": "base",
+      "themes": [
+        {
+          "id": "base",
+          "label": "Base 0.98i"
+        }
+      ]
+    },
+    {
+      "id": "5",
+      "label": "Exile",
+      "world": 6,
+      "path": "Content/map/05-Exile",
+      "active": "base",
+      "themes": [
+        {
+          "id": "base",
+          "label": "Base 0.98i"
+        }
+      ]
+    },
+    {
+      "id": "6",
+      "label": "Arena / Stadium",
+      "world": 7,
+      "path": "Content/map/06-Arena",
+      "active": "base",
+      "themes": [
+        {
+          "id": "base",
+          "label": "Base 0.98i"
+        }
+      ]
+    },
+    {
+      "id": "7",
+      "label": "Atlans",
+      "world": 8,
+      "path": "Content/map/07-Atlans",
+      "active": "base",
+      "themes": [
+        {
+          "id": "base",
+          "label": "Base 0.98i"
+        }
+      ]
+    },
+    {
+      "id": "8",
+      "label": "Tarkan",
+      "world": 9,
+      "path": "Content/map/08-Tarkan",
+      "active": "base",
+      "themes": [
+        {
+          "id": "base",
+          "label": "Base 0.98i"
+        }
+      ]
+    },
+    {
+      "id": "10",
+      "label": "Icarus",
+      "world": 11,
+      "path": "Content/map/10-Icarus",
+      "active": "base",
+      "themes": [
+        {
+          "id": "base",
+          "label": "Base 0.98i"
+        }
+      ]
+    },
+    {
+      "id": "17",
+      "label": "Arena de duelo",
+      "world": 18,
+      "path": "Content/map/17-DuelArena",
+      "active": "base",
+      "themes": [
+        {
+          "id": "base",
+          "label": "Base 0.98i"
+        }
+      ]
+    }
+  ]
+}

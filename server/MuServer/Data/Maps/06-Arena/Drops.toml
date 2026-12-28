@@ -1,0 +1,19 @@
+# Arena (mapa 6): drops especiales que caen sólo en este mapa.
+#
+# item           [sección, índice] del item (Item.txt)
+# level          nivel del item (+N); sin la clave, 0
+# grade          opciones excelentes fijas, si `exc` no da ninguna
+# options        índices de ItemOptionRate.txt para level, skill, luck,
+#                add y exc; sin la clave, esa opción no sale
+# monster        sólo ese monstruo (Monster.txt); sin la clave, cualquiera
+# monster_level  [mínimo, máximo] del nivel del monstruo; -1 = sin límite
+# rate           chance de 1.000.000 por monstruo muerto; -1 = siempre
+#
+# Se prueban antes que el drop normal del monstruo (un item al azar de
+# nivel cercano al suyo): si cae uno de estos, el monstruo no tira nada más.
+
+drop = [
+  { item = [13, 32], monster_level = [60, 400], rate = 20000 }, # Fragmento de Armadura: 2,0%
+  { item = [13, 33], monster_level = [70, 400], rate = 15000 }, # Bencao do Guardiao: 1,5%
+  { item = [13, 34], monster_level = [80, 400], rate = 8000 }, # Garra da Fera: 0,8%
+]

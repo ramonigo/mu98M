@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title><%= appName %> - Panel</title>
+    <link rel="stylesheet" href="/css/app.css" />
+    <% if (turnstileSiteKey) { %>
+      <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    <% } %>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-row">
+        <a class="logo" href="<%= session.admin ? '/admin/accounts' : '/' %>">
+          <span class="logo-mark">MZ</span>
+          <span><%= appName %><small><%= session.admin ? 'Painel administrativo' : 'Administração' %></small></span>
+        </a>
+        <nav class="nav">
+          <% if (session.admin) { %>
+            <a href="/admin/accounts">Contas</a>
+<a href="/admin/mapas">Mapas</a>
+            <% if (editorEnabled) { %><a href="/admin/server-editor">Servidor</a><% } %>
+            <a href="/admin/news">Notícias</a>
+            <a href="/admin/shop">Loja</a>
+            <a href="/admin/downloads">Downloads</a>
+            <a href="/" target="_blank" rel="noopener">Ver site</a>
+            <a class="nav-exit" href="/admin/logout">Sair</a>
+          <% } else { %>
+            <a href="/">Voltar ao site</a>
+          <% } %>
+        </nav>
+      </div>
+    </header>
+    <main class="container admin-main">

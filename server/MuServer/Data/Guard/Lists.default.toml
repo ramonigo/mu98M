@@ -1,0 +1,33 @@
+# MU-Guard: listas de fábrica (docs/mu-guard.md).  NO EDITAR: el arranque las
+# reescribe en cada versión.  Para agregar las tuyas, usá Lists.toml: mu-guard
+# suma los dos archivos.
+
+# Herramientas (TOOL): si una está abierta mientras se juega, el juego se
+# cierra (Guard.toml ToolCloses = false para sólo registrarlas).  No suman
+# aviso salvo que se agregue "TOOL" a [warnings] codes.
+[tool]
+# Nombre del ejecutable, sin importar mayúsculas.
+processes = [
+  "cheatengine.exe", "cheatengine-x86_64.exe", "cheatengine-x86_64-sse4-avx2.exe", "cheatengine-i386.exe",
+  "artmoney.exe", "artmoney64.exe",
+  "x64dbg.exe", "x32dbg.exe", "ollydbg.exe",
+  "wpe pro.exe", "wpepro.exe",
+  "scanmem", "gameconqueror", "pince",
+]
+# Parte del título de una ventana.  Ojo: "cheat engine" también aparece en el
+# título del navegador con esa página abierta.
+windows = []
+
+[modules]
+# Parte del nombre de un módulo cargado en el juego: lo cierra (INJECT).
+block = []
+# Parte de la ruta de un módulo que no hace falta registrar (overlays, antivirus).
+allow = [
+  "obs-studio-hook", "discord", "gameoverlayrenderer",
+  # Capa de Microsoft para OpenGL/Vulkan (tienda de Windows).
+  "microsoft.d3dmappinglayers",
+  # Antivirus que meten su DLL en los programas.
+  'windows defender', 'avast software', 'avg\antivirus', 'bitdefender', 'kaspersky lab',
+  '\eset\', 'malwarebytes', 'norton', 'mcafee', 'trend micro', 'sophos', 'panda security',
+  'f-secure', 'webroot', 'comodo', 'avira', '360total security', '360safe',
+]

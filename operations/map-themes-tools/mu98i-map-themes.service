@@ -1,0 +1,11 @@
+[Unit]
+Description=MU98i temas de Lorencia
+After=docker.service
+Requires=docker.service
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /opt/mu98i/map-themes-tools/map_themes_worker.py
+Restart=on-failure
+RestartSec=5
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,79 @@
+<%- include('partials/header') %>
+<section class="card">
+  <h2>Temas dos mapas</h2>
+  <p>Escolha o mapa usado por todos os jogadores. O jogo avisa com 1 minuto de antecedência, desconecta os jogadores e reinicia as salas Fácil e Difícil. Abra novamente pelo launcher após a troca. No navegador, recarregue o /play.</p>
+  <label for="map-region">Região</label>
+  <select id="map-region"></select>
+  <label for="map-theme">Tema da região</label>
+  <select id="map-theme"></select>
+  <button id="map-apply" type="button">Aplicar tema</button>
+  <p id="map-status" role="status"></p>
+  <h3>Enviar outro tema</h3>
+  <p id="map-package-help"></p>
+  <label for="map-name">Nome do tema</label><input id="map-name" maxlength="80" placeholder="Páscoa">
+  <label for="map-id">Identificador</label><input id="map-id" maxlength="40" placeholder="pascoa">
+  <label for="map-file">Arquivo ZIP, até 512 MB</label><input id="map-file" type="file" accept=".zip">
+  <button id="map-upload" type="button">Enviar tema</button>
+  <p>Os temas enviados aparecem na lista depois da validação. O tema Original e os backups permitem voltar à versão anterior.</p>
+</section>
+<script>
+(() => {
+  const token = <%- JSON.stringify(mapCsrf) %>;
+  const select = document.getElementById('map-theme');
+  const regionSelect = document.getElementById('map-region');
+  const status = document.getElementById('map-status');
+  let catalog;
+  function showThemes() {
+    if (!catalog) return;
+    const region = catalog.regions.find(item => item.id === regionSelect.value);
+    if (!region) return;
+    const chosen = select.dataset.region === region.id ? select.value : '';
+    select.replaceChildren(...region.themes.map(theme => new Option(theme.label + (theme.id === region.active ? ' (ativo)' : ''), theme.id)));
+    select.value = chosen || region.active;
+    select.dataset.region = region.id;
+    document.getElementById('map-package-help').textContent = `Para ${region.label}, envie um ZIP com client/terrain/, client/objects/ e server/Terrain${region.world}.att. Também aceita World${region.world}, Object${region.world} e o terreno do servidor. O envio será cadastrado nesta região.`;
+  }
+  regionSelect.onchange = showThemes;
+  let sending = false;
+  async function refresh() {
+    try {
+      const response = await fetch('/admin/mapas/status', { cache: 'no-store' });
+      if (!response.ok) throw new Error('Não foi possível carregar os mapas.');
+      const data = await response.json();
+      catalog = data.catalog;
+      const chosenRegion = regionSelect.value;
+      regionSelect.replaceChildren(...catalog.regions.map(region => new Option(region.label, region.id)));
+      regionSelect.value = chosenRegion || '0';
+      showThemes();
+      const job = data.job;
+      const busy = sending || Boolean(job && ['queued', 'running'].includes(job.state));
+      document.getElementById('map-apply').disabled = busy || !select.value;
+      document.getElementById('map-upload').disabled = busy;
+      if (!sending) status.textContent = job ? job.message || (busy ? 'Processando mapa…' : job.state) : 'Selecione o tema para aplicar.';
+    } catch (err) { status.textContent = err.message; }
+  }
+  async function send(action, id, label, body) {
+    if (action === 'activate' && !confirm('Aplicar o tema? O jogo avisará durante 1 minuto e depois desconectará os jogadores para reiniciar as duas salas.')) return;
+    sending = true;
+    status.textContent = action === 'upload' ? 'Enviando pacote…' : 'Solicitando troca…';
+    try {
+      const query = new URLSearchParams({ action, id, label, region: regionSelect.value });
+      const response = await fetch('/admin/mapas/action?' + query, { method: 'POST', headers: { 'X-CSRF-Token': token, 'Content-Type': 'application/octet-stream' }, body });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Falha na solicitação.');
+    } catch (err) { status.textContent = err.message; return; }
+    finally { sending = false; }
+    await refresh();
+  }
+  document.getElementById('map-apply').onclick = () => send('activate', select.value, '', null);
+  document.getElementById('map-upload').onclick = () => {
+    const file = document.getElementById('map-file').files[0];
+    if (!file) { status.textContent = 'Escolha o ZIP do mapa.'; return; }
+    if (file.size > 512 * 1024 * 1024) { status.textContent = 'O ZIP deve ter até 512 MB.'; return; }
+    send('upload', document.getElementById('map-id').value, document.getElementById('map-name').value, file);
+  };
+  refresh();
+  setInterval(refresh, 4000);
+})();
+</script>
+<%- include('partials/footer') %>

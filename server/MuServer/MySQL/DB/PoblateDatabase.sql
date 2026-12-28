@@ -1,0 +1,1 @@
+-- Empty seed: create your own account through the website.

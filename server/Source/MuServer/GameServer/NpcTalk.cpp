@@ -1,0 +1,435 @@
+#include "stdafx.h"
+#include "RavenMG.h"
+#include "NpcTalk.h"
+#include "MinotaurEvent.h"
+#include "AccountSecurity.h"
+#include "BloodCastle.h"
+#include "ChaosBox.h"
+#include "CustomNpcMove.h"
+#include "DevilSquare.h"
+#include "DSProtocol.h"
+#include "EffectManager.h"
+#include "GameMain.h"
+#include "GoldenArcher.h"
+#include "ItemBagManager.h"
+#include "Log.h"
+#include "Map.h"
+#include "Message.h"
+#include "Notice.h"
+#include "PacketTrace.h"
+#include "Quest.h"
+#include "ServerInfo.h"
+#include "ShopManager.h"
+#include "Trade.h"
+#include "Util.h"
+#include "Warehouse.h"
+
+CNpcTalk gNpcTalk;
+
+CNpcTalk::CNpcTalk()
+{
+
+}
+
+CNpcTalk::~CNpcTalk()
+{
+
+}
+
+bool CNpcTalk::NpcTalk(LPOBJ lpNpc, LPOBJ lpObj)
+{
+	if (lpObj->Interface.use != 0)
+	{
+		return 1;
+	}
+
+    if (RavenMG::NpcTalk(lpNpc,lpObj)) return 1;
+
+	if (gQuest.NpcTalk(lpNpc, lpObj) != 0)
+	{
+		return 1;
+	}
+
+	if (gCustomNpcMove.GetNpcMove(lpObj, lpNpc->Class, lpNpc->Map, lpNpc->X, lpNpc->Y) != 0)
+	{
+		return 1;
+	}
+
+	if (gMinotaurEvent.NpcTalk(lpNpc, lpObj) != 0)
+	{
+		return 1;
+	}
+
+	switch (lpNpc->Class)
+	{
+		case 232:
+		{
+			this->NpcAngelKing(lpNpc, lpObj);
+
+			break;
+		}
+
+		case 233:
+		{
+			this->NpcAngelMessenger(lpNpc, lpObj);
+
+			break;
+		}
+
+		case 234:
+		{
+			this->NpcServerTransfer(lpNpc, lpObj);
+
+			break;
+		}
+
+		case 236:
+		{
+			this->NpcGoldenArcher(lpNpc, lpObj);
+
+			break;
+		}
+
+		case 237:
+		{
+			this->NpcCharon(lpNpc, lpObj);
+
+			break;
+		}
+
+		case 238:
+		{
+			this->NpcChaosGoblin(lpNpc, lpObj);
+
+			break;
+		}
+
+		case 240:
+		{
+			this->NpcWarehouse(lpNpc, lpObj);
+
+			break;
+		}
+
+		case 241:
+		{
+			this->NpcGuildMaster(lpNpc, lpObj);
+
+			break;
+		}
+
+		case 247:
+		case 249:
+		{
+			this->NpcGuard(lpNpc, lpObj);
+
+			break;
+		}
+
+		default:
+		{
+			// Un NPC de mezclas de Data/ChaosMix/Npcs.toml.
+			const ChaosStationDef* station = gChaosBox.FindStation(lpNpc->Class);
+
+			if (station == nullptr)
+			{
+				return 0;
+			}
+
+			gChaosBox.GCChaosStationSend(lpObj->Index, *station);
+
+			gChaosBox.GCChaosGuideSend(lpObj->Index, station->Npc);
+
+			this->NpcChaosGoblin(lpNpc, lpObj);
+
+			break;
+		}
+	}
+
+	return 1;
+}
+
+void CNpcTalk::NpcAngelKing(LPOBJ lpNpc, LPOBJ lpObj)
+{
+	gBloodCastle.NpcAngelKing(lpNpc, lpObj);
+}
+
+void CNpcTalk::NpcAngelMessenger(LPOBJ lpNpc, LPOBJ lpObj)
+{
+	gBloodCastle.NpcAngelMessenger(lpNpc, lpObj);
+}
+
+void CNpcTalk::NpcServerTransfer(LPOBJ lpNpc, LPOBJ lpObj)
+{
+	if (lpObj->Guild != 0)
+	{
+		GCServerCommandSend(lpObj->Index, 6, 0, 0);
+
+		return;
+	}
+
+	lpObj->Interface.use = 1;
+	lpObj->Interface.type = INTERFACE_TRANSFER;
+	lpObj->Interface.state = 0;
+
+	PMSG_NPC_TALK_SEND pMsg;
+
+	pMsg.header.setE(0x30, sizeof(pMsg));
+
+	pMsg.result = 5;
+
+	DataSend(lpObj->Index, (BYTE*)&pMsg, pMsg.header.size);
+}
+
+void CNpcTalk::NpcGoldenArcher(LPOBJ lpNpc, LPOBJ lpObj)
+{
+	gGoldenArcher.NpcGoldenArcher(lpNpc->Index, lpObj->Index);
+}
+
+void CNpcTalk::NpcCharon(LPOBJ lpNpc, LPOBJ lpObj)
+{
+	gDevilSquare.NpcCharon(lpNpc, lpObj);
+}
+
+void CNpcTalk::NpcChaosGoblin(LPOBJ lpNpc, LPOBJ lpObj)
+{
+	lpObj->Interface.use = 1;
+	lpObj->Interface.type = INTERFACE_CHAOS_BOX;
+	lpObj->Interface.state = 0;
+
+	PMSG_NPC_TALK_SEND pMsg;
+
+	pMsg.header.setE(0x30, sizeof(pMsg));
+
+	pMsg.result = 3;
+
+	DataSend(lpObj->Index, (BYTE*)&pMsg, pMsg.header.size);
+
+	lpObj->IsChaosMixCompleted = 0;
+
+	gObjInventoryTransaction(lpObj->Index);
+}
+
+void CNpcTalk::NpcWarehouse(LPOBJ lpNpc, LPOBJ lpObj)
+{
+	// El baúl pide la secundaria antes de abrirse.
+	if (gAccountSecurity.Allow(lpObj) == false)
+	{
+		return;
+	}
+
+	lpObj->Interface.use = 1;
+	lpObj->Interface.type = INTERFACE_WAREHOUSE;
+	lpObj->Interface.state = 0;
+
+	gWarehouse.GDWarehouseItemSend(lpObj->Index, lpObj->Account);
+}
+
+void CNpcTalk::NpcGuildMaster(LPOBJ lpNpc, LPOBJ lpObj)
+{
+	if (lpObj->GuildNumber > 0)
+	{
+		GCChatTargetSend(lpObj, lpNpc->Index, gMessage.GetTextMessage(33, lpObj->Lang));
+
+		return;
+	}
+
+	if (lpObj->Level < gServerInfo.m_GuildCreateMinLevel)
+	{
+		gNotice.GCNoticeSend(lpObj->Index, 1, gMessage.GetTextMessage(34, lpObj->Lang), gServerInfo.m_GuildCreateMinLevel);
+
+		return;
+	}
+
+	if (lpObj->Reset < gServerInfo.m_GuildCreateMinReset)
+	{
+		gNotice.GCNoticeSend(lpObj->Index, 1, gMessage.GetTextMessage(35, lpObj->Lang), gServerInfo.m_GuildCreateMinReset);
+
+		return;
+	}
+
+	GCGuildMasterQuestionSend(lpObj->Index);
+}
+
+void CNpcTalk::NpcGuard(LPOBJ lpNpc, LPOBJ lpObj)
+{
+	GCChatTargetSend(lpObj, lpNpc->Index, gMessage.GetTextMessage(27, lpObj->Lang));
+}
+
+void CNpcTalk::CGNpcTalkRecv(PMSG_NPC_TALK_RECV* lpMsg, int aIndex)
+{
+	LPOBJ lpObj = &gObj[aIndex];
+
+	if (gObjIsConnectedGP(aIndex) == 0)
+	{
+		return;
+	}
+
+	if (lpObj->Interface.use != 0)
+	{
+		return;
+	}
+
+	if (lpObj->Live == 0)
+	{
+		return;
+	}
+
+	int bIndex = MAKE_NUMBERW(lpMsg->index[0], lpMsg->index[1]);
+
+	if (OBJECT_RANGE(bIndex) == 0)
+	{
+		return;
+	}
+
+	LPOBJ lpNpc = &gObj[bIndex];
+
+	if (lpNpc->Type != OBJECT_NPC || lpObj->Map != lpNpc->Map)
+	{
+		return;
+	}
+
+	if (lpObj->X < (lpNpc->X - 5) || lpObj->X >(lpNpc->X + 5) || lpObj->Y < (lpNpc->Y - 5) || lpObj->Y >(lpNpc->Y + 5))
+	{
+		return;
+	}
+
+	lpObj->InterfaceNpc = bIndex;
+
+	if (this->NpcTalk(lpNpc, lpObj) != 0)
+	{
+		return;
+	}
+
+	if (gShopManager.GetShopNumber(lpNpc->Class) == -1)
+	{
+		return;
+	}
+
+	// Loja GM MuZeus (classe exclusiva 252): impede jogadores comuns de
+	// comprarem boxes e asas administrativas mesmo que cheguem ate o NPC.
+	if (lpNpc->Class == 252 && (lpObj->Authority & 32) == 0)
+	{
+		gNotice.GCNoticeSend(aIndex, 1, "Esta loja e exclusiva para GM/Administrador.");
+
+		return;
+	}
+
+	if (SHOP_RANGE(lpNpc->ShopNumber) != 0 && (gServerInfo.m_PKLimitFree == 0 && lpObj->PKLevel >= PKLVL_OUTLAW))
+	{
+		GCChatTargetSend(lpObj, lpNpc->Index, gMessage.GetTextMessage(25, lpObj->Lang));
+
+		return;
+	}
+
+	if (gShopManager.GetItemCountByIndex(lpNpc->ShopNumber) == 0)
+	{
+		GCChatTargetSend(lpObj, lpNpc->Index, gMessage.GetTextMessage(26, lpObj->Lang));
+
+		return;
+	}
+
+	lpObj->Interface.use = 1;
+	lpObj->Interface.type = INTERFACE_SHOP;
+	lpObj->Interface.state = 0;
+
+	PMSG_NPC_TALK_SEND pMsg;
+
+	pMsg.header.setE(0x30, sizeof(pMsg));
+
+	pMsg.result = 0;
+
+	DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+
+	lpObj->TargetShopNumber = lpNpc->ShopNumber;
+
+	gShopManager.GCShopItemListSendByIndex(lpNpc->ShopNumber, aIndex);
+}
+
+void CNpcTalk::CGNpcTalkCloseRecv(int aIndex)
+{
+	LPOBJ lpObj = &gObj[aIndex];
+
+	if (gObjIsConnectedGP(aIndex) == 0)
+	{
+		return;
+	}
+
+	if (lpObj->Interface.use == 0 || lpObj->Interface.type == INTERFACE_NONE)
+	{
+		return;
+	}
+
+	switch (lpObj->Interface.type)
+	{
+		case INTERFACE_TRADE:
+		{
+			gTrade.CGTradeCancelButtonRecv(aIndex);
+
+			break;
+		}
+
+		case INTERFACE_SHOP:
+		{
+			lpObj->TargetShopNumber = -1;
+
+			break;
+		}
+
+		case INTERFACE_WAREHOUSE:
+		{
+			gWarehouse.CGWarehouseClose(aIndex);
+
+			break;
+		}
+	}
+
+	lpObj->Interface.use = 0;
+	lpObj->Interface.type = INTERFACE_NONE;
+	lpObj->Interface.state = 0;
+
+	lpObj->InterfaceNpc = -1;
+}
+
+bool CNpcTalk::CheckInterfaceNpc(LPOBJ lpObj, int head)
+{
+	const int range = 8;
+
+	int index = lpObj->InterfaceNpc;
+
+	if (OBJECT_RANGE(index) == 0 || gObj[index].Type != OBJECT_NPC)
+	{
+		TRACE_REJECT(lpObj->Index, head, -1, "interfaz %d abierta sin NPC registrado (%d)", lpObj->Interface.type, index);
+
+		GCRejectSend(lpObj->Index, (BYTE)head, REJECT_NPC_MISSING);
+
+		return false;
+	}
+
+	LPOBJ lpNpc = &gObj[index];
+
+	if (lpNpc->Map != lpObj->Map || abs(lpObj->X - lpNpc->X) > range || abs(lpObj->Y - lpNpc->Y) > range)
+	{
+		TRACE_REJECT(lpObj->Index, head, -1, "NPC %d lejos: yo %d,%d mapa %d / NPC %d,%d mapa %d (máximo %d)", index, lpObj->X, lpObj->Y, lpObj->Map, lpNpc->X, lpNpc->Y, lpNpc->Map, range);
+
+		GCRejectSend(lpObj->Index, (BYTE)head, REJECT_NPC_RANGE);
+
+		return false;
+	}
+
+	return true;
+}
+
+bool CNpcTalk::IsRepairNpc(int index)
+{
+	if (OBJECT_RANGE(index) == 0 || gObj[index].Type != OBJECT_NPC)
+	{
+		return false;
+	}
+
+	// 243 Craftsman, 246 Weapon Merchant, 251 Blacksmith: el 0.97k (Action, case
+	// de hablar con un NPC) sólo habilita el botón de reparar con estos tres.
+	int Class = gObj[index].Class;
+
+	return Class == 243 || Class == 246 || Class == 251;
+}

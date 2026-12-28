@@ -1,0 +1,61 @@
+// Scene_AssetLoad.cpp
+
+#include "stdafx.h"
+#include "assets/data/AssetList.h"
+#include "assets/text/ClientText.h"
+#include "render/text/TextCore.h"
+#include "globals.h"
+#include "functions.h"
+
+// IDA: OpenBasicData @ 0x00510320 — Scene_LoadGameAssets
+// Carga los cursores, el HUD y las texturas de efectos ([basic] de
+// Content/interface/textures.toml) y después los modelos, los datos y los sonidos.
+void __cdecl Scene_LoadGameAssets(void) {
+    CHAR local_64[100];
+    TextureList_Load("basic");   // Content/interface/textures.toml [basic]
+    // Model loaders
+    Model_LoadPlayerAndItemMeshes(); Model_LoadPlayerEquipmentTextures(); Model_LoadItemMeshes();
+    Model_AssignItemTexturePrefixes(); Model_LoadSkillEffectAssets(); UI_LoadInterfaceTextures(); Sound_LoadGameSamples();
+    // Data/BMD loaders (locale-sensitive)
+    // DESVIACION 0.97.53: Item.bmd y Skill.bmd ya no se cargan.  La tabla de items
+    // (ItemAttribute) y la de skills (SkillAttribute) las llena sólo el catálogo
+    // que manda el server al aceptar la cuenta (F3:E7 y F3:F4, con los nombres
+    // traducidos en F3:F0), antes de la lista de personajes: nada las usa antes.
+    if (DAT_0055a7c4 == '\0') {
+        Gate_LoadTextData("Data2/Gate.txt");
+        Gate_SaveBMD("Data/Gate.bmd");
+        // DESVIACION 0.97.50: sin los filtros de palabras (Filter_%s.txt y
+        // FilterName_%s.txt).  Rama muerta: DAT_0055a7c4 vale 1, como en el
+        // binario, así que el convertidor Data2 -> .bmd no corre nunca.
+    } else {
+        Gate_LoadBMD("Data/Gate.bmd");
+        // DESVIACION 0.97.50: Filter.bmd y FilterName.bmd (las listas de
+        // palabras del chat y de los nombres) ya no se cargan.
+        // IDA abre "Data\\Local\\Dialog.bmd" (string en 0x560B4C), igual que
+        // Text.bmd.  El comentario anterior decia que solo existian las
+        // variantes Dialog_{Eng,Por,Spn}.bmd y no es cierto: Dialog.bmd esta en
+        // Data/Local y es byte por byte identico a Dialog_Spn.bmd, asi que esto
+        // no cambia nada hoy — solo deja de hardcodear el idioma.
+        // DESVIACION (DLL Language.cpp): Dialog_<idioma>.bmd si hay selección.
+        char dialogPath[MAX_PATH];
+        Dialog_LoadBMD(LocalizedDataPath("Data/Local/Dialog", ".bmd", dialogPath, sizeof(dialogPath)));
+        CSQuest_OpenQuestScript(reinterpret_cast<BYTE*>(g_csQuest), "Data/Local/Quest.bmd");
+    }
+    crt_sprintf(local_64, "Data/Local/NPCName.txt");   // cliente: archivo sin sufijo de locale
+    NPCName_LoadTextData(local_64);
+    // Sound preloads (tail of OpenBasicData @ 0x00510F65-0x00510FC5).
+    // IDs y filenames verificados contra IDA Hex-Rays 00510320_OpenBasicData.c
+    // y los binary patches del companion project (Mu-linux-97K/Source/Client/
+    // Main/Sound.cpp:162-166). Ghidra había inventado los nombres
+    // iPickUp/iGet/iDrop/iEquip — no existen como archivos .wav en Data/Sound.
+    LoadWaveFile(4,    "Data\\Sound\\iTitle.wav",        1, '\0');
+    LoadWaveFile(0x1b, "Data\\Sound\\iButtonMove.wav",   2, '\0');  // 27
+    LoadWaveFile(0x19, "Data\\Sound\\iButtonClick.wav",  1, '\0');  // 25
+    LoadWaveFile(0x1a, "Data\\Sound\\iButtonError.wav",  1, '\0');  // 26
+    LoadWaveFile(0x1c, "Data\\Sound\\iCreateWindow.wav", 1, '\0');  // 28
+    LoadWaveFile(0x25, "Data\\Sound\\iRepair.wav",       1, '\0');  // 37
+    LoadWaveFile(0x26, "Data\\Sound\\iWhisper.wav",      1, '\0');  // 38
+}
+// Monster_LoadStartupData (IDA: Monster_Data_Load) — implemented in src/assets/data/Monster_Data.cpp
+// GL_CaptureScreenshot — implemented in src/render/GL_State.cpp
+// GL_GetModelViewMatrix — implemented in src/render/GL_State.cpp

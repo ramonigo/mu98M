@@ -1,0 +1,46 @@
+{
+  "_comment": "MU Linux 0.97k Pterodactyl egg. Import in a PTDL_v2 Panel.",
+  "meta": { "version": "PTDL_v2", "update_url": "https://github.com/EmanuelCatania/Mu-Linux" },
+  "exported_at": "2026-09-24T00:00:00+00:00",
+  "name": "MU Linux 0.97k Server",
+  "author": "support@mu-linux.com",
+  "description": "MU Online 0.97k services. The installer downloads the selected release into the server volume; the runtime image contains only dependencies and the Pterodactyl entrypoint.",
+  "features": null,
+  "docker_images": { "MU Linux runtime 0.97.40 (AMD64 + ARM64)": "emapupi/mu-linux-97k-pterodactyl:0.97.40" },
+  "file_denylist": [],
+  "startup": "./start.sh",
+  "config": { "files": "{}", "startup": "{\"done\":\"GameServer started\"}", "logs": "{}", "stop": "^C" },
+  "scripts": {
+    "installation": {
+      "script": "#!/bin/bash\nset -euo pipefail\nARCH=$(uname -m)\ncase \"${ARCH}\" in\n  x86_64) ASSET_ARCH=amd64 ;;\n  aarch64|arm64) ASSET_ARCH=arm64 ;;\n  *) echo \"Unsupported architecture: ${ARCH}\" >&2; exit 1 ;;\nesac\nREPOSITORY=EmanuelCatania/Mu-Linux\nASSET=mu-linux-97k-server-${ASSET_ARCH}.tar.gz\nURL=https://github.com/${REPOSITORY}/releases/download/${MU_RELEASE_TAG}/${ASSET}\nmkdir -p /mnt/server\necho \"Downloading ${ASSET} from ${MU_RELEASE_TAG}...\"\ncurl --fail --location --retry 3 \"${URL}\" -o /tmp/mu-server.tar.gz\ntar -xzf /tmp/mu-server.tar.gz -C /mnt/server\nrm /tmp/mu-server.tar.gz\nchmod +x /mnt/server/start.sh /mnt/server/ConnectServer/ConnectServer /mnt/server/JoinServer/JoinServer /mnt/server/DataServer/DataServer /mnt/server/GameServer/GameServer\necho \"MU Linux 0.97k server installed.\"\n",
+      "container": "ghcr.io/ptero-eggs/installers:debian",
+      "entrypoint": "bash"
+    }
+  },
+  "variables": [
+    { "name": "Release tag", "description": "GitHub release to install. Reinstall after changing it.", "env_variable": "MU_RELEASE_TAG", "default_value": "0.97.56", "user_viewable": true, "user_editable": true, "rules": "required|string|regex:/^v?[0-9]+\\.[0-9]+\\.[0-9]+$/" },
+    { "name": "Database host", "description": "MySQL hostname or IP address.", "env_variable": "DB_HOST", "default_value": "{{server.build.default.database.host}}", "user_viewable": true, "user_editable": false, "rules": "required|string" },
+    { "name": "Database port", "description": "MySQL port.", "env_variable": "DB_PORT", "default_value": "{{server.build.default.database.port}}", "user_viewable": true, "user_editable": false, "rules": "required|string" },
+    { "name": "Database user", "description": "MySQL user.", "env_variable": "DB_USER", "default_value": "{{server.build.default.database.username}}", "user_viewable": true, "user_editable": false, "rules": "required|string" },
+    { "name": "Database password", "description": "MySQL password.", "env_variable": "DB_PASS", "default_value": "{{server.build.default.database.password}}", "user_viewable": true, "user_editable": false, "rules": "required|string" },
+    { "name": "Database name", "description": "MySQL database name.", "env_variable": "DB_NAME", "default_value": "{{server.build.default.database.database}}", "user_viewable": true, "user_editable": false, "rules": "required|string" },
+    { "name": "Public server address", "description": "Public IPv4 address or hostname advertised to MU clients.", "env_variable": "PUBLIC_IP", "default_value": "127.0.0.1", "user_viewable": true, "user_editable": true, "rules": "required|string|max:255" },
+    { "name": "Packet trace", "description": "1 = the GameServer exposes its packet trace (read it with ./mu-trace tail). Nothing is copied while no reader is attached.", "env_variable": "MU_TRACE_ENABLED", "default_value": "0", "user_viewable": true, "user_editable": true, "rules": "required|in:0,1" },
+    { "name": "Record packet trace", "description": "1 = also record the trace to GameServer/LOG/trace (needs Packet trace = 1).", "env_variable": "MU_TRACE_RECORD", "default_value": "0", "user_viewable": true, "user_editable": true, "rules": "required|in:0,1" },
+    { "name": "Packet trace size (MB)", "description": "Maximum size of the recorded trace; the oldest files are deleted first.", "env_variable": "MU_TRACE_KEEP_MB", "default_value": "1024", "user_viewable": true, "user_editable": true, "rules": "required|integer|min:16|max:65536" },
+    { "name": "Launcher patches", "description": "1 = publish the operator patches from Data/Patches for the launcher (mu-patch). See docs/parches-del-launcher.md.", "env_variable": "MU_UPDATE_ENABLED", "default_value": "0", "user_viewable": true, "user_editable": true, "rules": "required|in:0,1" },
+    { "name": "Patch channel", "description": "Your patch channel, owner/name in lowercase (e.g. myserver/overlay). Must match the one compiled in your launcher.", "env_variable": "MU_UPDATE_CHANNEL", "default_value": "mi-server/overlay", "user_viewable": true, "user_editable": true, "rules": "required|string|max:64|regex:/^[a-z0-9._-]+\\/[a-z0-9._-]+$/" },
+    { "name": "Patch check interval", "description": "Seconds between checks for new patch folders.", "env_variable": "MU_UPDATE_INTERVAL", "default_value": "30", "user_viewable": true, "user_editable": true, "rules": "required|integer|min:5|max:3600" },
+    { "name": "Patch URL", "description": "Public URL of /updates/ on your web (several separated by commas). Empty: the one compiled in the launcher.", "env_variable": "MU_UPDATE_URL", "default_value": "", "user_viewable": true, "user_editable": true, "rules": "nullable|string|max:1024" },
+    { "name": "Launcher ConnectServers", "description": "ConnectServer addresses for the launcher, host:port separated by commas. Empty: PUBLIC_IP:44405.", "env_variable": "MU_LAUNCHER_CONNECT_SERVERS", "default_value": "", "user_viewable": true, "user_editable": true, "rules": "nullable|string|max:1024" },
+    { "name": "Launcher news", "description": "Text the launcher shows over its image. \\n breaks the line.", "env_variable": "MU_LAUNCHER_NEWS", "default_value": "", "user_viewable": true, "user_editable": true, "rules": "nullable|string|max:2000" },
+    { "name": "Website URL", "description": "Your server website (https://...). The launcher shows it and opens it from Options.", "env_variable": "MU_LAUNCHER_WEB_URL", "default_value": "", "user_viewable": true, "user_editable": true, "rules": "nullable|string|max:512" },
+    { "name": "Base source", "description": "Client base for the launcher if you use your own fork (empty: the one compiled in the launcher).", "env_variable": "MU_LAUNCHER_BASE_SOURCE", "default_value": "", "user_viewable": true, "user_editable": true, "rules": "nullable|string|max:512" },
+    { "name": "Base tag", "description": "Release tag of that base (empty: the compiled one).", "env_variable": "MU_LAUNCHER_BASE_TAG", "default_value": "", "user_viewable": true, "user_editable": true, "rules": "nullable|string|max:64" },
+    { "name": "Base key", "description": "Public key that signs that base, 64 hex digits (empty: the compiled one).", "env_variable": "MU_LAUNCHER_BASE_KEY", "default_value": "", "user_viewable": true, "user_editable": true, "rules": "nullable|string|max:64" },
+    { "name": "Require launcher", "description": "1 = the desktop client opened without the launcher opens the launcher and closes (so nobody plays outdated; not a security measure). The web client ignores it.", "env_variable": "MU_LAUNCHER_REQUIRED", "default_value": "0", "user_viewable": true, "user_editable": true, "rules": "required|in:0,1" },
+    { "name": "MU-Guard", "description": "1 = start mu-guard, the client protection (docs/mu-guard.md). It needs its own TCP port: MU-Guard port.", "env_variable": "MU_GUARD_ENABLED", "default_value": "0", "user_viewable": true, "user_editable": true, "rules": "required|in:0,1" },
+    { "name": "Require MU-Guard", "description": "1 = reject the login of a desktop client that was not opened by its guardian.", "env_variable": "MU_GUARD_REQUIRED", "default_value": "0", "user_viewable": true, "user_editable": true, "rules": "required|in:0,1" },
+    { "name": "MU-Guard port", "description": "TCP port of mu-guard (an additional allocation). The client gets it from the ConnectServer.", "env_variable": "MU_GUARD_PORT", "default_value": "28980", "user_viewable": true, "user_editable": true, "rules": "required|integer|between:1,65535" }
+  ]
+}

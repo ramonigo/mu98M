@@ -1,0 +1,14 @@
+# MU-Guard: tus listas (docs/mu-guard.md).  Se suman a las de fábrica
+# (Lists.default.toml, que no se edita).  mu-guard se las manda al guardián al
+# conectarse y otra vez cuando cambian.
+[tool]
+# Nombre del ejecutable, sin importar mayúsculas: si está abierto, TOOL.
+processes = []
+# Parte del título de una ventana.
+windows = []
+
+[modules]
+# Parte del nombre de un módulo cargado en el juego: lo cierra (INJECT).
+block = []
+# Parte de la ruta de un módulo que no hace falta registrar.
+allow = []

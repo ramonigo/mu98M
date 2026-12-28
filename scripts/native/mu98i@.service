@@ -1,0 +1,18 @@
+[Unit]
+Description=MU98i %i
+After=network-online.target mysql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=mu98i
+Group=mu98i
+WorkingDirectory=/opt/mu98i/%i
+Environment=MU_DATA_PATH=/opt/mu98i/Data/
+ExecStart=/opt/mu98i/%i/%i
+Restart=on-failure
+RestartSec=5
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

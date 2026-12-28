@@ -1,0 +1,28 @@
+include(MuMySQLPackages)
+set(MU_CMAKE_DIR "${CMAKE_CURRENT_LIST_DIR}")
+
+function(mu_link_mysql)
+  if(WIN32)
+    # MariaDB Connector/C estático (ver MuMySQLPackages.cmake).
+    if(NOT TARGET mu_mariadb)
+      add_subdirectory("${MU_CMAKE_DIR}/mariadb" "${CMAKE_BINARY_DIR}/mu_mariadb")
+    endif()
+    foreach(target IN LISTS ARGN)
+      target_link_libraries(${target} PRIVATE mu_mariadb)
+      target_compile_definitions(${target} PRIVATE MYSQL)
+    endforeach()
+  else()
+    # API en C de MySQL: libmysqlclient-dev (Ubuntu/Debian) o la de MariaDB
+    # (libmariadb-dev, mariadb-libs en Arch). Las dos dan mysql.h y la misma API.
+    find_path(MYSQL_CLIENT_INCLUDE_DIR mysql.h PATH_SUFFIXES mysql mariadb)
+    find_library(MYSQL_CLIENT_LIBRARY NAMES mysqlclient mariadb PATH_SUFFIXES mysql mariadb)
+    if(NOT MYSQL_CLIENT_INCLUDE_DIR OR NOT MYSQL_CLIENT_LIBRARY)
+      message(FATAL_ERROR "Se necesita libmysqlclient-dev (o libmariadb-dev) para JoinServer y DataServer")
+    endif()
+    foreach(target IN LISTS ARGN)
+      target_include_directories(${target} PRIVATE "${MYSQL_CLIENT_INCLUDE_DIR}")
+      target_link_libraries(${target} PRIVATE "${MYSQL_CLIENT_LIBRARY}")
+      target_compile_definitions(${target} PRIVATE MYSQL)
+    endforeach()
+  endif()
+endfunction()

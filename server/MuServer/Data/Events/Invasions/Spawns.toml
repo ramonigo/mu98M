@@ -1,0 +1,34 @@
+# Puntos de aparición de las invasiones (Death King, Red Dragon, dorados...).
+#
+# Cruzan mapas, así que no están en ninguna carpeta de Maps: cada entrada
+# dice en qué `map` aparece. Las invasiones en sí (horarios, jefes,
+# mensajes) siguen en Event/InvasionManager.dat; ahí, la tabla 2 elige por
+# mapa y por `value` qué puntos de esta lista usa cada una.
+#
+# `count` monstruos repartidos en `box` = [x, y, tx, ty]. dir: 0 a 7, o -1
+# (o sin dir) para una al azar. dis: distancia que se mueve el monstruo.
+
+invasion = [
+  { map = 0, monster = 55, box = [125, 190, 140, 203], count = 1, value = 0, dis = 30 }, # Death King - 00-Lorencia
+  { map = 0, monster = 56, box = [129, 193, 136, 200], count = 10, value = 0, dis = 30 }, # Death Bone - 00-Lorencia
+  { map = 3, monster = 55, box = [95, 70, 205, 86], count = 1, value = 0, dis = 30 }, # Death King - 03-Noria
+  { map = 3, monster = 56, box = [198, 74, 202, 82], count = 10, value = 0, dis = 30 }, # Death Bone - 03-Noria
+  { map = 0, monster = 42, box = [10, 10, 240, 240], count = 1, value = 0, dis = 30 }, # Red Dragon - 00-Lorencia
+  { map = 2, monster = 42, box = [10, 10, 240, 240], count = 1, value = 0, dis = 30 }, # Red Dragon - 02-Devias
+  { map = 0, monster = 43, box = [68, 68, 182, 182], count = 15, value = 0, dis = 30 }, # Golden Budge Dragon - 00-Lorencia
+  { map = 2, monster = 53, box = [68, 68, 182, 182], count = 15, value = 0, dis = 30 }, # Golden Titan - 02-Devias
+  { map = 2, monster = 54, box = [68, 68, 182, 182], count = 15, value = 0, dis = 30 }, # Golden Soldier - 02-Devias
+  { map = 3, monster = 78, box = [68, 68, 182, 182], count = 15, value = 0, dis = 30 }, # Golden Goblin - 03-Noria
+  { map = 0, monster = 79, box = [10, 10, 240, 240], count = 5, value = 0, dis = 30 }, # Golden Dragon - 00-Lorencia
+  { map = 1, monster = 79, box = [10, 10, 240, 240], count = 1, value = 0, dis = 30 }, # Golden Dragon - 01-Dungeon
+  { map = 2, monster = 79, box = [10, 10, 240, 240], count = 5, value = 0, dis = 30 }, # Golden Dragon - 02-Devias
+  { map = 3, monster = 79, box = [10, 10, 240, 240], count = 5, value = 0, dis = 30 }, # Golden Dragon - 03-Noria
+  { map = 4, monster = 79, box = [10, 10, 240, 240], count = 5, value = 0, dis = 30 }, # Golden Dragon - 04-LostTower
+  { map = 7, monster = 79, box = [10, 10, 240, 240], count = 1, value = 0, dis = 30 }, # Golden Dragon - 07-Atlans
+  { map = 8, monster = 79, box = [10, 10, 240, 240], count = 1, value = 0, dis = 30 }, # Golden Dragon - 08-Tarkan
+  { map = 10, monster = 79, box = [10, 10, 240, 240], count = 1, value = 0, dis = 30 }, # Golden Dragon - 10-Icarus
+  { map = 7, monster = 80, box = [68, 68, 182, 182], count = 15, value = 0, dis = 30 }, # Golden Lizard King - 07-Atlans
+  { map = 7, monster = 81, box = [68, 68, 182, 182], count = 15, value = 0, dis = 30 }, # Golden Vepar - 07-Atlans
+  { map = 8, monster = 82, box = [68, 68, 182, 182], count = 25, value = 0, dis = 30 }, # Golden Tantalos - 08-Tarkan
+  { map = 8, monster = 83, box = [68, 68, 182, 182], count = 25, value = 0, dis = 30 }, # Golden Wheel - 08-Tarkan
+]

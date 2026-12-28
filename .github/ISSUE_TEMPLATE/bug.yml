@@ -1,0 +1,17 @@
+name: Bug report / Relatar bug
+description: Reproduction and validation / Reproducao e validacao
+body:
+  - type: textarea
+    attributes:
+      label: Version and platform / Versao e plataforma
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Steps, expected and actual result / Passos, esperado e obtido
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Sanitized logs or screenshots / Logs sem dados pessoais ou imagens
+      description: No credentials, databases, payment receipts or private keys.

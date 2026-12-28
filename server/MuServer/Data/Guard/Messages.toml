@@ -1,0 +1,11 @@
+# MU-Guard: cómo se nombra cada detección en el banner (docs/mu-guard.md).
+# Sin una entrada se usa el texto del cliente.  Detecciones: DEBUGGER, INJECT,
+# MEMEDIT, MEMSCAN, PATCH, FILES, TOOL, KILLED.  El banner dice "Se detectó <nombre>".
+[es]
+# TOOL = "un programa no permitido"
+
+[en]
+# TOOL = "A forbidden program"
+
+[pt]
+# TOOL = "Um programa proibido"

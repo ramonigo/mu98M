@@ -1,0 +1,16 @@
+//==============================================================
+// LOJA GM MUZEUS
+//==============================================================
+// Acesso restrito a personagens GameMaster/Administrador.
+// SLOTS X = 0~7, Y = 0~14
+//Grupo Index Level Dur Skill Luck Option ExcOp SlotX SlotY Comentario
+14 11 12 -1 0 0 0 0 0 0 // Box of Kundun +1
+14 11 11 -1 0 0 0 0 1 0 // Box of Kundun +2
+14 11 10 -1 0 0 0 0 2 0 // Box of Kundun +3
+14 11 9 -1 0 0 0 0 3 0 // Box of Kundun +4
+14 11 8 -1 0 0 0 0 4 0 // Box of Kundun +5
+12 3 0 -1 0 0 0 0 0 2 // Wings of Spirits
+12 4 0 -1 0 0 0 0 0 5 // Wings of Soul
+12 5 0 -1 0 0 0 0 5 2 // Wings of Dragon
+12 6 0 -1 0 0 0 0 0 8 // Wings of Darkness
+end

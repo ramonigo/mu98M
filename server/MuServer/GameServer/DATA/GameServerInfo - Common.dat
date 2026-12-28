@@ -1,0 +1,415 @@
+[GameServerInfo]
+;==================================================
+; Hack Settings
+;==================================================
+; Check Physic and Magic Speed (0 = No / 1 = Yes)
+CheckSpeedHack=1
+; The tolerance for the SpeedHack when CheckSpeedHack=1
+; Medido 2026-11-12: en el juego cliente y server coinciden siempre; sólo difieren
+; mientras el server todavía no calculó al personaje (valor 0), que se saltea.
+CheckSpeedHackTolerance=20
+
+; Check Latency (0 = No / 1 = Yes)
+; Mide la diferencia acumulada desde el login: en sesiones largas la suman
+; relojes sin trampa.  Para speedhack usar CheckClockHack.
+CheckLatencyHack=0
+; The tolerance for the Latency when CheckLatencyHack=1
+CheckLatencyHackTolerance=0
+
+; Reloj del cliente acelerado (speedhack): el ritmo del reloj del juego contra
+; el del server, en mediciones de CheckClockHackWindow segundos.
+; 0 = no, 1 = sólo registra en LOG_HACK, 2 = desconecta.
+CheckClockHack=1
+; Por mil de más que se tolera (30 = el cliente cuenta 3% más tiempo).  Mínimo 5.
+CheckClockHackTolerance=30
+; Segundos de cada medición.  Mínimo 30.
+CheckClockHackWindow=120
+
+; Check Potions consumption (0 = No / 1 = Yes)
+CheckAutoPotionHack=1
+; The tolerance for consuming potions when CheckAutoPotionHack=1
+; Medido 2026-11-12: el intervalo humano más corto (tecla sostenida) es 75 ms.
+CheckAutoPotionHackTolerance=50
+
+; Validacion del camino que manda el cliente: el inicio tiene que estar cerca
+; de la posicion que calcula el server y ningun paso puede pisar una pared.
+; 0 = apagada, 1 = observar (solo registra en el log de hack), 2 = aplicar
+MoveCheck=2
+; Tiles que el inicio del camino puede alejarse de la posicion del server
+MoveCheckTolerance=4
+; Distancia que el personaje puede recorrer, en milisegundos. Se recarga con
+; el tiempo hasta este tope y cada tile recorrido cuesta MoveCheckTileTime
+; (los pasos del server y los saltos al inicio del camino que manda el
+; cliente). Sin esto, mandar caminos que arrancan 4 tiles adelante cada
+; 100 ms movia al personaje 40 tiles por segundo. Usa el mismo MoveCheck.
+MoveCheckBudget=2000
+; Costo de un tile: el tiempo del cliente mas rapido. El cliente avanza por
+; pasos de 40 ms: 12 unidades caminando (333 ms por tile), 15 corriendo o
+; con alas/montura (267 ms) y 16 con las alas 789 (250 ms). El server camina
+; a 400 ms, asi que con ese costo el saldo se vaciaba en linea recta.
+MoveCheckTileTime=250
+
+; Linea de vision entre el atacante y cada blanco de un skill de area (0x1D):
+; 0 = apagada, 1 = observar, 2 = descartar el blanco tapado por una pared.
+; Apagada: el cliente original no mira paredes al armar la lista de un skill
+; de area, y visualmente el skill atraviesa la pared y alcanza al blanco.
+SkillLineCheck=0
+
+; Cadencia del ataque normal (0 = apagada, 1 = observar, 2 = aplicar)
+AttackCheck=2
+; El intervalo minimo entre dos ataques depende de la velocidad, como la
+; animacion del cliente (PlaySpeed = 0.6 + PhysiSpeed * 0.004 en la mas rapida):
+;   minimo (ms) = AttackCheckScale / (0.6 + PhysiSpeed * 0.004)
+; Con 240: 400 ms con velocidad 0, 138 ms con 285. Medido: 238 ms con 285.
+AttackCheckScale=240
+
+; Paquetes por segundo por conexion, todos los opcodes juntos
+; (0 = apagado, 1 = observar, 2 = desconectar al pasarse)
+PacketRateCheck=1
+PacketRateMax=60
+
+;==================================================
+; Common Settings
+;==================================================
+; Maximum Jewel of Life additional option
+MaxItemOption=4
+
+; Maximum IPs per computer
+MaxIpConnection=10
+
+; Disconnect the account when trying to connect to the same account (0 = No / 1 = Yes)
+DisconnectOnlineAccount=0
+
+; Check the personal code (0 = No / 1 = Yes)
+PersonalCodeCheck=0
+
+;==================================================
+; Armor Set Bonus
+;==================================================
+; A full set (the five pieces of the same set; the MG has no helm) adds 10% of
+; defense rate, and with every piece +10 or higher, 5% to 30% of defense.
+; Extra percent when the five pieces are excellent (0 = none, as in 0.97k)
+ArmorSetExcellentDefense=10
+ArmorSetExcellentDefenseRate=5
+
+;==================================================
+; Monster Settings
+;==================================================
+; Rate of life of all Monsters
+MonsterLifeRate=60
+
+; Send the monster's HP for the client's Health Bar (0 = No / 1 = Yes)
+MonsterHealthBarSwitch=1
+
+;==================================================
+; PK Settings
+;==================================================
+; Disable player vs player? (0 = No / 1 = Yes)
+NonPK=1
+
+; Enable PKs to Move and Talk to NPCs (0 = No / 1 = Yes)
+PKLimitFree=0
+
+; Time to decrease the Hero status (In Seconds)
+PKDownTime1=3600
+
+; Time to decrease the PK status (In Seconds)
+PKDownTime2=3600
+
+;==================================================
+; Guild Settings
+;==================================================
+; Enable Guild Creation (0 = No / 1 = Yes)
+GuildCreateSwitch=1
+
+; Enable Guild Delete (0 = No / 1 = Yes)
+GuildDeleteSwitch=1
+
+; Min Level required to create guild
+GuildCreateMinLevel=100
+
+; Min Reset required to create guild
+GuildCreateMinReset=0
+
+; Maximum users to insert in the guild (MAX: 40)
+GuildInsertMaxUser_AL0=40
+GuildInsertMaxUser_AL1=40
+GuildInsertMaxUser_AL2=40
+GuildInsertMaxUser_AL3=40
+
+;==================================================
+; Guild War/Soccer Settings
+;==================================================
+; Score needed to win the guild war
+GuildWarWinScore=10
+
+; Score needed to win the battle soccer
+GuildWarSoccerWinScore=100
+
+; Points gained when enemy guild score is 0
+GuildWarWinPointsGain_Max=3
+
+; Points gained when enemy guild score is less than half
+GuildWarWinPointsGain_Half=2
+
+; Points gained in normal win
+GuildWarWinPointsGain_Normal=1	
+
+;==================================================
+; Experience Settings
+;==================================================
+; Experience rate gained in the server when killing monsters
+AddExperienceRate_AL0=100
+AddExperienceRate_AL1=100
+AddExperienceRate_AL2=100
+AddExperienceRate_AL3=100
+
+; Experience rate gained in events reward (Devil Square, Blood Castle)
+AddEventExperienceRate_AL0=100
+AddEventExperienceRate_AL1=100
+AddEventExperienceRate_AL2=100
+AddEventExperienceRate_AL3=100
+
+;==================================================
+; Item Drop Settings
+;==================================================
+; Time of the item on the ground (In Seconds)
+ItemDropTime=30
+
+; Rate of the drop of the items
+ItemDropRate_AL0=100
+ItemDropRate_AL1=100
+ItemDropRate_AL2=100
+ItemDropRate_AL3=100
+
+;==================================================
+; Money Drop Settings
+;==================================================
+; Time of the money on the ground (In Seconds)
+MoneyDropTime=30
+
+; Rate of the amount of droped zen
+MoneyAmountDropRate_AL0=50
+MoneyAmountDropRate_AL1=50
+MoneyAmountDropRate_AL2=50
+MoneyAmountDropRate_AL3=50
+
+;==================================================
+; Item Durability Settings
+;==================================================
+; Enable infinity arrows (0 = No / 1 = Yes)
+ArrowsInfiniteDurability=1
+
+; Rate of durability decrease for Weapons and Shields
+WeaponDurabilityRate=100
+
+; Rate of durability decrease for Sets
+ArmorDurabilityRate=100
+
+; Rate of durability decrease for Wings
+WingDurabilityRate=100
+
+; Rate of durability decrease for Angel, Satan, Uniria and Dinorant
+GuardianDurabilityRate=100
+
+; Rate of durability decrease for Pendants
+PendantDurabilityRate=100
+
+; Rate of durability decrease for Rings
+RingDurabilityRate=100
+
+;==================================================
+; Trade Item Block Settings
+;==================================================
+; Enable Trade (0 = No / 1 = Yes)
+TradeSwitch=1
+
+; Enable block trading Excellent Items (0 = No / 1 = Yes)
+TradeItemBlockExc=0
+
+;==================================================
+; Shop Item Block Settings
+;==================================================
+; Enable block selling items at maximum Zen (0 = No / 1 = Yes)
+ShopItemBlockSellOnMaxMoney=1
+
+; Enable block selling Excellent Items (0 = No / 1 = Yes)
+ShopItemBlockExc=0
+
+;==================================================
+; Warehouse Tax Settings
+;==================================================
+; Zen charged to take zen out of the warehouse:
+; tax = Level * Level * WarehouseTaxRate / 1000
+; (40 = the 0.97k tax; the client shows what the server charges)
+WarehouseTaxRate=40
+
+; Extra zen per character level when the warehouse is locked
+WarehouseLockTax=2
+
+;==================================================
+; Level Up Settings
+;==================================================
+; Maximum Character Level (MAX: 1000)
+MaxCharacterLevel=400
+
+; Experience table curve exponent (range: 1.0 - 3.0, decimals allowed)
+;   exp(level) = ((DWORD_MAX * 0.95) / MaxCharacterLevel^N) * level^N
+; N=3 is the original curve. The curve is pinned at MaxCharacterLevel, so a
+; lower N does NOT make leveling easier: it makes the first levels much slower
+; (N=1.5 needs ~700 times more experience at level 5). Raise the experience
+; rates if you lower it.
+ExperienceExponent=3
+
+; Maximum simultaneous levels increase per experience gained
+MaxLevelUp=1
+
+; Maximum simultaneous levels increase per experience gained in events reward (Devil Square, Blood Castle)
+MaxLevelUpEvent=1
+
+; Maximum Character Stats
+MaxStatPoint_AL0=32767
+MaxStatPoint_AL1=32767
+MaxStatPoint_AL2=32767
+MaxStatPoint_AL3=32767
+
+; Points gained per level per class
+DWLevelUpPoint=5
+DKLevelUpPoint=5
+FELevelUpPoint=5
+MGLevelUpPoint=7
+
+; Additional points gained per reset if character is 2nd class (SM, BK, ME, MG)
+PlusStatPoint=1
+
+;==================================================
+; Create Character Settings
+;==================================================
+; Enable Character Creation (0 = No / 1 = Yes)
+CharacterCreateSwitch=1
+
+; Minimum Level required to create MG
+MGCreateLevel_AL0=220
+MGCreateLevel_AL1=220
+MGCreateLevel_AL2=220
+MGCreateLevel_AL3=220
+
+;==================================================
+; Delete Character Settings
+;==================================================
+; Enable Character Delete (0 = No / 1 = Yes)
+CharacterDeleteSwitch=1
+
+; Maximum Level to delete the character
+CharacterDeleteMaxLevel_AL0=220
+CharacterDeleteMaxLevel_AL1=220
+CharacterDeleteMaxLevel_AL2=220
+CharacterDeleteMaxLevel_AL3=220
+
+;==================================================
+; Party Settings
+;==================================================
+; Maximum Level difference to make a party
+PartyLevelDifference=130
+
+; Time to leave the party after disconnect (In Seconds)
+PartyReconnectTime=300
+
+; Experience rate gained in the server when in party with the same class
+PartyGeneralExperience1=50
+PartyGeneralExperience2=125
+PartyGeneralExperience3=150
+PartyGeneralExperience4=175
+PartyGeneralExperience5=200
+
+; Experience rate gained in the server when in party with different class
+PartySpecialExperience1=50
+PartySpecialExperience2=125
+PartySpecialExperience3=150
+PartySpecialExperience4=175
+PartySpecialExperience5=200
+
+;==================================================
+; Potion Settings
+;==================================================
+; Rate of Life recovery with Apple
+ApplePotionRate=10
+
+; Rate of Life recovery with Small Life Potion
+SmallLifePotionRate=20
+
+; Rate of Life recovery with Middle Life Potion
+MidleLifePotionRate=30
+
+; Rate of Life recovery with Large Life Potion
+LargeLifePotionRate=40
+
+; Rate of Mana recovery with Small Mana Potion
+SmallManaPotionRate=20
+
+; Rate of Mana recovery with Middle Mana Potion
+MidleManaPotionRate=30
+
+; Rate of Mana recovery with Large Mana Potion
+LargeManaPotionRate=40
+
+;==================================================
+; Transformation Ring Settings
+;==================================================
+; Transformation ring 1 monster class (Monster index from Monster.txt)
+TransformationRing1=2
+
+; Transformation ring 2 monster class (Monster index from Monster.txt)
+TransformationRing2=7
+
+; Transformation ring 3 monster class (Monster index from Monster.txt)
+TransformationRing3=14
+
+; Transformation ring 4 monster class (Monster index from Monster.txt)
+TransformationRing4=8
+
+; Transformation ring 5 monster class (Monster index from Monster.txt)
+TransformationRing5=9
+
+; Transformation ring 6 monster class (Monster index from Monster.txt)
+TransformationRing6=41
+
+;==================================================
+; Jewel Settings
+;==================================================
+; Jewel of Soul (+7/+8/+9) upgrade success rate
+JewelOfSoulSuccessRate_AL1=50
+JewelOfSoulSuccessRate_AL0=50
+JewelOfSoulSuccessRate_AL2=50
+JewelOfSoulSuccessRate_AL3=50
+
+; Additional Jewel of Soul rate when item has Luck
+JewelOfSoulAddLuckRate_AL0=25
+JewelOfSoulAddLuckRate_AL1=25
+JewelOfSoulAddLuckRate_AL2=25
+JewelOfSoulAddLuckRate_AL3=25
+
+; Jewel of Life upgrade success rate
+JewelOfLifeSuccessRate_AL0=50
+JewelOfLifeSuccessRate_AL1=50
+JewelOfLifeSuccessRate_AL2=50
+JewelOfLifeSuccessRate_AL3=50
+
+;==================================================
+; Fruit Settings
+;==================================================
+; Minimum fruit additional points
+FruitAddPointMin=1
+
+; Maximum fruit additional points
+FruitAddPointMax=3
+
+; Fruit upgrade success rate
+FruitAddPointSuccessRate_AL0=-1
+FruitAddPointSuccessRate_AL1=-1
+FruitAddPointSuccessRate_AL2=-1
+FruitAddPointSuccessRate_AL3=-1
+
+MonsterDamageRate=60
+
+MonsterDefenseRate=60

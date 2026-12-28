@@ -1,0 +1,120 @@
+<%- include('partials/header') %>
+
+<section class="card">
+  <div class="row-between">
+    <div>
+      <span class="eyebrow">Gerenciamento de personagem</span>
+      <h2>Editar <%= character.Name %></h2>
+    </div>
+    <div class="admin-links">
+      <a class="button-link" href="/admin/accounts/<%= accountId %>/characters/<%= encodeURIComponent(character.Name) %>/inventory">Inventário</a>
+      <a class="button-link" href="/admin/accounts/<%= accountId %>">Conta</a>
+      <a class="button-link" href="/admin/accounts">Contas</a>
+      <% if (editorEnabled) { %>
+        <a class="button-link" href="/admin/server-editor">Editor servidor</a>
+      <% } %>
+      <a class="button-link" href="/admin/downloads">Downloads</a>
+      <a class="button-link" href="/admin/logout">Sair</a>
+    </div>
+  </div>
+
+  <% if (notice) { %>
+    <div class="alert success"><%= notice.text %></div>
+  <% } %>
+  <% if (error) { %>
+    <div class="alert"><%= error.text %></div>
+  <% } %>
+
+  <div class="alert info">A conta precisa estar desconectada para salvar as alterações.</div>
+
+  <% if (unsupportedClass) { %>
+    <div class="alert warning">
+      Este personagem esta com a classe invalida <strong><%= character.Class %></strong> para o Mu 0.98i.
+      Escolha uma das classes compativeis abaixo para corrigir o acesso ao jogo.
+    </div>
+  <% } %>
+
+  <form class="admin-form" method="post" action="/admin/accounts/<%= accountId %>/characters/<%= encodeURIComponent(character.Name) %>">
+    <div class="form-section">
+      <h3>Identificação e progresso</h3>
+      <div class="form-grid">
+        <div class="form-field">
+          <label>Conta</label>
+          <input type="text" value="<%= accountId %>" readonly />
+        </div>
+
+        <div class="form-field">
+          <label>Personagem</label>
+          <input type="text" value="<%= character.Name %>" readonly />
+        </div>
+
+        <div class="form-field">
+          <label>Nivel</label>
+          <input type="number" name="level" value="<%= character.cLevel %>" min="1" />
+        </div>
+
+        <div class="form-field">
+          <label>Resets</label>
+          <input type="number" name="reset" value="<%= character.ResetCount %>" min="0" />
+        </div>
+
+        <div class="form-field">
+          <label>Grand Resets</label>
+          <input type="number" name="grand_reset" value="<%= character.GrandResetCount %>" min="0" />
+        </div>
+
+        <div class="form-field">
+          <label>Classe compativel com 0.98i</label>
+          <select name="class_id">
+            <% classOptions.forEach(opt => { %>
+              <option value="<%= opt.value %>" <%= opt.value === character.Class ? 'selected' : '' %>><%= opt.label %></option>
+            <% }) %>
+          </select>
+          <small>DW/SM, DK/BK, Elf/ME e Magic Gladiator.</small>
+        </div>
+
+        <div class="form-field">
+          <label>Tipo</label>
+          <select name="ctl_code">
+            <% typeOptions.forEach(opt => { %>
+              <option value="<%= opt.value %>" <%= opt.value === character.CtlCode ? 'selected' : '' %>><%= opt.label %></option>
+            <% }) %>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label>Pontos disponiveis</label>
+          <input type="number" name="points" value="<%= character.LevelUpPoint %>" min="0" />
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h3>Atributos</h3>
+      <div class="form-grid form-grid-4">
+        <div class="form-field"><label>Força</label><input type="number" name="strength" value="<%= character.Strength %>" min="0" /></div>
+        <div class="form-field"><label>Agilidade</label><input type="number" name="dexterity" value="<%= character.Dexterity %>" min="0" /></div>
+        <div class="form-field"><label>Vitalidade</label><input type="number" name="vitality" value="<%= character.Vitality %>" min="0" /></div>
+        <div class="form-field"><label>Energia</label><input type="number" name="energy" value="<%= character.Energy %>" min="0" /></div>
+        <div class="form-field"><label>Zen</label><input type="number" name="money" value="<%= character.Money %>" min="0" /></div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h3>Localização</h3>
+      <div class="form-grid form-grid-4">
+        <div class="form-field"><label>Mapa</label><select name="map_number"><% mapOptions.forEach(opt => { %><option value="<%= opt.value %>" <%= opt.value === character.MapNumber ? 'selected' : '' %>><%= opt.label %></option><% }) %></select></div>
+        <div class="form-field"><label>Posição X</label><input type="number" name="pos_x" value="<%= character.MapPosX %>" min="0" max="255" /></div>
+        <div class="form-field"><label>Posição Y</label><input type="number" name="pos_y" value="<%= character.MapPosY %>" min="0" max="255" /></div>
+        <div class="form-field"><label>Direção</label><input type="number" name="map_dir" value="<%= character.MapDir %>" min="0" max="255" /></div>
+      </div>
+    </div>
+
+    <div class="row-between">
+      <button type="submit">Salvar alterações</button>
+      <a class="button-link" href="/admin/accounts/<%= accountId %>">Voltar</a>
+    </div>
+  </form>
+</section>
+
+<%- include('partials/footer') %>

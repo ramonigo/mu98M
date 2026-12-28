@@ -1,0 +1,173 @@
+services:
+  mysql:
+    image: mysql:8.4.11
+    restart: unless-stopped
+    networks:
+      - default
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      SEED_TEST_DATA: ${SEED_TEST_DATA}
+    volumes:
+      - mu_mysql:/var/lib/mysql
+      - ./server/MuServer/MySQL/DB/CreateDatabase.sql:/docker-entrypoint-initdb.d/01-create.sql:ro
+      # Los procedimientos van aparte, igual que en la imagen de MySQL publicada
+      # (server/docker/mysql/Dockerfile). Sin ellos una base nueva no deja loguear.
+      - ./server/MuServer/MySQL/DB/Procedures.sql:/docker-entrypoint-initdb.d/01-procedures.sql:ro
+      - ./server/docker/mysql/02-populate.sh:/docker-entrypoint-initdb.d/02-populate.sh:ro
+      - ./server/MuServer/MySQL/DB/PoblateDatabase.sql:/docker-entrypoint-initdb.d/seed/PoblateDatabase.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  mu-server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+      # mu-patch se compila desde el cliente (server/Dockerfile).
+      additional_contexts:
+        client: ./client
+    restart: unless-stopped
+    cap_add:
+      - SYS_PTRACE
+    security_opt:
+      - apparmor:unconfined
+    environment:
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      DB_USER: ${DB_USER}
+      DB_PASS: ${DB_PASS}
+      DB_NAME: ${DB_NAME}
+      PUBLIC_IP: ${PUBLIC_IP}
+      MU_TRACE_ENABLED: ${MU_TRACE_ENABLED:-0}
+      MU_TRACE_RECORD: ${MU_TRACE_RECORD:-0}
+      MU_TRACE_KEEP_MB: ${MU_TRACE_KEEP_MB:-1024}
+      # Parches del operador para el launcher (docs/parches-del-launcher.md).
+      MU_UPDATE_ENABLED: ${MU_UPDATE_ENABLED:-0}
+      MU_UPDATE_CHANNEL: ${MU_UPDATE_CHANNEL:-mi-server/overlay}
+      MU_UPDATE_INTERVAL: ${MU_UPDATE_INTERVAL:-30}
+      MU_UPDATE_URL: ${MU_UPDATE_URL:-}
+      MU_LAUNCHER_CONNECT_SERVERS: ${MU_LAUNCHER_CONNECT_SERVERS:-}
+      MU_LAUNCHER_NEWS: ${MU_LAUNCHER_NEWS:-}
+      MU_LAUNCHER_WEB_URL: ${MU_LAUNCHER_WEB_URL:-}
+      MU_LAUNCHER_REQUIRED: ${MU_LAUNCHER_REQUIRED:-0}
+      MU_LAUNCHER_BASE_SOURCE: ${MU_LAUNCHER_BASE_SOURCE:-}
+      MU_LAUNCHER_BASE_TAG: ${MU_LAUNCHER_BASE_TAG:-}
+      MU_LAUNCHER_BASE_KEY: ${MU_LAUNCHER_BASE_KEY:-}
+      # MU-Guard (docs/mu-guard.md): protección del cliente.
+      MU_GUARD_ENABLED: ${MU_GUARD_ENABLED:-0}
+      MU_GUARD_REQUIRED: ${MU_GUARD_REQUIRED:-0}
+      MU_GUARD_PORT: ${MU_GUARD_PORT:-28980}
+      # Versión web del cliente: puerto interno (puerto + 100) para el puente de
+      # mu-web.  La misma clave va en mu-web; vacía, no hay versión web.
+      MU_WEB_GATEWAY_KEY: ${MU_WEB_GATEWAY_KEY:-}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "44405:44405/tcp"
+      # 55601/udp is only used by GameServer and JoinServer to report to the
+      # ConnectServer inside the container. On Windows it often falls in an
+      # excluded port range, and publishing it keeps the container from starting.
+      - "55901:55901/tcp"
+      - "55902:55902/tcp"
+      # mu-guard (MU_GUARD_ENABLED=1): el guardián del cliente se conecta acá.
+      - "${MU_GUARD_PORT:-28980}:${MU_GUARD_PORT:-28980}/tcp"
+    volumes:
+      # Los datos del server, en volúmenes: los mismos con o sin el editor (que
+      # los edita).  Se llenan desde la imagen al crearse y después no se
+      # actualizan solos: al pasar a otra versión, los archivos nuevos de Data
+      # se copian a mano (ver "Cómo actualizar").
+      - mu_data:/opt/mu/Data:rw
+      - mu_gameserver_data:/opt/mu/GameServer/Data:rw
+      # Logs y traza de paquetes (mu-trace): sobreviven a recrear el contenedor.
+      - mu_gameserver_log:/opt/mu/GameServer/LOG:rw
+      # Clave de identidad del server (docs/identidad-del-server.md): tiene que
+      # sobrevivir a reconstruir la imagen, o los clientes dejan de reconocerlo.
+      - mu_keys:/opt/mu/Data/Keys
+      # Parches del operador: el admin sube acá las carpetas DDMMAAAA-N.
+      - mu_patches:/opt/mu/Data/Patches
+    networks:
+      - default
+
+  mu-web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+      args:
+        INSTALL_GEOIP: ${INSTALL_GEOIP:-0}
+    restart: unless-stopped
+    environment:
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      DB_USER: ${DB_USER}
+      DB_PASS: ${DB_PASS}
+      DB_NAME: ${DB_NAME}
+      WEB_PORT: ${WEB_PORT}
+      SESSION_SECRET: ${SESSION_SECRET}
+      TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY}
+      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-}
+      SMTP_SECURE: ${SMTP_SECURE:-}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      PROTECTION_REMOVAL_HOURS: ${PROTECTION_REMOVAL_HOURS:-72}
+      GEOIP_ENABLED: ${GEOIP_ENABLED:-0}
+      GEOIP_HIDDEN_COUNTRIES: ${GEOIP_HIDDEN_COUNTRIES:-}
+      ACQUISITION_TRACKING: ${ACQUISITION_TRACKING:-0}
+      RANKINGS_RESETS_FIRST: ${RANKINGS_RESETS_FIRST:-0}
+      ADMIN_USER: ${ADMIN_USER}
+      ADMIN_PASS: ${ADMIN_PASS}
+      TRUST_PROXY: ${TRUST_PROXY}
+      # Versión web del cliente (lib/play-gateway.js).
+      MU_WEB_GATEWAY_KEY: ${MU_WEB_GATEWAY_KEY:-}
+      MU_WEB_SERVER_HOST: mu-server
+      MU_WEB_ORIGINS: ${MU_WEB_ORIGINS:-}
+      # Archivos de la versión web en /jugar (lib/play-files.js): el build y, en
+      # game/, los del juego.  Sin build en la carpeta, /jugar no se publica.
+      MU_WEB_CLIENT_DIR: /app/jugar
+      WEB_RATE_LIMIT_PER_MINUTE: ${WEB_RATE_LIMIT_PER_MINUTE:-600}
+      MU_UPDATE_ENABLED: ${MU_UPDATE_ENABLED:-0}
+      UPDATES_RATE_LIMIT_PER_MINUTE: ${UPDATES_RATE_LIMIT_PER_MINUTE:-120}
+      TZ: ${TZ}
+      TIMEZONE: ${TIMEZONE}
+      EDITOR_ENABLED: ${EDITOR_ENABLED}
+      EDITOR_API_URL: ${EDITOR_API_URL}
+      EDITOR_MAX_SNAPSHOTS: ${EDITOR_MAX_SNAPSHOTS}
+      DOWNLOADS_CONFIG_PATH: /app-data/downloads.json
+      LAUNCHER_UPDATES_PATH: /launcher-updates
+      ITEM_TXT_PATH: /opt/mu/Data/Item/Item.txt
+    depends_on:
+      mysql:
+        condition: service_healthy
+    volumes:
+      - ./web/config:/app-data
+      - ./launcher-updates:/launcher-updates:ro
+      - mu_data:/opt/mu/Data:ro
+      # Sólo lectura, y sólo los parches: nunca montar los datos del server
+      # enteros acá (ahí está la clave privada).
+      - mu_patches:/app/updates:ro
+      - ${MU_WEB_CLIENT_PATH:-./web-client}:/app/jugar:ro
+    ports:
+      - "8085:8080"
+    networks:
+      - default
+      - proxy_net
+
+volumes:
+  mu_mysql:
+  mu_data:
+  mu_gameserver_data:
+  mu_gameserver_log:
+  mu_keys:
+  mu_patches:
+
+networks:
+  proxy_net:
+    external: true

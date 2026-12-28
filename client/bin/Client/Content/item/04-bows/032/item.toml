@@ -1,0 +1,5 @@
+source = "Item"
+section = 4
+index = 32
+name = "Great Reign Crossbow"
+model = "CrossBow20.bmd"

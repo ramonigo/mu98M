@@ -1,0 +1,1765 @@
+diff --git a/src/Combat/Combat.cpp b/src/Combat/Combat.cpp
+index 8544aa5..c7a8303 100644
+--- a/src/Combat/Combat.cpp
++++ b/src/Combat/Combat.cpp
+@@ -438,6 +438,7 @@
+ 
+ #include "stdafx.h"
+ #include "Item/ContentCatalog.h"
++#include "Item/FenrirAnimation.h"
+ #include "Item/Item_Equip.h"
+ #include "Combat/Combat.h"
+ #include "Net/Net.h"
+@@ -1562,7 +1563,10 @@ void __cdecl Combat_DispatchHeroSkillAttack(void *entity_v /* IDA: c */)
+     {
+         const BYTE actionState = (BYTE)entity[261];   // IDA: v17 = *(_BYTE *)(c + 261)
+         if (*(short*)(entity + 2) == 390) {
+-            if (actionState == 0 || (actionState > 0x0C && actionState != 78))
++            const bool fenrirIdle = actionState >= FenrirAnimation::Stand &&
++                actionState < FenrirAnimation::Walk && FenrirAnimation::Ready() &&
++                FenrirAnimation::Mounted(entity);
++            if (!fenrirIdle && (actionState == 0 || (actionState > 0x0C && actionState != 78)))
+                 return;
+         } else if (actionState > 1) {
+             return;
+@@ -1578,6 +1582,21 @@ void __cdecl Combat_DispatchHeroSkillAttack(void *entity_v /* IDA: c */)
+     // ══════════════════════════════════════════════════════════════════════════
+     // IDA L1346-1484 — bucle de manos equipadas, comun a las clases != 0.
+     // ══════════════════════════════════════════════════════════════════════════
++    // A mount skill is independent of the rider's weapon and class. In the
++    // vanilla dispatch only Knight/MG reach Item_Equip; Elf uses bow skills
++    // and Wizard bypasses the hand loop altogether.
++    if (iType == 49 && FenrirAnimation::Mounted(entity)) {
++        CheckTarget((DWORD)(uintptr_t)entity);
++        if (DAT_07cf1ffc && Path_IsLineClear(*(int*)(entity + 904),
++                *(int*)(entity + 908), (int)TargetX, (int)TargetY)) {
++            DAT_07d78098 = 1;
++            DAT_07d7809c = Hero ? *(BYTE*)(Hero + 913) : 0;
++            MovementSkillTarget = (DWORD)SelectedCharacter;
++            Item_Equip((DWORD)(uintptr_t)entity,
++                       (DWORD)((uintptr_t)DAT_07cf1ffc + 536 + 8 * 68));
++        }
++        return;
++    }
+     if ((entity[444] & 7) != 0) {
+         CheckTarget((DWORD)(uintptr_t)entity);            // IDA L1348
+         const int heroGridY = *(int*)(entity + 908);           // IDA: v18
+@@ -1689,6 +1708,10 @@ static int Combat_GetSkillRange97k(int skillType)
+     if (skillType < 0 || skillType >= 64)
+         return 0;
+ 
++    if (skillType == 49 && IsMuZeusFenrirItem(gContentCatalog.GetModelItemType(
++            gContentCatalog.EntityHelperModel((const void*)(uintptr_t)DAT_07abf5d8))))
++        return 3; // Match the server target range; area radius is six tiles.
++
+     // GetSkillInformation @ 47E7A0 takes this from clear SkillAttribute
+     // byte +38.  The encrypted shadow's byte +39 is unrelated metadata.
+     return (int)SkillAttribute.Raw[skillType * 0x28 + 0x26];
+diff --git a/src/Combat/Combat_AttackEffect.cpp b/src/Combat/Combat_AttackEffect.cpp
+index 63f922c..9ebf889 100644
+--- a/src/Combat/Combat_AttackEffect.cpp
++++ b/src/Combat/Combat_AttackEffect.cpp
+@@ -15,6 +15,7 @@
+ #include "stdafx.h"
+ #include "globals.h"
+ #include "functions.h"
++#include "Item/FenrirAnimation.h"
+ 
+ 
+ // === AttackEffect (0x00445230) ===
+@@ -736,6 +737,7 @@ LABEL_242:
+       while ( v199 );
+       break;
+     case 49:
++      if (FenrirAnimation::Mounted((void*)Owner)) break;
+       if ( *(unsigned char *)(Owner + 757) % 5 == 1 )
+       {
+         TransformPosition(v2, (float (*)[4])(*(DWORD *)(Owner + 276) + 3024), v248, TargetPosition, 1);
+diff --git a/src/Combat/Combat_AttackStage.cpp b/src/Combat/Combat_AttackStage.cpp
+index 7b3f8a3..3225451 100644
+--- a/src/Combat/Combat_AttackStage.cpp
++++ b/src/Combat/Combat_AttackStage.cpp
+@@ -358,7 +358,7 @@ bool __cdecl AttackStage(DWORD c, DWORD o)
+         else if(stage==8) { const float r=*(float*)(o+36)*0.017453292f; float p[3]={*(float*)(o+16)+sinf(r)*50.0f,*(float*)(o+20)-cosf(r)*50.0f,*(float*)(o+24)+110.0f},l[3]={1,1,1}; CreateEffect(496,p,(float*)(o+28),l,nullptr,(float*)o,(float*)-1,nullptr,0); CreateEffect(496,p,(float*)(o+28),l,nullptr,(float*)o,(float*)-1,nullptr,0); }
+         if(stage>=13 && stage<=14) { const float r=*(float*)(o+36)*0.017453292f; for(int i=0;i<3;++i) { float p[3]={*(float*)(o+16)+sinf(r)*145.0f+(float)(rand()%60-30),*(float*)(o+20)-cosf(r)*145.0f+(float)(rand()%60-30),*(float*)(o+24)+110.0f+(float)(rand()%60-30)},l[3]={0.3f,0.3f,0.3f}; CreateEffect(266,p,(float*)(o+28),l,(float*)(intptr_t)*(short*)(c+8*(3*hand+78)),(float*)o,(float*)-1,nullptr,0); } }
+     } else if(skill==48) { if(stage>9 && type==390 && *(BYTE*)(o+261)==63) *(BYTE*)(c+757)=15; }
+-    else if(skill==49) { if(*(float*)(o+264)>=5.0f && type==390 && (*(BYTE*)(o+261)==64 || *(BYTE*)(o+261)==65)) *(BYTE*)(c+757)=15; }
++    else if(skill==49) { if(*(float*)(o+264)>=5.0f && type==390 && (*(BYTE*)(o+261)==64 || *(BYTE*)(o+261)==65 || (*(BYTE*)(o+261)>=153 && *(BYTE*)(o+261)<=156))) *(BYTE*)(c+757)=15; }
+     else if(skill==52) { if(type==390 && *(BYTE*)(o+261)>=34 && *(BYTE*)(o+261)<=91 && *(float*)(o+264)>=5.0f){*(float*)(o+268)=4.0f;*(float*)(o+264)=5.0f;} if(stage==3){CreateEffect(1267,(float*)(o+16),(float*)(o+28),(float*)(o+232),nullptr,(float*)o,(float*)-1,nullptr,0);PlayBuffer(100,o,0);} g_iLimitAttackTime=5; }
+     else if(skill==55) { if(type==390 && *(BYTE*)(o+261)==61) { if(stage && stage<=2) CreateEffect(1267,(float*)(o+16),(float*)(o+28),(float*)(o+232),(float*)1,(float*)o,(float*)-1,nullptr,0); if(*(float*)(o+264)>=3.0f){PlayBuffer(84,0,0); CreateEffect(1168,(float*)(o+16),(float*)(o+28),(float*)(o+232),nullptr,(float*)o,(float*)(intptr_t)*(short*)(o+134),(float*)(intptr_t)FindHotKey(55),0); const DWORD modelState=DAT_05828d58?*(DWORD*)(DAT_05828d58+390*188+48):0; if(modelState && CharacterAttribute) *(float*)(modelState+980)=*(WORD*)((BYTE*)CharacterAttribute+56)*0.0040000002f+0.54000002f; *(BYTE*)(c+757)=15;} } }
+     else if(skill==56) { if(type==390 && *(BYTE*)(o+261)==81){float a[3]={*(float*)(o+28),*(float*)(o+32),*(float*)(o+36)-40.0f};for(int i=0;i<5;++i){CreateEffect(203,(float*)(o+16),a,(float*)(o+232),(float*)2,(float*)o,(float*)-1,nullptr,0);a[2]+=20.0f;}PlayBuffer(84,0,0);*(BYTE*)(c+757)=15;} }
+diff --git a/src/Combat/Skills.cpp b/src/Combat/Skills.cpp
+index aae4d41..befe732 100644
+--- a/src/Combat/Skills.cpp
++++ b/src/Combat/Skills.cpp
+@@ -61,6 +61,20 @@
+ 
+ #include "stdafx.h"
+ #include "../Combat/Skills.h"
++#include "Item/ContentCatalog.h"
++#include "Item/ItemDefines.h"
++#include "Item/FenrirAnimation.h"
++#include "Entity/EntityView.h"
++#include <cstdarg>
++extern "C" void DbgLogPublic(const char* msg);
++static void FenrirLog(const char* format, ...) {
++    char buffer[256];
++    va_list args;
++    va_start(args, format);
++    _vsnprintf_s(buffer, sizeof(buffer), _TRUNCATE, format, args);
++    va_end(args);
++    DbgLogPublic(buffer);
++}
+ 
+ 
+ // Forward declarations for functions identified in decompilation
+@@ -115,6 +129,165 @@ extern BYTE* g_CharData;     // DAT_07cf1ffc
+ #define ENTITY(idx)  ((BYTE*)DAT_07abf5d0 + (idx) * 0x394)
+ #define STRIDE       0x394
+ 
++// Fenrir (1.02): the original client uses a dedicated joint model for Plasma
++// Storm.  The 0.97k renderer has no dispatcher for that newer joint, but its
++// native lightning joint (1254) has the same chained-tail behaviour.  Reusing
++// it keeps the old renderer stable while preserving the fan of coloured arcs.
++static void TintJoint97k(void* joint, const float light[3])
++{
++    if (!joint) return;
++    BYTE* const p = (BYTE*)joint;
++    *(float*)(p + 0x34) = light[0];
++    *(float*)(p + 0x38) = light[1];
++    *(float*)(p + 0x3C) = light[2];
++}
++
++static int FenrirItem97k(const BYTE* caster)
++{
++    const int model = gContentCatalog.EntityHelperModel(caster);
++    const int item = gContentCatalog.GetModelItemType(model);
++    return IsMuZeusFenrirItem(item) ? item : -1;
++}
++
++static void FenrirLight97k(int item, float light[3])
++{
++    // 13,37 red; 13,38 blue; 13,39 black/purple.
++    if (item == GetItemIndex(13, 38)) {
++        light[0] = 0.20f; light[1] = 0.65f; light[2] = 1.00f;
++    } else if (item == GetItemIndex(13, 39)) {
++        light[0] = 1.00f; light[1] = 0.65f; light[2] = 0.18f;
++    } else {
++        light[0] = 1.00f; light[1] = 0.22f; light[2] = 0.08f;
++    }
++}
++
++// The 0.97 player skeleton has no Fenrir skill action.  Keep a short visual
++// state outside the character action byte: the rider can stay in the mounted
++// pose while Scene_ObjectUpdate plays action 4 from the original Fenrir BMD.
++static DWORD s_FenrirSkillUntil97k[400] = { 0 };
++static int s_FenrirPendingTarget97k[400] = {};
++static WORD s_FenrirPendingKey97k[400] = {};
++static float s_FenrirTargets97k[400][10][3] = {};
++static int s_FenrirTargetCount97k[400] = {};
++static DWORD s_FenrirCooldownUntil97k = 0;
++
++DWORD __cdecl FenrirCooldownRemaining97k()
++{
++    const LONG remaining = (LONG)(s_FenrirCooldownUntil97k - GetTickCount());
++    return remaining > 0 ? (DWORD)remaining : 0;
++}
++
++static int FenrirEntityIndex97k(const void* entity)
++{
++    const BYTE* const base = (const BYTE*)DAT_07abf5d0;
++    const BYTE* const ptr = (const BYTE*)entity;
++    if (!base || !ptr || ptr < base)
++        return -1;
++    const ptrdiff_t delta = ptr - base;
++    if ((delta % STRIDE) != 0)
++        return -1;
++    const int index = (int)(delta / STRIDE);
++    return (index >= 0 && index < 400) ? index : -1;
++}
++
++void __cdecl FenrirSkillVisualBegin97k(const void* entity)
++{
++    const int index = FenrirEntityIndex97k(entity);
++    if (index >= 0 && !FenrirSkillVisualActive97k(entity)) {
++        s_FenrirSkillUntil97k[index] = GetTickCount() + 1300;
++        if (entity == (const void*)DAT_07abf5d8) {
++            int agility = DAT_07cf1ff4 ? *(WORD*)((BYTE*)DAT_07cf1ff4 + 22) : 0;
++            if (agility > 32767) agility = 32767;
++            s_FenrirCooldownUntil97k = GetTickCount() + 10000 - agility * 6000 / 32767;
++        }
++        FenrirLog("Fenrir: accepted cast entity=%d action=%d", index, ((const BYTE*)entity)[261]);
++    }
++}
++
++bool __cdecl FenrirSkillVisualActive97k(const void* entity)
++{
++    const int index = FenrirEntityIndex97k(entity);
++    return index >= 0 && (LONG)(s_FenrirSkillUntil97k[index] - GetTickCount()) > 0;
++}
++
++static void SpawnFenrirPlasmaStorm97k(BYTE* caster, BYTE* primary, int casterIdx)
++{
++    static DWORD lastCast[400] = { 0 };
++    const DWORD now = GetTickCount();
++    if (!caster || !primary || casterIdx < 0 || casterIdx >= 400)
++        return;
++    // The server sends one hit packet per affected enemy. Render one storm,
++    // not a complete duplicate for every enemy in the area.
++    if (now - lastCast[casterIdx] < 250)
++        return;
++    lastCast[casterIdx] = now;
++
++    const int item = FenrirItem97k(caster);
++    if (item < 0)
++        return;
++
++    float light[3];
++    FenrirLight97k(item, light);
++    // Original 1.02 code uses CalcAddPosition(o, 0, -140, 130).  Apply the
++    // same local offset with the caster rotation instead of placing the start
++    // at a fixed world direction.
++    float localOffset[3] = { 0.0f, -140.0f, 130.0f };
++    float sourceOffset[3] = {};
++    float sourceMatrix[3][4] = {};
++    AngleMatrix((float*)(caster + 28), sourceMatrix);
++    Vector_Rotate(localOffset, (float*)sourceMatrix, sourceOffset);
++    float source[3] = {
++        *(float*)(caster + 16) + sourceOffset[0],
++        *(float*)(caster + 20) + sourceOffset[1],
++        *(float*)(caster + 24) + sourceOffset[2]
++    };
++    float angle[3] = { 0.0f, 0.0f, 0.0f };
++
++    int emitted = 0;
++    for (int i = 0; i < s_FenrirTargetCount97k[casterIdx]; ++i) {
++        float* targetPos = s_FenrirTargets97k[casterIdx][i];
++        angle[0] = (float)(rand() % 360);
++        angle[2] = (float)(rand() % 360);
++        // Two layered trails mirror the original Plasma Storm construction.
++        // 1254 is the compatible tiled thunder joint in this renderer.
++        void* wide = Joint_Create(1254, source, targetPos, angle, 0,
++                                  0, 100.0f, (short)-1, 0);
++        void* core = Joint_Create(1254, source, targetPos, angle, 0,
++                                  0, 80.0f, (short)-1, 0);
++        for (void* beam : {wide, core}) {
++            if (!beam) continue;
++            BYTE* p = (BYTE*)beam;
++            *(int*)(p + 8) = 100; // Dedicated Plasma Storm update, not Fire Breath.
++            *(int*)(p + 2488) = 20;
++        }
++        TintJoint97k(wide, light);
++        TintJoint97k(core, light);
++        ++emitted;
++    }
++    FenrirLog("Fenrir: discharge entity=%d beams=%d frame=%.2f", casterIdx, emitted, *(float*)(caster + 264));
++}
++
++void __cdecl FenrirSkillVisualTick97k(void* entity)
++{
++    const int index = FenrirEntityIndex97k(entity);
++    if (index < 0 || !s_FenrirPendingTarget97k[index]) return;
++    BYTE* caster = (BYTE*)entity;
++    if (!FenrirSkillVisualActive97k(entity) || !FenrirAnimation::Mounted(entity)) {
++        s_FenrirPendingTarget97k[index] = 0;
++        return;
++    }
++    // Discharge once the rider reaches the attacking pose, not on packet
++    // arrival and not again for each victim in an area attack.
++    if (FenrirAnimation::Ready() && *(float*)(caster + 264) < 5.0f) {
++        // Do not replace the original charge animation with a generic white
++        // sprite in front of the mount. The rider/mount skill clips run here.
++        return;
++    }
++    BYTE* target = ENTITY(s_FenrirPendingTarget97k[index] - 1);
++    s_FenrirPendingTarget97k[index] = 0;
++    SpawnFenrirPlasmaStorm97k(caster, target, index);
++}
++
+ // ============================================================
+ // PacketHandler_0x19  @ 0x0042bca0
+ // Server → Client: skill/magic effect
+@@ -144,7 +317,7 @@ void PacketHandler_0x19(BYTE* pkt)
+     if (skill_type == 3 || skill_type == 7) {
+     }
+ 
+-    if (caster_idx >= 400 || target_idx >= 400)
++    if (caster_idx < 0 || target_idx < 0 || caster_idx >= 400 || target_idx >= 400)
+         return; // 0042BCA0 only enters its state/animation path with a resolved target.
+ 
+     BYTE* caster = ENTITY(caster_idx);
+@@ -363,8 +536,34 @@ void PacketHandler_0x19(BYTE* pkt)
+ 
+     case 0x31:  // 49 Fire Breath
+     {
+-        SetAction((int)(intptr_t)caster,
+-                     (gMapManager.GetCurrentMap() == 8 || gMapManager.GetCurrentMap() == 10) ? 65 : 64);
++        if (FenrirItem97k(caster) >= 0) {
++            // Do not play Fire Breath (64/65): it is the extra character
++            // attack seen after casting and is not a Fenrir rider animation.
++            if (!FenrirSkillVisualActive97k(caster)) {
++                s_FenrirPendingTarget97k[caster_idx] = target_idx + 1;
++                s_FenrirPendingKey97k[caster_idx] = *(WORD*)(target + 476);
++                int& count = s_FenrirTargetCount97k[caster_idx];
++                count = 0;
++                // Snapshot before damage packets kill/remove the victims.
++                for (int n = -1; n < 400 && count < 10; ++n) {
++                    BYTE* victim = n < 0 ? target : ENTITY(n);
++                    if (victim == caster || (n >= 0 && victim == target) || !victim[0]) continue;
++                    if (n >= 0 && (victim[765] || EntityView(victim).Kind() != EntityView::MonsterKind)) continue;
++                    const float dx = *(float*)(victim + 16) - *(float*)(caster + 16);
++                    const float dy = *(float*)(victim + 20) - *(float*)(caster + 20);
++                    if (dx * dx + dy * dy > 360000.0f) continue;
++                    for (int axis = 0; axis < 3; ++axis)
++                        s_FenrirTargets97k[caster_idx][count][axis] = *(float*)(victim + 16 + axis * 4);
++                    s_FenrirTargets97k[caster_idx][count++][2] += 80.0f;
++                }
++            }
++            FenrirSkillVisualBegin97k(caster);
++            SetAction((int)(intptr_t)caster, FenrirAnimation::Ready()
++                      ? FenrirAnimation::Skill + FenrirAnimation::Hands(caster) : 12);
++        } else {
++            SetAction((int)(intptr_t)caster,
++                      (gMapManager.GetCurrentMap() == 8 || gMapManager.GetCurrentMap() == 10) ? 65 : 64);
++        }
+         goto common_tail;
+     }
+ 
+diff --git a/src/Combat/Skills_WarriorLegacy.cpp b/src/Combat/Skills_WarriorLegacy.cpp
+index 52f0825..533c79e 100644
+--- a/src/Combat/Skills_WarriorLegacy.cpp
++++ b/src/Combat/Skills_WarriorLegacy.cpp
+@@ -2,6 +2,7 @@
+ #include "globals.h"
+ #include "functions.h"
+ #include "Net/Net.h"
++#include "Item/FenrirAnimation.h"
+ 
+ extern void __cdecl operator_delete(void* ptr);
+ 
+@@ -156,6 +157,25 @@ void __cdecl Combat_UseWarriorSkill(int c /* IDA: c */, int o /* IDA: o */)
+     const BYTE skillType = (DAT_07d78098 && attributes) // IDA: v317
+         ? attributes[selectedSlot + 87] : selectedSlot;
+ 
++    if (skillType == 49 && FenrirAnimation::Mounted(character)) {
++        // Dedicated request path: no Fire Breath pose, sword sound, or stage
++        // loop. Animate only the accepted cast broadcast from the server.
++        static DWORD nextRequest = 0;
++        const DWORD now = GetTickCount();
++        if (nextRequest && (LONG)(now - nextRequest) < 0) return;
++        const int target = (int)MovementSkillTarget;
++        if (target < 0 || target >= 400) return;
++        BYTE* victim = (BYTE*)(uintptr_t)DAT_07abf5d0 + target * 0x394;
++        if (!victim[0]) return;
++        *(float*)(o + 36) = CreateAngle(*(float*)(o + 16), *(float*)(o + 20),
++                                       *(float*)(victim + 16), *(float*)(victim + 20));
++        *(BYTE*)(c + 0x2EC) = 0;
++        Warrior_SendSkill19(49, *(WORD*)(victim + 476));
++        // Short request throttle only; the server owns the 10s..4s cooldown.
++        nextRequest = now + 400;
++        return;
++    }
++
+     // 0x485815: this is a compact facing packet, not Send_MovePacket.
+     BYTE movePacket[6] = { 0xC1, 6, 0x10,
+         *(BYTE*)(character + 904), *(BYTE*)(character + 908),
+diff --git a/src/Config/ServerConfig.h b/src/Config/ServerConfig.h
+index 221f3e3..13b8cc4 100644
+--- a/src/Config/ServerConfig.h
++++ b/src/Config/ServerConfig.h
+@@ -24,13 +24,13 @@ namespace ServerConfig {
+ // ConnectServer: lista de servers y ocupación (F4/02), redirect al GameServer
+ // (F4/03). Con puerto 0 no se usa: el cliente conecta directo al GameServer y el
+ // select-server muestra una entrada fija.
+-constexpr char           ConnectServerIP[]   = "mu.server-pups.space";
+-constexpr unsigned short ConnectServerPort   = 44405;
++constexpr char           ConnectServerIP[]   = "orbisroleplay.ddns.net";
++constexpr unsigned short ConnectServerPort   = 0;
+ 
+ // GameServer: destino directo cuando no hay ConnectServer, y fallback si el
+ // ConnectServer no responde. Con ConnectServer, el GameServer al que se salta lo
+ // manda el server en el redirect F4/03 (sale de su ServerList.dat).
+-constexpr char           GameServerIP[]      = "mu.server-pups.space";
++constexpr char           GameServerIP[]      = "orbisroleplay.ddns.net";
+ constexpr unsigned short GameServerPort      = 55901;
+ 
+ // Identidad del server (ver arriba). ClientVersion acepta "0.97.11" o "09711".
+diff --git a/src/Entity/EntityView.h b/src/Entity/EntityView.h
+index e80d1a7..c338200 100644
+--- a/src/Entity/EntityView.h
++++ b/src/Entity/EntityView.h
+@@ -18,6 +18,7 @@ public:
+     // IDA: CreateChat (0x00481BA0), índice firmado; -1 indica sin guild.
+     short GuildMarkIndex() const { return Read<short>(0x1DA); }
+     WORD NetworkKey() const { return Read<WORD>(0x1DC); }
++    BYTE CtlCode() const { return Read<BYTE>(0x1C0); }
+     const char* Name() const { return (const char*)(m_Data + 0x1C1); }
+     float X() const { return Read<float>(0x10); }
+     float Y() const { return Read<float>(0x14); }
+diff --git a/src/Item/ContentCatalog.cpp b/src/Item/ContentCatalog.cpp
+index 1cdc411..8647685 100644
+--- a/src/Item/ContentCatalog.cpp
++++ b/src/Item/ContentCatalog.cpp
+@@ -458,7 +458,7 @@ int CContentCatalog::LoadModel(const char* folder, const char* name, int fixedSl
+     if (m_NextTexture == 0) m_NextTexture = BITMAP_MAX_VANILLA;
+     const DWORD savedBegin = TextureBegin;
+     const DWORD savedCurrent = TextureCurrent;
+-    if (m_NextTexture + 32 <= BITMAP_MAX_TOTAL) {
++    if (m_NextTexture + 32 <= BITMAP_CATALOG_LIMIT) {
+         TextureBegin = BITMAP_MAX_VANILLA;
+         TextureCurrent = m_NextTexture;
+         OpenTexture(slot, sub, 0x2600, '\x01');
+@@ -488,7 +488,7 @@ int CContentCatalog::LoadTexture(const char* path)
+     if (it != s_LoadedTextures.end()) return it->second;
+ 
+     if (m_NextTexture == 0) m_NextTexture = BITMAP_MAX_VANILLA;
+-    if (m_NextTexture >= BITMAP_MAX_TOTAL) {
++    if (m_NextTexture >= BITMAP_CATALOG_LIMIT) {
+         Log("ContentCatalog: sin espacio de texturas para %s", sub);
+         return -1;
+     }
+diff --git a/src/Item/ContentCatalog.h b/src/Item/ContentCatalog.h
+index 576566d..1982ddc 100644
+--- a/src/Item/ContentCatalog.h
++++ b/src/Item/ContentCatalog.h
+@@ -114,6 +114,7 @@ public:
+     const Proto::CATALOG_PET* GetPetByModel(int model) const;
+ 
+     const CatalogMonster* GetMonster(int index) const;
++    int GetFenrirThunderModel() { return LoadModel("Effect\\MuZeusFenrir\\", "lightning_type01", -1); }
+ 
+     // Niebla del mapa: colores de día y de noche (0..1).  false = sin fila.
+     bool GetMapFog(int map, float day[3], float night[3]) const;
+diff --git a/src/Item/FenrirAnimation.h b/src/Item/FenrirAnimation.h
+new file mode 100644
+index 0000000..694d24e
+--- /dev/null
++++ b/src/Item/FenrirAnimation.h
+@@ -0,0 +1,28 @@
++#pragma once
++#include "Item/ContentCatalog.h"
++#include "Item/ItemDefines.h"
++
++// Appended from 1.02 Player actions 86..125. Never renumber vanilla actions.
++namespace FenrirAnimation {
++constexpr int Attack = 141, Skill = 153, Damage = 157;
++constexpr int Run = 161, Stand = 173, Walk = 177, Count = 181;
++inline bool Ready() {
++    const BYTE* model = (const BYTE*)(uintptr_t)DAT_05828d58;
++    return model && *(const short*)(model + 188 * 390 + 38) >= Count;
++}
++inline bool Mounted(const void* character) {
++    return character && !((const BYTE*)character)[846] && IsMuZeusFenrirItem(gContentCatalog.GetModelItemType(
++        gContentCatalog.EntityHelperModel(character)));
++}
++inline int Hands(const void* character) {
++    const BYTE* c = (const BYTE*)character;
++    const bool right = *(const unsigned short*)(c + 624) != 0xFFFF;
++    const bool left = *(const unsigned short*)(c + 648) != 0xFFFF;
++    return right ? (left ? 1 : 2) : (left ? 3 : 0);
++}
++inline int RunAction(const void* character) {
++    const BYTE* c = (const BYTE*)character;
++    const int baseClass = c[444] & 7;
++    return Run + (baseClass == 3 ? 4 : baseClass == 2 ? 8 : 0) + Hands(c);
++}
++}
+diff --git a/src/Item/ItemDefines.h b/src/Item/ItemDefines.h
+index 611edae..52d57e5 100644
+--- a/src/Item/ItemDefines.h
++++ b/src/Item/ItemDefines.h
+@@ -105,6 +105,10 @@ constexpr int MODEL_MAX_TOTAL = MODEL_MAX_VANILLA + MODEL_MAX_DYNAMIC;
+ constexpr int BITMAP_MAX_VANILLA = 1450;
+ constexpr int BITMAP_MAX_CATALOG = 1024;
+ constexpr int BITMAP_MAX_TOTAL = BITMAP_MAX_VANILLA + BITMAP_MAX_CATALOG;
++// Os dois ultimos slots pertencem exclusivamente aos emblemas GM/ADM. Mapas
++// usam a regiao vanilla e o catalogo dinamico deve parar antes desta reserva.
++constexpr int BITMAP_FENRIR_FOOT = BITMAP_MAX_TOTAL - 7;
++constexpr int BITMAP_CATALOG_LIMIT = BITMAP_FENRIR_FOOT;
+ 
+ constexpr int GetItemSection(int index)
+ {
+@@ -118,6 +122,20 @@ constexpr int GetItemSub(int index)
+                                       : (((index - ITEM_MAX_VANILLA) % ITEM_MAX_EX_PER_SECTION) + ITEM_MAX_TYPE_VANILLA);
+ }
+ 
++constexpr int GetItemIndex(int section, int sub)
++{
++    return (sub < ITEM_MAX_TYPE_VANILLA)
++        ? (section * ITEM_MAX_TYPE_VANILLA + sub)
++        : (ITEM_MAX_VANILLA + section * ITEM_MAX_EX_PER_SECTION + (sub - ITEM_MAX_TYPE_VANILLA));
++}
++
++constexpr bool IsMuZeusFenrirItem(int index)
++{
++    return index == GetItemIndex(13, 37) ||
++           index == GetItemIndex(13, 38) ||
++           index == GetItemIndex(13, 39);
++}
++
+ inline int ItemWire_GetType(const BYTE* wire)
+ {
+     return wire[0] | ((wire[3] & 0x80) << 1) | ((wire[5] & 0xF0) << 5);
+diff --git a/src/Item/Item_Display.cpp b/src/Item/Item_Display.cpp
+index 23f97a7..b3e92f7 100644
+--- a/src/Item/Item_Display.cpp
++++ b/src/Item/Item_Display.cpp
+@@ -76,7 +76,12 @@ void __cdecl RenderItemName(int i, DWORD o, int ItemLevel, int ItemOption, bool
+     // chicos en algunos caminos, igual que en los guards del tooltip.
+     const char* name = "";
+     {
+-        int attrIdx = (int)v7 - ITEM_MODEL_BASE;
++        // Items added through ContentCatalog use a dynamic model slot.  That
++        // slot is not `item type + 400`, so looking the name up through v7
++        // leaves the string empty (and a skilled item is shown only as
++        // "+skill").  Resolve the model back to its real item type first.
++        const int catalogType = gContentCatalog.GetModelItemType((int)v7);
++        int attrIdx = (catalogType >= 0) ? catalogType : (int)v7 - ITEM_MODEL_BASE;
+         unsigned int abase = (unsigned int)(uintptr_t)DAT_07d78068;
+         if (abase >= 0x100000u && abase < 0x80000000u && attrIdx >= 0 && attrIdx < ITEM_MAX_EX)
+             name = (const char*)(uintptr_t)(abase + (unsigned int)attrIdx * 64u);
+diff --git a/src/Model/Model_Items.cpp b/src/Model/Model_Items.cpp
+index 8e34b21..e1b407a 100644
+--- a/src/Model/Model_Items.cpp
++++ b/src/Model/Model_Items.cpp
+@@ -361,6 +361,14 @@ void __cdecl Model_LoadPlayerAndItemMeshes(void)
+                 *(DWORD*)(A + 16 * action + 4) = 0x3ECCCCCD;
+             }
+ 
++            if (*(short*)(playerModelBase + 188 * 390 + 38) >= 181) {
++                for (int action = 141; action < 181; ++action) {
++                    *(float*)(A + 16 * action + 4) = action >= 177 ? 1.0f
++                        : (action >= 161 && action < 173 ? 0.6f : 0.4f);
++                    *(BYTE*)(A + 16 * action) = action < 161 ? 1 : 0;
++                }
++            }
++
+             // Per-action overrides
+             *(DWORD*)(A + 2084) = 0x3ECCCCCD;  // 0.40f
+             *(DWORD*)(A + 1780) = 0x3E8F5C29;  // 0.28f
+diff --git a/src/Model/Model_SkillEffects.cpp b/src/Model/Model_SkillEffects.cpp
+index deccd68..3a9315e 100644
+--- a/src/Model/Model_SkillEffects.cpp
++++ b/src/Model/Model_SkillEffects.cpp
+@@ -6,11 +6,19 @@
+ #include "stdafx.h"
+ #include "globals.h"
+ #include "functions.h"
++#include "Item/ItemDefines.h"
+ 
+ // IDA: OpenImages
+ void __cdecl UI_LoadInterfaceTextures(void)
+ {
++    for (int n = 0; n < 5; ++n) {
++        char file[96];
++        sprintf_s(file, "Effect\\MuZeusFenrir\\eff_lightinga%02d.jpg", n + 1);
++        OpenJPG(file, BITMAP_FENRIR_FOOT + n, 0x2601, 0x2900, 0, '\x01');
++    }
+     OpenJPG("Interface\\Skill.jpg",          0x12a, 0x2600, 0x2900, 0, '\x01');
++    // Original 1.02 command atlas. Plasma Storm uses column 4, row 0.
++    OpenJPG("Interface\\command.jpg",        0x12b, 0x2600, 0x2900, 0, '\x01');
+     OpenJPG("Interface\\Item_Back01.jpg",    0x104, 0x2600, 0x2900, 0, '\x01');
+     OpenJPG("Interface\\Item_Back02.jpg",    0x105, 0x2600, 0x2900, 0, '\x01');
+     OpenJPG("Interface\\Item_Cap.jpg",       0x107, 0x2600, 0x2900, 0, '\x01');
+diff --git a/src/Monster/Monster.cpp b/src/Monster/Monster.cpp
+index a3dc395..7f14cb2 100644
+--- a/src/Monster/Monster.cpp
++++ b/src/Monster/Monster.cpp
+@@ -1012,6 +1012,9 @@ constexpr std::array<MonsterDefinition, 256> MakeMonsterDefinitions()
+     definitions[249] = MonsterDefinition(390, SpawnLoader::None).WithRight(MODEL_SPEAR + 7).WithInitializer(InitializeMonster247);
+     definitions[250] = MonsterDefinition(336, SpawnLoader::Npc, 336).WithInitializer(InitializeMonster250);
+     definitions[251] = MonsterDefinition(338, SpawnLoader::Npc, 338).WithScale(0.95f);
++    // Loja GM MuZeus: classe propria no servidor, reutilizando o visual do
++    // Stadium Guard sem alterar a loja original da classe 239.
++    definitions[252] = MonsterDefinition(347, SpawnLoader::Npc, 347);
+     definitions[253] = MonsterDefinition(337, SpawnLoader::Npc, 337).WithInitializer(InitializeMonster253);
+     definitions[254] = MonsterDefinition(339, SpawnLoader::Npc, 339);
+     definitions[255] = MonsterDefinition(335, SpawnLoader::Npc, 335).WithInitializer(InitializeMonster255);
+diff --git a/src/Net/Recv/Recv_Character.cpp b/src/Net/Recv/Recv_Character.cpp
+index 31f632f..2b75f94 100644
+--- a/src/Net/Recv/Recv_Character.cpp
++++ b/src/Net/Recv/Recv_Character.cpp
+@@ -203,8 +203,8 @@ void Recv_CharList(const BYTE* Msg, int Size)
+         c[444] = (BYTE)klass;
+ 
+         char name[11]; for (int k = 0; k < 10; ++k) name[k] = (char)rec[1+k]; name[10] = 0;
+-        NetLog("NET:    F3/00 slot=%d class=%d level=%d name='%s'",
+-               slot, klass, level, name);
++        NetLog("NET:    F3/00 slot=%d class=%d level=%d ctl=%u name='%s'",
++               slot, klass, level, (unsigned)ctlCode, name);
+ 
+         // Equipment visuals: CharSet[1..10] = rec[16..25] (10 bytes packed).
+         // Pipeline ya completo (LevelConvert + DeleteBug + CreateBug + ChangeCharacterExt).
+@@ -324,6 +324,17 @@ void Recv_DeleteChar(const BYTE* Msg)
+ // ---------------------------------------------------------------------------
+ void Recv_JoinMapServer(const BYTE* Msg, int bEncrypted)
+ {
++    // O F3/03 desta versao nao envia CtlCode: Msg[45] e outro campo do
++    // personagem. Preserve o tipo recebido na lista F3/00 antes de limpar o
++    // pool do char-select e aplique-o ao novo Hero criado para o mapa.
++    BYTE selectedCtlCode = 0;
++    if (DAT_07abf5d0 && SelectedHero < 5) {
++        const BYTE* selected = (const BYTE*)(uintptr_t)DAT_07abf5d0 + SelectedHero * 0x394;
++        selectedCtlCode = selected[0x1C0];
++    } else if (DAT_07abf5d8) {
++        selectedCtlCode = *((const BYTE*)(uintptr_t)DAT_07abf5d8 + 0x1C0);
++    }
++
+     gNetwork.ResetCharacterData();
+     // El F3/03 que envía el server MuEmu (Protocol.cpp GDCharacterInfoSend →
+     // DataServer → DGCharacterInfoRecv → cliente) llega con bEncrypted=false: el
+@@ -535,7 +546,7 @@ void Recv_JoinMapServer(const BYTE* Msg, int bEncrypted)
+     *(unsigned int*)(heroPtr + 0xf0) = 0x3e99999a;
+     heroPtr[445] = 0;
+     heroPtr[746] = Msg[44];      // skill bonus / curse-of-equipment slot
+-    heroPtr[448] = Msg[45];      // magic bonus / second-pwd flag
++    heroPtr[448] = selectedCtlCode; // tipo preservado do F3/00 (GM/ADM)
+     heroPtr[132] = 1;            // alive flag
+     DAT_07abf5d8 = (char*)heroPtr;   // bind global Hero pointer
+ 
+diff --git a/src/Net/Recv/Recv_Viewport.cpp b/src/Net/Recv/Recv_Viewport.cpp
+index b39e663..f85ab4e 100644
+--- a/src/Net/Recv/Recv_Viewport.cpp
++++ b/src/Net/Recv/Recv_Viewport.cpp
+@@ -441,6 +441,9 @@ void NetRecv_12(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
+             // has no faithful class/equipment visual setup.
+             const BYTE charSet0 = e[4];
+             slot[0x1bc] = (BYTE)(((charSet0 >> 4) | (charSet0 & 0x10)) >> 1);
++            // O pacote 0x12 original nao possui CtlCode. e[0x0e] ainda faz
++            // parte de CharSet e nao pode ser tratado como cargo.
++            slot[0x1c0] = 0;
+             slot[445] = 0;
+             slot[0x2ea] = dirpk & 0x0F;
+             switch (charSet0 & 0x0F) {
+diff --git a/src/Net/SecondPassword.cpp b/src/Net/SecondPassword.cpp
+index bf1504a..169a796 100644
+--- a/src/Net/SecondPassword.cpp
++++ b/src/Net/SecondPassword.cpp
+@@ -138,6 +138,7 @@
+ #include "stdafx.h"
+ #include "Item/ContentCatalog.h"
+ #include "Item/ItemDefines.h"
++#include "Item/FenrirAnimation.h"
+ #include "Item/RightClickMove.h"
+ #include "Config/UserSettings.h"
+ #include "Game/MapManager.h"
+@@ -1770,6 +1771,10 @@ extern int DAT_07d78068;   // ItemAttribute base (declared in globals.h)
+ void __cdecl SetPlayerStop(int c) {
+     *(unsigned char*)(c + 0x300) = 0;   // c+768 = stamina counter
+ 
++    const int helperOwnModel = gContentCatalog.EntityHelperModel((const void*)(uintptr_t)c);
++    const int helperItemType = gContentCatalog.GetModelItemType(helperOwnModel);
++    const bool isMuZeusFenrir = IsMuZeusFenrirItem(helperItemType);
++
+     auto SetAction_local = [c](unsigned char act) {
+         if (*(unsigned char*)(c + 0x105) != act) {
+             *(unsigned char*)(c + 0x106) = *(unsigned char*)(c + 0x105);
+@@ -1800,9 +1805,16 @@ void __cdecl SetPlayerStop(int c) {
+     if (*(short*)(c + 2) == 390) {
+         // ── Player path ─────────────────────────────────────────────────────
+         short v1 = *(short*)(c + 696);  // Helper.Type
+-        if ((v1 == 818 || v1 == 819) && !*(unsigned char*)(c + 846)) {
++        // Unlike Uniria/Dinorant, Fenrir remains mounted in safe zones.  The
++        // logical helper is still 819, therefore the catalog identity is what
++        // distinguishes this exception from the vanilla Dinorant.
++        if ((v1 == 818 || v1 == 819) &&
++            !*(unsigned char*)(c + 846)) {
+             unsigned char act = (*(unsigned short*)(c + 624) == 0xFFFF
+                               && *(unsigned short*)(c + 648) == 0xFFFF) ? 11 : 12;
++            if (isMuZeusFenrir && FenrirAnimation::Ready())
++                act = (unsigned char)((FenrirSkillVisualActive97k((void*)c)
++                    ? FenrirAnimation::Skill : FenrirAnimation::Stand) + FenrirAnimation::Hands((void*)c));
+             SetAction_local(act);
+             goto LABEL_129;
+         }
+@@ -1938,6 +1950,10 @@ void __cdecl SetPlayerWalk(int param_1) {
+     char bSafeZone0 = *(char *)(param_1 + 0x34e);
+ 
+     // Tick de stamina (IDA L27-56). El campo en +768 (= +0x300) es el contador de stamina.
++    const int helperOwnModel = gContentCatalog.EntityHelperModel((const void*)(uintptr_t)param_1);
++    const int helperItemType = gContentCatalog.GetModelItemType(helperOwnModel);
++    const bool isMuZeusFenrir = IsMuZeusFenrirItem(helperItemType);
++
+     if (bSafeZone0) {
+         *(unsigned char *)(param_1 + 0x300) = 0;
+     } else {
+@@ -1946,7 +1962,12 @@ void __cdecl SetPlayerWalk(int param_1) {
+             // 1) move_type bit = 3 (running): always increment.
+             // 2) World 7 (Atlans): si c+0x240 (Wings1) != -1 Y c+0x242 (Wings1.lvl) > 4, incrementa.
+             // 3) Si no, si c+0x258 (Helper) != -1 Y c+0x25a > 4, incrementa.
+-            if ((*(unsigned char *)(param_1 + 0x1bc) & 7) == 3) {
++            if (isMuZeusFenrir) {
++                // O cliente 1.02 troca o Fenrir de caminhada para corrida
++                // depois de 20 passos. O Dinorant 0.97k so incrementava este
++                // contador quando o nivel do helper era maior que +4.
++                *(unsigned char *)(param_1 + 0x300) = v2 + 1;
++            } else if ((*(unsigned char *)(param_1 + 0x1bc) & 7) == 3) {
+                 *(unsigned char *)(param_1 + 0x300) = v2 + 1;
+             } else if (gMapManager.IsSwimmable(gMapManager.GetCurrentMap())) {   // IDA: World == 7
+                 if (*(short *)(param_1 + 0x240) != -1 &&
+@@ -1977,6 +1998,25 @@ void __cdecl SetPlayerWalk(int param_1) {
+     unsigned char stamina = *(unsigned char *)(param_1 + 0x300);
+     char bSafeZone = *(char *)(param_1 + 0x34e);
+ 
++    // The 0.97 Player.bmd does not contain the dedicated Fenrir rider action
++    // block introduced by the newer client.  Reusing Dinorant walk actions
++    // (32/33) makes the rider bounce like a horse and visibly desynchronises it
++    // from the Fenrir's own walk/run cycle.  Keep the stable mounted pose here;
++    // the helper object selects and plays the actual walk/run animation from
++    // its original Fenrir BMD in Scene_ObjectUpdate.
++    if (isMuZeusFenrir && !bSafeZone) {
++        if (FenrirAnimation::Ready() && FenrirSkillVisualActive97k((void*)param_1)) {
++            SetAction(param_1, FenrirAnimation::Skill + FenrirAnimation::Hands((void*)param_1));
++            goto label_119;
++        }
++        const unsigned int riderPose = FenrirAnimation::Ready()
++            ? (stamina < 20 ? FenrirAnimation::Walk + FenrirAnimation::Hands((void*)param_1)
++                            : FenrirAnimation::RunAction((void*)param_1))
++            : (((unsigned short)LH == 0xFFFF && (unsigned short)RH == 0xFFFF) ? 11u : 12u);
++        SetAction(param_1, riderPose);
++        goto label_119;
++    }
++
+     // Pendant 818 + alive: stand-with-fairy (32) or holding-something (33).
+     if (pendant == 818 && !bSafeZone) {
+         if ((unsigned short)LH == 0xFFFF && (unsigned short)RH == 0xFFFF) {
+@@ -2172,7 +2212,9 @@ void __cdecl MoveCharacterPosition(int param_1) {
+     *(float*)(param_1 + 0x14) = out[1] + *(float*)(param_1 + 0x14);
+     *(float*)(param_1 + 0x18) = out[2] + *(float*)(param_1 + 0x18);
+     float terrainH = RequestTerrainHeight(*(float*)(param_1 + 0x10), *(float*)(param_1 + 0x14));
+-    if (*(short*)(param_1 + 0x2b8) == 0x333) {
++    if (*(short*)(param_1 + 0x2b8) == 0x333 &&
++        !*(BYTE*)(param_1 + 846) &&
++        !FenrirAnimation::Mounted((void*)(uintptr_t)param_1)) {
+         if (gMapManager.GetCurrentMap() == 8 || gMapManager.GetCurrentMap() == 10)
+             terrainH += _DAT_00552848;
+         else
+diff --git a/src/Render/BMD_Anim.cpp b/src/Render/BMD_Anim.cpp
+index a569e7a..726e81a 100644
+--- a/src/Render/BMD_Anim.cpp
++++ b/src/Render/BMD_Anim.cpp
+@@ -17,6 +17,7 @@
+ #include "globals.h"
+ #include "functions.h"
+ #include "Entity/EntityView.h"
++#include "Item/FenrirAnimation.h"
+ 
+ // BMD__PlayAnimation @ 0x00440AA0 — BMD::PlayAnimation (__thiscall, 7 args in original)
+ // Advances animation frame counter (*AnimationFrame) by Speed each call. If the frame
+@@ -44,6 +45,7 @@ bool __cdecl BMD__PlayAnimation(void *This, float *AnimationFrame, float *PriorA
+     BYTE* self = (BYTE*)This;
+     if (*(short*)(self + 0x26) == 0) return true;  // model has no animations
+     BYTE action = *(BYTE*)(self + 0xa0);
++    if (action >= *(short*)(self + 0x26)) return false;
+     int actionsBase = *(int*)(self + 0x30);
+     // Guarda propia: actionsBase puede ser basura si el slot fue parcialmente
+     // inicializado (ej. particle pool con stale data). Sanity-check del rango:
+@@ -96,6 +98,22 @@ bool __cdecl BMD__PlayAnimation(void *This, float *AnimationFrame, float *PriorA
+ extern "C" bool __cdecl CharacterAnimation(int c, int o)
+ {
+     short type = *(short*)(o + 2);
++    // Keep the original rider skill until its 13-key clip completes, even
++    // if a legacy mounted-action selector attempts to restore Dinorant.
++    if (type == 390 && FenrirAnimation::Ready() && FenrirAnimation::Mounted((void*)c)) {
++        if (FenrirSkillVisualActive97k((void*)c)) {
++            SetAction(o, FenrirAnimation::Skill + FenrirAnimation::Hands((void*)c));
++        } else {
++            const BYTE oldAction = *(BYTE*)(o + 261);
++            if (oldAction == 11 || oldAction == 12 || oldAction == 32 || oldAction == 33) {
++                const int next = *(BYTE*)(c + 748)
++                    ? (*(BYTE*)(c + 768) < 20 ? FenrirAnimation::Walk + FenrirAnimation::Hands((void*)c)
++                                              : FenrirAnimation::RunAction((void*)c))
++                    : FenrirAnimation::Stand + FenrirAnimation::Hands((void*)c);
++                SetAction(o, next);
++            }
++        }
++    }
+     BYTE* model = (BYTE*)(uintptr_t)DAT_05828d58 + 188 * type;
+     float speed = 0.0f;
+ 
+@@ -108,7 +126,7 @@ extern "C" bool __cdecl CharacterAnimation(int c, int o)
+     BYTE  modelAction = *(BYTE*)(o + 261);  // entity[+0x105] — current action
+     int   actionsBase = (actionCount > 0) ? *(int*)(model + 48) : 0;
+     if (actionCount > 0) {
+-        if (actionsBase) {
++        if (actionsBase && modelAction < actionCount) {
+             speed = *(float*)(actionsBase + 16 * modelAction + 4);
+             if (speed < 0.0f) speed = 0.0f;
+         }
+@@ -129,10 +147,18 @@ extern "C" bool __cdecl CharacterAnimation(int c, int o)
+         *(BYTE*)(c + 757) = 15;
+     }
+ 
++    if (type == 390) FenrirSkillVisualTick97k((void*)c);
++    if (type == 390 && modelAction >= FenrirAnimation::Attack && modelAction < FenrirAnimation::Count)
++        *(BYTE*)(model + 160) = modelAction;
++
+     // BMD__PlayAnimation(model, &frame, &priorFrame, &priorAction, speed) — advances frame.
+     // (IDA passes 7 args incl. Pos=o+16, HeadAngle=o+28; our 5-arg variant ignores them.)
+     bool bPlaying = BMD__PlayAnimation((void*)model, (float*)(o + 264), (float*)(o + 268),
+                         (void*)(o + 262), speed);
+ 
++    if (type == 390 && modelAction >= FenrirAnimation::Skill &&
++        modelAction < FenrirAnimation::Damage && !FenrirSkillVisualActive97k((void*)c)) {
++        SetPlayerStop(c);
++    }
+     return bPlaying;
+ }
+diff --git a/src/Render/BMD_LegacyDraw.cpp b/src/Render/BMD_LegacyDraw.cpp
+index 784c5a1..1f0108b 100644
+--- a/src/Render/BMD_LegacyDraw.cpp
++++ b/src/Render/BMD_LegacyDraw.cpp
+@@ -1458,7 +1458,7 @@ void __cdecl RenderObjectScreen(int param_1, unsigned int param_2, unsigned char
+         else if (param_1 == MODEL_HELPER + 105) local_3bc = rawf(0.0020f);
+         else if (param_1 == MODEL_HELPER + 106) local_3bc = rawf(0.0015f);
+         else if (param_1 == MODEL_HELPER + 107) local_3bc = rawf(0.0034f);
+-        else if (param_1 >= MODEL_HELPER + 109 && param_1 <= MODEL_HELPER + 112) local_3bc = rawf(0.0045f);
++        else if (param_1 >= MODEL_HELPER + 109 && param_1 <= MODEL_HELPER + 112) local_3bc = rawf(0.0070f);
+         else if (param_1 >= MODEL_HELPER + 113 && param_1 <= MODEL_HELPER + 115) local_3bc = rawf(0.0018f);
+         else if (param_1 >= MODEL_POTION + 112 && param_1 <= MODEL_POTION + 113) local_3bc = rawf(0.0032f);
+         else if (param_1 == MODEL_HELPER + 116) local_3bc = rawf(0.0021f);
+@@ -1706,9 +1706,14 @@ void __cdecl RenderObjectScreen(int param_1, unsigned int param_2, unsigned char
+ #if ITEM3D_FAITHFUL_POSITION
+     // Descarta los ajustes por tipo que el port fue acumulando — ver la nota
+     // junto al VectorMA, arriba. IDA escribe acá la posición del rayo, sin más.
+-    *(float *)(ent + 0x10) = rayPos[0];
+-    *(float *)(ent + 0x14) = rayPos[1];
+-    *(float *)(ent + 0x18) = rayPos[2];
++    // The imported 1.02 Fenrir horn models have an off-centre origin.  Their
++    // dedicated pose above compensates that origin; retain it only for these
++    // models while every native 0.97 item keeps the faithful ray position.
++    const bool importedFenrirIcon =
++        param_1 >= MODEL_HELPER + 109 && param_1 <= MODEL_HELPER + 112;
++    *(float *)(ent + 0x10) = importedFenrirIcon ? outPos[0] : rayPos[0];
++    *(float *)(ent + 0x14) = importedFenrirIcon ? outPos[1] : rayPos[1];
++    *(float *)(ent + 0x18) = importedFenrirIcon ? outPos[2] : rayPos[2];
+ #else
+     *(float *)(ent + 0x10) = outPos[0];
+     *(float *)(ent + 0x14) = outPos[1];
+@@ -1834,6 +1839,7 @@ void __cdecl RenderObjectScreen(int Type, unsigned int ItemLevel, unsigned char
+     // 0.97.20: un modelo dinámico del catálogo (agregado >= 512) toma la pose,
+     // escala y altura del vanilla que imita; se dibuja con su propio modelo.
+     const int drawType = Type;
++    const bool fenrirHorn = IsMuZeusFenrirItem(gContentCatalog.GetModelItemType(drawType));
+     if (Type >= MODEL_MAX_VANILLA) {
+         const int itemType = gContentCatalog.GetModelItemType(Type);
+         if (itemType >= 0) Type = ItemEntityModel(itemType);
+@@ -1869,6 +1875,14 @@ void __cdecl RenderObjectScreen(int Type, unsigned int ItemLevel, unsigned char
+         angle[2] = pose->RotationZ;
+     }
+ 
++    if (fenrirHorn) {
++        // Do not inherit Dinorant's inventory pose. The fr_6 horn occupies
++        // 2x2 slots and needs its own scale; older catalog poses were too small.
++        position[0] -= pose ? pose->PositionX : 0.0f;
++        position[1] -= pose ? pose->PositionY : 0.0f;
++        angle[0] = 270.0f; angle[1] = 20.0f; angle[2] = 0.0f;
++    }
++
+     if (Select == 1)
+         angle[1] = (float)DAT_05826e08 * 0.45f;
+ 
+@@ -1892,6 +1906,7 @@ void __cdecl RenderObjectScreen(int Type, unsigned int ItemLevel, unsigned char
+     *(float*)((BYTE*)model + 0x84) = inventoryPose.BodyHeight;
+     float scale = (int)ItemLevel < 0 ? inventoryPose.NegativeLevelScale : inventoryPose.Scale;
+     if (pose && pose->Scale > 0.0f) scale = pose->Scale;
++    if (fenrirHorn) scale = 0.0060f;
+ 
+     ObjectSelect_AnimationFrame = 0;
+     ObjectSelect_PriorAnimationFrame = 0;
+diff --git a/src/Render/Entity_DrawByType.cpp b/src/Render/Entity_DrawByType.cpp
+index 0531452..ac0db8a 100644
+--- a/src/Render/Entity_DrawByType.cpp
++++ b/src/Render/Entity_DrawByType.cpp
+@@ -159,6 +159,12 @@ static void MoltSilhouette_Render(unsigned char *model, unsigned char *o)
+ void __cdecl Draw_RenderObject(void *param_1_v, int param_2, int param_3, char param_4)
+ {
+     unsigned char *param_1 = (unsigned char *)param_1_v;
++
++    // No login, a nova marca e um bitmap 2D; nao renderizar a malha antiga
++    // que recorta qualquer textura no formato das letras "MU".
++    if (SceneFlag == 2 && *(short *)(param_1 + 2) == 0xa2)
++        return;
++
+     // Model context for this entity type
+     void *model = (void *)(DAT_05828d58 + *(short *)(param_1 + 2) * 0xbc);
+ 
+diff --git a/src/Render/Entity_Render.cpp b/src/Render/Entity_Render.cpp
+index 0148e31..2158f22 100644
+--- a/src/Render/Entity_Render.cpp
++++ b/src/Render/Entity_Render.cpp
+@@ -152,6 +152,8 @@
+ 
+ #include "stdafx.h"
+ #include "Item/ContentCatalog.h"
++#include "Item/ItemDefines.h"
++#include "Game/MapManager.h"
+ #include "Render/Entity_Render.h"
+ #include <math.h>
+ 
+@@ -309,8 +311,92 @@ uint RenderBugs(void)
+             // helper puesto (catálogo); la lógica del bug sigue con el tipo vanilla.
+             const int ownModel = ownerPtr ? gContentCatalog.EntityHelperModel((const void*)(uintptr_t)ownerPtr) : -1;
+             const int drawModel = (ownModel >= 0) ? ownModel : typeCode;
++            const int helperItem = gContentCatalog.GetModelItemType(drawModel);
++            // In a safe zone the rider is on foot; hide mount and its effects.
++            if (IsMuZeusFenrirItem(helperItem) && ownerPtr &&
++                *(BYTE*)(ownerPtr + 846)) continue;
++            const int thunderModel = IsMuZeusFenrirItem(helperItem) ? gContentCatalog.GetFenrirThunderModel() : -1;
+             *(short*)(slot + 2) = (short)drawModel;
+             Entity_PrepareRender((unsigned char*)slot, 0u, 0, 0);
++            if (IsMuZeusFenrirItem(helperItem) && drawModel >= 0 && drawModel < MODEL_MAX_TOTAL) {
++                // Original Fenrir contact bones and five-frame ground atlas.
++                // Persistent footprints stay at the point of contact, rather
++                // than following the pet or restarting every render frame.
++                struct Footprint { float x, y; DWORD born; int map; };
++                static Footprint prints[10][16] = {};
++                static int next[10] = {};
++                static float prior[10] = {};
++                static int priorAction[10] = {};
++                const int action = (BYTE)slot[261];
++                const float frame = *(float*)(slot + 264);
++                const bool restarted = action != priorAction[i] || frame < prior[i];
++                BYTE* model = (BYTE*)(uintptr_t)DAT_05828d58 + 188 * drawModel;
++                BYTE* matrices = slot[0x110] == 1 ? *(BYTE**)(slot + 0x114) : (BYTE*)&DAT_06970a9c;
++                const DWORD now = GetTickCount();
++                const int map = gMapManager.GetCurrentMap();
++                auto contact = [&](int bone) {
++                    if (!matrices || bone >= *(short*)(model + 34)) return;
++                    float zero[3] = {}, p[3];
++                    BMD_TransformPosition(model, (float*)(matrices + bone * 48), zero, p, 0);
++                    Footprint& fp = prints[i][next[i]++ % 16];
++                    fp = { p[0], p[1], now, map };
++                };
++                if (action == 1 && (restarted || prior[i] < 1.0f) && frame >= 1.0f) {
++                    contact(22); contact(28); contact(36); contact(44);
++                } else if (action == 2) {
++                    if ((restarted || prior[i] < 1.0f) && frame >= 1.0f) {
++                        contact(22); contact(28);
++                    }
++                    if (prior[i] < 4.8f && frame >= 4.8f) {
++                        contact(36); contact(44);
++                    }
++                }
++                prior[i] = frame;
++                priorAction[i] = action;
++                float light[3] = { 1.0f, 0.2f, 0.1f };
++                if (helperItem == GetItemIndex(13, 38)) {
++                    light[0] = 0.2f; light[1] = 0.4f; light[2] = 1.0f;
++                } else if (helperItem == GetItemIndex(13, 39)) {
++                    light[0] = 1.0f; light[1] = 0.8f; light[2] = 0.2f;
++                }
++                if (SceneFlag == 5) {
++                    EnableAlphaBlend();
++                    for (const Footprint& fp : prints[i]) {
++                        const DWORD age = now - fp.born;
++                        if (fp.born && age < 1000 && fp.map == map)
++                            RenderTerrainAlphaBitmap(BITMAP_FENRIR_FOOT + age / 200,
++                                fp.x, fp.y, 0.6f, 0.6f, light, 0.0f, 1.0f - age / 1000.0f);
++                    }
++                    GL_ResetState();
++                }
++                // Original lightning_type01 geometry, sampled on the same
++                // bones as the 1.02 emitter; no generic map lightning sprites.
++                if (thunderModel >= 0 && matrices && *(short*)(model + 34) > 53) {
++                    static DWORD pulse[10] = {};
++                    static int anchor[10] = {};
++                    static float rotation[10][3] = {};
++                    if (!pulse[i] || now - pulse[i] >= 160) {
++                        const int anchors[] = { 10, 14, 2, 50, 51, 53 };
++                        anchor[i] = anchors[rand() % 6];
++                        for (int axis = 0; axis < 3; ++axis) rotation[i][axis] = (float)(rand() % 360);
++                        pulse[i] = now;
++                    }
++                    float zero[3] = {}, p[3];
++                    BMD_TransformPosition(model, (float*)(matrices + anchor[i] * 48), zero, p, 0);
++                    BYTE bolt[0x200] = {};
++                    bolt[0] = 1;
++                    *(short*)(bolt + 2) = (short)thunderModel;
++                    *(float*)(bolt + 12) = anchor[i] == 14 || anchor[i] >= 50 ? 0.2f : 0.4f;
++                    memcpy(bolt + 16, p, sizeof(p));
++                    memcpy(bolt + 28, rotation[i], sizeof(rotation[i]));
++                    memcpy(bolt + 232, light, sizeof(light));
++                    *(int*)(bolt + 88) = -1;
++                    *(int*)(bolt + 100) = 0;
++                    *(float*)(bolt + 104) = 1.0f;
++                    *(float*)(bolt + 360) = 0.8f * (1.0f - (now - pulse[i]) / 160.0f);
++                    Entity_PrepareRender(bolt, 0u, 0, 0);
++                }
++            }
+             *(short*)(slot + 2) = typeCode;
+             if (typeCode == 0x330) {   // IDA: type==816 → sparkle 1150 (pool de efectos, no causa whiteout)
+                 // Fairy helper sparkle effect
+diff --git a/src/Render/Entity_RenderAll_3D.cpp b/src/Render/Entity_RenderAll_3D.cpp
+index 71fee13..6c25ea0 100644
+--- a/src/Render/Entity_RenderAll_3D.cpp
++++ b/src/Render/Entity_RenderAll_3D.cpp
+@@ -79,6 +79,7 @@
+ 
+ #include "stdafx.h"
+ #include "Render/Entity_RenderAll_3D.h"
++#include "Render/RankEmblem.h"
+ 
+ 
+ // IDA: Entity_RenderAll_3D (0x0045AB00)
+@@ -97,6 +98,7 @@ void Entity_RenderAll_3D(void)
+     DAT_07abf5d4 = 0;
+     _DAT_07abf5e8 = 0;
+     iVar2 = 0;
++    RankEmblem::BeginFrame();
+ 
+     do {
+         pcVar1 = (char *)(DAT_07abf5d0 + iVar3);
+@@ -121,12 +123,14 @@ void Entity_RenderAll_3D(void)
+             // borde de selección). El IDA pasa `(slot == SelectedCharacter || SelectedNpc)`
+             // y el Hero está EXCLUIDO de esos: va 0.
+             RenderCharacter((undefined4 *)pcVar1, (undefined4 *)pcVar1, (undefined4 *)0);
++            RankEmblem::SpawnForEntity(pcVar1);
+         } else if ((*pcVar1 != '\0') && (pcVar1[0x160] != '\0')) {
+             DAT_07abf5d4 = DAT_07abf5d4 + 1;
+             // is_local_player = (slot == SelectedCharacter || slot == SelectedNpc)
+             puVar4 = ((iVar2 == SelectedCharacter) || (iVar2 == SelectedNpc))
+                      ? (undefined4 *)0x1 : (undefined4 *)0x0;
+             RenderCharacter((undefined4 *)pcVar1, (undefined4 *)pcVar1, puVar4);
++            RankEmblem::SpawnForEntity(pcVar1);
+         }
+ 
+         iVar3 += 0x394;
+diff --git a/src/Render/HUD_Pass5.cpp b/src/Render/HUD_Pass5.cpp
+index 21f8154..688cb89 100644
+--- a/src/Render/HUD_Pass5.cpp
++++ b/src/Render/HUD_Pass5.cpp
+@@ -30,6 +30,7 @@
+ 
+ #include "stdafx.h"
+ #include "Game/HeroVitals.h"
++#include "Item/ContentCatalog.h"
+ #include "globals.h"
+ #include "structs.h"
+ #include "functions.h"
+@@ -225,7 +226,22 @@ extern "C" void __cdecl sub_4BB940(float HeightArg, float xArg, float yArg,
+     float u_uv = (float)((double)(a4 * ((v10 - 1) % 8)) * 0.00390625);
+     float uW   = fw * 0.00390625f;
+     float vH   = (fh - 1.0f) * 0.00390625f;
+-    GL_DrawTexture(298, fx, fy, fw, fh, u_uv, v_uv, uW, vH, 1, 1);
++    const bool plasmaStorm = v10 == 49 && IsMuZeusFenrirItem(
++        gContentCatalog.GetModelItemType(gContentCatalog.EntityHelperModel((const void*)(uintptr_t)Hero)));
++    if (plasmaStorm) {
++        u_uv = 128.0f / 256.0f;
++        v_uv = 0.0f;
++        uW = 32.0f / 256.0f;
++        vH = 37.0f / 256.0f;
++    }
++    const DWORD cooldown = plasmaStorm ? FenrirCooldownRemaining97k() : 0;
++    if (cooldown) glColor3f(0.45f, 0.45f, 0.45f);
++    GL_DrawTexture(plasmaStorm ? 299 : 298, fx, fy, fw, fh, u_uv, v_uv, uW, vH, 1, 1);
++    if (cooldown) {
++        glColor3f(1.0f, 0.8f, 0.2f);
++        RenderNumber2D(fx + fw * 0.5f - 5.0f, fy + 8.0f, (cooldown + 999) / 1000, 10.0f, 14.0f);
++        glColor3f(1.0f, 1.0f, 1.0f);
++    }
+ 
+     // Keybind digit per-hero.
+     BYTE keybind = *(unsigned char*)(CA + (SelectedHero << 6) + slot + 215);
+diff --git a/src/Render/MoveJoint.cpp b/src/Render/MoveJoint.cpp
+index e598a52..4e5c422 100644
+--- a/src/Render/MoveJoint.cpp
++++ b/src/Render/MoveJoint.cpp
+@@ -897,6 +897,32 @@ LAB_0047036e:
+     // `if (lifetime < 5) color *= 0.76923078`, que en IDA es del tipo **1176**
+     // (L785-791).
+     if (iVar16 == 0x4e6) {
++        if (*(int*)(param_1 + 8) == 100) {
++            // Fenrir Plasma Storm trajectory (ZzzEffectJoint): separate from
++            // legacy subtype 3, which kills distant beams. Target is a snapshot
++            // so a monster dying during charge cannot invalidate the effect.
++            float* pos = (float*)(param_1 + 16);
++            float* target = (float*)(param_1 + 68);
++            const float width = *(float*)(param_1 + 12);
++            for (int n = 0; n < 50; ++n) {
++                const float distance = MoveHumming(pos, (float*)(param_1 + 40), target, 50.0f);
++                float angle[3] = {
++                    *(float*)(param_1 + 40) + (rand() % 1024 - 512) / width,
++                    *(float*)(param_1 + 44),
++                    *(float*)(param_1 + 48) + (rand() % 1024 - 512) / width
++                };
++                float matrix[12], step[3] = {0.0f, -50.0f, 0.0f}, rotated[3];
++                Matrix_BuildFromEuler(angle, matrix);
++                Joint_SegmentTick((int)(uintptr_t)param_1, matrix);
++                if (distance < 75.0f) break;
++                Vector_Rotate(step, matrix, rotated);
++                for (int axis = 0; axis < 3; ++axis) pos[axis] += rotated[axis];
++            }
++            // No extra segment using the unrelated generic local matrix.
++            const int remaining = --*(int*)(param_1 + 2488);
++            if (remaining < 0) *param_1 = 0;
++            return (char*)(intptr_t)remaining;
++        }
+         MoveJoint_GenericTail(param_1);   // IDA: 1254 no tiene case -> cae en la cola generica
+         goto switchD_caseD_4ef;
+     }
+diff --git a/src/Render/RankEmblem.cpp b/src/Render/RankEmblem.cpp
+new file mode 100644
+index 0000000..3d742d9
+--- /dev/null
++++ b/src/Render/RankEmblem.cpp
+@@ -0,0 +1,167 @@
++#include "stdafx.h"
++#include "Render/RankEmblem.h"
++#include "Entity/EntityView.h"
++#include <math.h>
++
++namespace RankEmblem {
++
++namespace {
++// O servidor usa o bit 32 para conceder autoridade de GameMaster. Para
++// diferenciar visualmente um administrador sem perder essa autoridade, o
++// painel grava 32|8 (40) para ADM.
++constexpr BYTE CtlGameMaster = 32;
++constexpr BYTE CtlAdministrator = 40;
++bool s_GameMasterTextureLoaded = false;
++bool s_AdministratorTextureLoaded = false;
++GLboolean s_DepthTestWasEnabled = GL_TRUE;
++GLboolean s_FogWasEnabled = GL_FALSE;
++GLboolean s_LightingWasEnabled = GL_FALSE;
++
++struct QueuedEmblem {
++    int texture;
++    float position[3];
++    float scale;
++};
++
++QueuedEmblem s_Queue[400] = {};
++int s_QueueCount = 0;
++}
++
++extern "C" void DbgLogPublic(const char* msg);
++
++void LoadTextures()
++{
++    s_GameMasterTextureLoaded = OpenTGA(
++        "Effect/RankGM.tga", TextureGameMaster, 0x2601, 0x2900, 0, '\x01') != 0;
++    s_AdministratorTextureLoaded = OpenTGA(
++        "Effect/RankAdmin.tga", TextureAdministrator, 0x2601, 0x2900, 0, '\x01') != 0;
++
++    char message[128];
++    _snprintf_s(message, sizeof(message), _TRUNCATE,
++        "RankEmblem: GM texture=%d ADM texture=%d",
++        s_GameMasterTextureLoaded ? 1 : 0,
++        s_AdministratorTextureLoaded ? 1 : 0);
++    DbgLogPublic(message);
++}
++
++bool IsTexture(int texture)
++{
++    return texture == TextureGameMaster || texture == TextureAdministrator;
++}
++
++void BeginFrame()
++{
++    s_QueueCount = 0;
++}
++
++void BeginDraw()
++{
++    // O pool normal mantem GL_DEPTH_TEST ligado para glows e particulas. Isso
++    // fazia o personagem, as asas e as armas esconderem quase todo o emblema,
++    // deixando visivel apenas um pequeno bloco escuro. O indicador de cargo e
++    // uma identificacao de interface e precisa ser desenhado por cima.
++    s_DepthTestWasEnabled = glIsEnabled(GL_DEPTH_TEST);
++    s_FogWasEnabled = glIsEnabled(GL_FOG);
++    s_LightingWasEnabled = glIsEnabled(GL_LIGHTING);
++    glDisable(GL_DEPTH_TEST);
++    glDisable(GL_FOG);
++    glDisable(GL_LIGHTING);
++    GL_DisableDepthWrites();
++    GL_DisableCullFace();
++
++    // Estado exclusivo para PNG/OZT com transparencia real. O valor 5 no
++    // cache obriga o proximo sprite comum a restaurar o modo solicitado pelo
++    // proprio pool, sem alterar os demais efeitos do cliente.
++    DAT_083a412c = 5;
++    glEnable(GL_BLEND);
++    // A arte possui fundo RGB preto com alpha zero. O aditivo ponderado pelo
++    // alpha torna esse fundo matematicamente invisivel e preserva o brilho do
++    // emblema, mesmo nos drivers antigos usados por este cliente.
++    glBlendFunc(GL_SRC_ALPHA, GL_ONE);
++    DAT_083a411d = '\0';
++    glDisable(GL_ALPHA_TEST);
++    DAT_083a4125 = '\x01';
++    glEnable(GL_TEXTURE_2D);
++    glTexEnvf(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, (float)GL_MODULATE);
++}
++
++void EndDraw()
++{
++    if (s_DepthTestWasEnabled != GL_FALSE)
++        glEnable(GL_DEPTH_TEST);
++    if (s_FogWasEnabled != GL_FALSE)
++        glEnable(GL_FOG);
++    if (s_LightingWasEnabled != GL_FALSE)
++        glEnable(GL_LIGHTING);
++}
++
++void SpawnForEntity(const void* entity)
++{
++    if ((SceneFlag != 4 && SceneFlag != 5) || !entity) return;
++
++    const EntityView view(entity);
++    if (!view.IsActive() || view.Kind() != EntityView::PlayerKind) return;
++
++    const BYTE ctlCode = view.CtlCode();
++    int texture = -1;
++    if ((ctlCode & CtlAdministrator) == CtlAdministrator && s_AdministratorTextureLoaded)
++        texture = TextureAdministrator;
++    else if ((ctlCode & CtlGameMaster) != 0 && s_GameMasterTextureLoaded)
++        texture = TextureGameMaster;
++    if (texture < 0) return;
++
++    // Movimento vertical e pulso discretos. A fase por personagem evita que
++    // todos os emblemas da tela se movam exatamente juntos.
++    const float phase = (float)GetTickCount() * 0.0032f + (float)view.NetworkKey() * 0.17f;
++    const float pulse = (float)sin((double)phase);
++    if (s_QueueCount >= (int)(sizeof(s_Queue) / sizeof(s_Queue[0]))) return;
++
++    QueuedEmblem& emblem = s_Queue[s_QueueCount++];
++    emblem.texture = texture;
++    emblem.position[0] = view.X();
++    emblem.position[1] = view.Y();
++    const bool inWorld = (SceneFlag == 5);
++    emblem.position[2] = view.Z() + view.Height()
++        + (inWorld ? 125.0f : 115.0f) + pulse * 3.0f;
++    emblem.scale = (inWorld ? 0.65f : 0.42f) + pulse * 0.010f;
++}
++
++void RenderQueued()
++{
++    if (s_QueueCount <= 0) return;
++
++    static DWORD s_LastRenderLog = 0;
++    const DWORD now = GetTickCount();
++    if (now - s_LastRenderLog >= 2000) {
++        s_LastRenderLog = now;
++        const int texture = s_Queue[0].texture;
++        char message[192];
++        _snprintf_s(message, sizeof(message), _TRUNCATE,
++            "RankEmblem: draw scene=%d count=%d tex=%d size=%.0fx%.0f gl=%u pos=%.1f,%.1f,%.1f scale=%.3f",
++            SceneFlag, s_QueueCount, texture,
++            *(float*)((char*)&DAT_083a7cc0 + texture * 0x38),
++            *(float*)((char*)&DAT_083a7cc4 + texture * 0x38),
++            (unsigned)(&DAT_083a7ccc)[texture * 0x0e],
++            s_Queue[0].position[0], s_Queue[0].position[1], s_Queue[0].position[2],
++            s_Queue[0].scale);
++        DbgLogPublic(message);
++    }
++
++    float light[3] = { 1.0f, 1.0f, 1.0f };
++    BeginDraw();
++    for (int i = 0; i < s_QueueCount; ++i) {
++        QueuedEmblem& emblem = s_Queue[i];
++        const float width = *(float*)((char*)&DAT_083a7cc0 + emblem.texture * 0x38);
++        const float height = *(float*)((char*)&DAT_083a7cc4 + emblem.texture * 0x38);
++        // Alguns renderizadores antigos ligam texturas diretamente e deixam o
++        // cache fora de sincronia. Forca o bind real do emblema a cada desenho.
++        DAT_00561574 = 0xFFFFFFFFu;
++        RenderSprite_0(emblem.texture, emblem.position,
++            emblem.scale * width, emblem.scale * height,
++            light, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f);
++    }
++    EndDraw();
++    s_QueueCount = 0;
++}
++
++} // namespace RankEmblem
+diff --git a/src/Render/RankEmblem.h b/src/Render/RankEmblem.h
+new file mode 100644
+index 0000000..3b836bb
+--- /dev/null
++++ b/src/Render/RankEmblem.h
+@@ -0,0 +1,17 @@
++#pragma once
++#include "Item/ItemDefines.h"
++
++namespace RankEmblem {
++
++constexpr int TextureGameMaster = BITMAP_MAX_TOTAL - 2;
++constexpr int TextureAdministrator = BITMAP_MAX_TOTAL - 1;
++
++void LoadTextures();
++void BeginFrame();
++void SpawnForEntity(const void* entity);
++void RenderQueued();
++bool IsTexture(int texture);
++void BeginDraw();
++void EndDraw();
++
++} // namespace RankEmblem
+diff --git a/src/Render/Render_Frame.cpp b/src/Render/Render_Frame.cpp
+index 9885c3e..89fe255 100644
+--- a/src/Render/Render_Frame.cpp
++++ b/src/Render/Render_Frame.cpp
+@@ -212,6 +212,7 @@
+ #include "Render/Render.h"
+ #include "Render/Camera.h"
+ #include "Render/Player_Render.h"
++#include "Render/RankEmblem.h"
+ 
+ // Forward decls for HUD helpers defined later in this TU.
+ void Render_CharInfoPanel(void);
+@@ -628,6 +629,7 @@ void Render_Scene3D(void)
+     }
+     Render_DrawSpritePool();                              // RenderSprites
+     RenderParticles();                              // RenderParticles (effect pool)
++    RankEmblem::RenderQueued();
+     // Números de daño flotantes (IDA Game_RenderTick:139). Va entre
+     // RenderParticles y glPopMatrix para que los números floten en world-space.
+     // CreatePoint (0x004792C0, Entity/Entity_LegacyTeleport.cpp) los crea desde
+diff --git a/src/Render/Render_WorldHelpers.cpp b/src/Render/Render_WorldHelpers.cpp
+index 7753569..254e30b 100644
+--- a/src/Render/Render_WorldHelpers.cpp
++++ b/src/Render/Render_WorldHelpers.cpp
+@@ -12,6 +12,7 @@
+ #include "Render/Camera3D.h"
+ #include "Config/UserSettings.h"
+ #include "UI/HealthBar.h"
++#include "Item/ContentCatalog.h"
+ #include "globals.h"
+ #include "functions.h"
+ 
+@@ -318,12 +319,22 @@ void __cdecl Entity_Render(void)
+                                                  * (double)_DAT_00552488 + v22);
+                 }
+ 
++                // The Fenrir item model from 1.02 is authored much smaller
++                // than 0.97 ground items.  Match the 3x catalog inventory
++                // correction while rendering it on the ground, then restore
++                // the shared item entity scale.
++                const float savedScale = *(float*)(v1 + 12);
++                const int groundItemType = gContentCatalog.GetModelItemType((int)*(short*)(v1 + 2));
++                if (IsMuZeusFenrirItem(groundItemType))
++                    *(float*)(v1 + 12) = savedScale * 3.0f;
++
+                 // IDA (L161-163) pasa `*((short*)v1 + 1)` = v1+2 = el TYPE del entity
+                 // (= model del item, ej 662) a RenderPartObject.
+                 RenderPartObject((int)v1, *(short*)(v1 + 2), 0, Light,
+                              *(float*)(v1 + 360),
+                              *(DWORD*)(v0 - 325), *(v0 - 302),
+                              1, 1, 1, 0, 2);
++                *(float*)(v1 + 12) = savedScale;
+ 
+                 *(float*)(v1 + 24) = v22;
+                 *(float*)(v1 + 16) = v20;
+diff --git a/src/Scene/Scene_AssetLoad.cpp b/src/Scene/Scene_AssetLoad.cpp
+index 14cc2fc..74bd63d 100644
+--- a/src/Scene/Scene_AssetLoad.cpp
++++ b/src/Scene/Scene_AssetLoad.cpp
+@@ -4,6 +4,7 @@
+ #include "Local/ClientText.h"
+ #include "globals.h"
+ #include "functions.h"
++#include "Render/RankEmblem.h"
+ 
+ // IDA: OpenBasicData @ 0x00510320 — Scene_LoadGameAssets
+ // Loads: cursor TGAs (slots 2-10), interface JPGs (0xE6-0x101, 0x500-0x507),
+@@ -165,6 +166,10 @@ void __cdecl Scene_LoadGameAssets(void) {
+     LoadWaveFile(0x1c, "Data\\Sound\\iCreateWindow.wav", 1, '\0');  // 28
+     LoadWaveFile(0x25, "Data\\Sound\\iRepair.wav",       1, '\0');  // 37
+     LoadWaveFile(0x26, "Data\\Sound\\iWhisper.wav",      1, '\0');  // 38
++
++    // Precisa ser o ultimo carregamento de textura desta rotina. Os loaders de
++    // modelos acima usam slots dinamicos e podiam substituir os emblemas.
++    RankEmblem::LoadTextures();
+ }
+ // Monster_LoadStartupData (IDA: Monster_Data_Load) — implemented in src/Monster/Monster_Data.cpp
+ // GL_CaptureScreenshot — implemented in src/Render/GL_State.cpp
+diff --git a/src/Scene/Scene_CharSelect.cpp b/src/Scene/Scene_CharSelect.cpp
+index 9951cdc..c7a0879 100644
+--- a/src/Scene/Scene_CharSelect.cpp
++++ b/src/Scene/Scene_CharSelect.cpp
+@@ -179,6 +179,7 @@
+ 
+ #include "stdafx.h"
+ #include "Scene/Scene_CharSelect.h"
++#include "Render/RankEmblem.h"
+ 
+ 
+ // Scene_CharSelect @ 0x00523B30
+@@ -306,6 +307,7 @@ int Scene_CharSelect(void)
+         GL_BeginSprite();                    // SkillEffect_Render_2
+         Render_DrawSpritePool();                    // Portal_Render
+         RenderParticles();                    // ItemDrop_Render_2
++        RankEmblem::RenderQueued();
+         glPopMatrix();
+         GL_Begin2D();                    // GL_SetupOrtho2D
+         glColor3f(1.0f, 1.0f, 1.0f);
+diff --git a/src/Scene/Scene_Login.cpp b/src/Scene/Scene_Login.cpp
+index 475ebed..490a762 100644
+--- a/src/Scene/Scene_Login.cpp
++++ b/src/Scene/Scene_Login.cpp
+@@ -93,6 +93,12 @@ uint Scene_Login(void)
+     glPopMatrix();     // balancea BeginSprite
+     GL_Begin2D();    // BeginBitmap — setup 2D ortho
+ 
++    // Logo MuZeus completo, independente da antiga malha 3D "MU".
++    GL_SetBlendSrcOver('\x01');
++    glColor3f(1.0f, 1.0f, 1.0f);
++    GL_DrawTexture(0x15, 192.0f, 88.0f, 256.0f, 128.0f,
++                 0.0f, 0.0f, 1.0f, 1.0f, '\x01', '\x01');
++
+     // ── Font / color setup ────────────────────────────────────────────────────
+     DAT_00559c8c = 0x77;                  // InputTextWidth = 119
+     GL_SetBlendSrcOver('\x01');                 // EnableAlphaTest(1)
+diff --git a/src/Scene/Scene_ObjectUpdate.cpp b/src/Scene/Scene_ObjectUpdate.cpp
+index 6df3321..0dc6fd4 100644
+--- a/src/Scene/Scene_ObjectUpdate.cpp
++++ b/src/Scene/Scene_ObjectUpdate.cpp
+@@ -7,6 +7,7 @@
+ #include "Item/ContentCatalog.h"
+ #include "globals.h"
+ #include "functions.h"
++#include "Item/FenrirAnimation.h"
+ 
+ extern void __cdecl Effect_PhysicsTick(DWORD Object);
+ // MoveObject_PerWorld @ 0x004FDC00 (~608 lines) — SUMMARY STUB, sin llamadores:
+@@ -823,13 +824,24 @@ void __stdcall MoveBugs(void) {
+             // else: v4 > 267 pero no 816/817 → cae a LABEL_72 con v36=0
+         }
+         else if (v4 == 267 || v4 == 195) {
++            int  v8 = *v0;
++            const int ownHelperModel = gContentCatalog.EntityHelperModel((const void*)(uintptr_t)v8);
++            const int ownHelperItem = gContentCatalog.GetModelItemType(ownHelperModel);
++            const bool isMuZeusFenrir = IsMuZeusFenrirItem(ownHelperItem);
++            // RenderBugs temporarily draws EntityHelperModel, but the slot
++            // retains Dinorant's logical type (267). Advance the SAME BMD that
++            // is rendered: Rider02 wraps walk at 8 keys, Fenrir needs 20.
++            if (isMuZeusFenrir && ownHelperModel >= 0 && ownHelperModel < MODEL_MAX_TOTAL) {
++                char* ownBmd = (char*)(DAT_05828d58 + 188 * ownHelperModel);
++                if (*(short*)(ownBmd + 0x26) >= 6 && *(int*)(ownBmd + 0x30) != 0)
++                    v40 = ownBmd;
++            }
+             // ── LABEL_16 — montura (195=Uniria / 267=Dinorant) ──────────────
+             int idx = (unsigned char)(int)(*(float*)(v2 + 16) * 0.0099999998f)
+                     + (((unsigned char)(int)(*(float*)(v2 + 20) * 0.0099999998f)) << 8);
+             if ((TerrainWall[idx] & 1) == 1) {
+                 *(DWORD*)(e + 0x168) = 0;      // en muro: apaga alpha, no copia pos
+             } else {
+-                int  v8 = *v0;
+                 char v9 = *(BYTE*)(v8 + 124);
+                 if (v9 == 1 || v9 == 2) {
+                     float v10 = *(float*)(e + 0x168) - 0.1f;
+@@ -844,7 +856,7 @@ void __stdcall MoveBugs(void) {
+                 int   v12 = gMapManager.GetCurrentMap();
+                 float v37 = *(float*)(v8 + 24);
+                 *(float*)(e + 0x18) = v37;                  // posZ
+-                if (v11 == 267) {
++                if (v11 == 267 && !isMuZeusFenrir) {
+                     if (v12 == 8 || v12 == 10)   *(float*)(e + 0x18) = v37 - 10.0f;
+                     else if (v12 != -1)          *(float*)(e + 0x18) = v37 - 30.0f;
+                 }
+@@ -852,9 +864,30 @@ void __stdcall MoveBugs(void) {
+                 *(DWORD*)(e + 0x20) = *(DWORD*)(v8 + 32);   // angleY
+                 *(DWORD*)(e + 0x24) = *(DWORD*)(v8 + 36);   // angleZ
+                 BYTE v14 = *(BYTE*)(v8 + 261);              // owner CurrentAction
+-                if ((v14 >= 13 && v14 <= 33) || v14 == 76 || v14 == 77) {
+-                    if (v11 == 267 && (v12 == 8 || v12 == 10)) SetAction((int)e, 3);
+-                    else                                       SetAction((int)e, 2);
++                // Electrical aura from the 1.02 Fenrir.  It remains active in
++                // safe zones too, as requested for MuZeus.  A low spawn rate
++                // prevents the old joint pool from being saturated.
++                // Bone-attached original body/foot effects are drawn in
++                // RenderBugs, after the current Fenrir matrices are available.
++                if (isMuZeusFenrir && FenrirSkillVisualActive97k((const void*)(uintptr_t)v8)) {
++                    SetAction((int)e, 4);
++                    *(float*)(e + 0xCC) = 0.4f;
++                    *(BYTE*)e = *(BYTE*)(*v0);
++                } else if ((isMuZeusFenrir && *(BYTE*)(v8 + 0x2ec) != 0) ||
++                           (!isMuZeusFenrir && ((v14 >= 13 && v14 <= 33) || v14 == 76 || v14 == 77))) {
++                    if (isMuZeusFenrir) {
++                        // The rider stays in a stable mounted pose because the
++                        // 0.97 Player.bmd has no Fenrir-specific rider actions.
++                        // Read the real movement flag instead of inferring it
++                        // from the rider action, then animate the Fenrir BMD.
++                        const BYTE run = *(BYTE*)(v8 + 0x300);
++                        SetAction((int)e, run < 20 ? 1 : 2);
++                        *(float*)(e + 0xCC) = run < 20 ? 1.0f : 0.6f;
++                    } else if (v11 == 267 && (v12 == 8 || v12 == 10)) {
++                        SetAction((int)e, 3);
++                    } else {
++                        SetAction((int)e, 2);
++                    }
+                     if ((rand() & 1) == 0 && gMapManager.GetCurrentMap() != 10) {
+                         float Light[3] = { 1.0f, 1.0f, 1.0f };
+                         float Position[3];
+@@ -864,22 +897,41 @@ void __stdcall MoveBugs(void) {
+                         if (gMapManager.GetCurrentMap() == 2) Particle_Spawn(1220, Position, (float*)(e + 0x1c), Light, 0, 1.0f, 0);
+                         else            Particle_Spawn(1221, Position, (float*)(e + 0x1c), Light, 0, 1.0f, 0);
+                     }
+-                    *(DWORD*)(e + 0xCC) = 0x3EAE147B;        // animSpeed = 0.34f
++                    if (!isMuZeusFenrir)
++                        *(DWORD*)(e + 0xCC) = 0x3EAE147B;    // animSpeed = 0.34f
+                     *(BYTE*)e = *(BYTE*)(*v0);               // Live = owner.Live
+                 } else if (v14 == 64 || v14 == 65) {
+-                    if (v12 == 8 || v12 == 10) SetAction((int)e, 7);
+-                    else                       SetAction((int)e, 6);
+-                    *(DWORD*)(e + 0xCC) = 0x3EAE147B;
++                    if (isMuZeusFenrir) {
++                        // Action 4 belongs exclusively to Plasma Storm and is
++                        // controlled by FenrirSkillVisualActive97k above.
++                        // Ordinary mounted attacks use the Fenrir attack clip.
++                        SetAction((int)e, 3);
++                        *(float*)(e + 0xCC) = 0.4f;
++                    } else {
++                        if (v12 == 8 || v12 == 10) SetAction((int)e, 7);
++                        else                       SetAction((int)e, 6);
++                        *(DWORD*)(e + 0xCC) = 0x3EAE147B;
++                    }
+                     *(BYTE*)e = *(BYTE*)(*v0);
+                 } else if (v14 < 0x22 || v14 > 0x37) {
+-                    if (v11 == 267 && (v12 == 8 || v12 == 10)) SetAction((int)e, 1);
+-                    else                                       SetAction((int)e, 0);
+-                    *(DWORD*)(e + 0xCC) = 0x3EAE147B;
++                    if (isMuZeusFenrir) {
++                        SetAction((int)e, 0);
++                        *(float*)(e + 0xCC) = 0.4f;
++                    } else {
++                        if (v11 == 267 && (v12 == 8 || v12 == 10)) SetAction((int)e, 1);
++                        else                                       SetAction((int)e, 0);
++                        *(DWORD*)(e + 0xCC) = 0x3EAE147B;
++                    }
+                     *(BYTE*)e = *(BYTE*)(*v0);
+                 } else if (v11 == 267) {
+-                    if (v12 == 8 || v12 == 10) SetAction((int)e, 5);
+-                    else                       SetAction((int)e, 4);
+-                    *(DWORD*)(e + 0xCC) = 0x3EAE147B;
++                    if (isMuZeusFenrir) {
++                        SetAction((int)e, 3);
++                        *(float*)(e + 0xCC) = 0.4f;
++                    } else {
++                        if (v12 == 8 || v12 == 10) SetAction((int)e, 5);
++                        else                       SetAction((int)e, 4);
++                        *(DWORD*)(e + 0xCC) = 0x3EAE147B;
++                    }
+                     *(BYTE*)e = *(BYTE*)(*v0);
+                 } else {
+                     SetAction((int)e, 3);
+@@ -908,6 +960,28 @@ void __stdcall MoveBugs(void) {
+         BMD__PlayAnimation((void*)v40, (float*)(e + 0x108), (float*)(e + 0x10C),
+                      (void*)(e + 0x106), *(float*)(e + 0xCC));   // sub_440AA0 (a6/a7 unused)
+ 
++        // One phase clock for both skeletons. Rider run has 13 keys while
++        // the mount has 12; advancing both independently causes visible drift.
++        const BYTE* rider = (const BYTE*)(uintptr_t)*v0;
++        if (rider && FenrirAnimation::Ready() && FenrirAnimation::Mounted(rider)) {
++            const int action = rider[261];
++            const int mountAction = *(BYTE*)(e + 0x105);
++            if (action >= FenrirAnimation::Skill && action < FenrirAnimation::Count) {
++                BYTE* player = (BYTE*)(uintptr_t)DAT_05828d58 + 188 * 390;
++                BYTE* ra = *(BYTE**)(player + 48) + action * 16;
++                BYTE* ma = *(BYTE**)(v40 + 48) + mountAction * 16;
++                const float rlen = (float)(*(short*)(ra + 8) - (ra[10] ? 1 : 0));
++                const float mlen = (float)(*(short*)(ma + 8) - (ma[10] ? 1 : 0));
++                if (rlen > 0 && mlen > 0) {
++                    float phase = *(const float*)(rider + 264) / rlen;
++                    if (phase >= 1.0f) phase = 0.999f;
++                    *(float*)(e + 0x108) = phase * mlen;
++                    *(float*)(e + 0x10C) = phase * mlen;
++                    *(BYTE*)(e + 0x106) = (BYTE)mountAction;
++                }
++            }
++        }
++
+         short v29 = *(short*)(e + 2);
+         // 0.97.20: pet custom (Data/Custom/Pets del server).
+         if (const Proto::CATALOG_PET* pet = gContentCatalog.GetPetByModel(v29)) {
+diff --git a/src/Scene/Scene_Resources.cpp b/src/Scene/Scene_Resources.cpp
+index 5c1b96a..951bad7 100644
+--- a/src/Scene/Scene_Resources.cpp
++++ b/src/Scene/Scene_Resources.cpp
+@@ -8,6 +8,8 @@
+ 
+ #include "stdafx.h"
+ 
++extern "C" void DbgLogPublic(const char* msg);
++
+ 
+ // OpenLogoSceneData — Scene_LoadAccountResources
+ // Loads textures and 3D models for the Account Creation / New Character screens.
+@@ -29,6 +31,12 @@ void Scene_LoadAccountResources(void)
+   OpenJPG(s_Logo_0Box_jpg_00560728,0x12,0x2600,0x2900,0,'\x01');
+   OpenJPG(s_Interface_Progress_Back_jpg_0056070c,0x13,0x2600,0x2900,0,'\x01');
+   OpenJPG(s_Interface_Progress_jpg_005606f4,0x14,0x2600,0x2900,0,'\x01');
++  // A malha Logo03 tem a silhueta fixa de "MU". A marca MuZeus completa
++  // e carregada separadamente para ser desenhada como interface 2D.
++  int muzeusLogoLoaded = OpenTGA("Logo/MuZeusLogo.tga",0x15,0x2601,0x2900,0,'\x01');
++  DbgLogPublic(muzeusLogoLoaded != 0
++    ? "MuZeusLogo: texture=1"
++    : "MuZeusLogo: texture=0");
+   if (DAT_0055a7c4 == '\0') {
+     OpenModel(0x3c,s_Data2_Object1__0055f120,s_ship_smd_0055ee54);
+     OpenModel(0xa0,s_Data2_Logo__005606dc,(const char*)&DAT_005606e8);
+@@ -127,7 +135,7 @@ void Scene_UnloadAccountResources(void)
+   do {
+     UnloadImage(iVar1 + 0xc);
+     iVar1 = iVar1 + 1;
+-  } while (iVar1 < 9);
++  } while (iVar1 < 10);
+   iVar1 = 0x56a;
+   do {
+     UnloadImage(iVar1);
+diff --git a/src/Sound/Sound_Queue.cpp b/src/Sound/Sound_Queue.cpp
+index c9f6da5..4afd574 100644
+--- a/src/Sound/Sound_Queue.cpp
++++ b/src/Sound/Sound_Queue.cpp
+@@ -8,6 +8,7 @@
+ 
+ #include "stdafx.h"
+ #include "Config/UserSettings.h"
++#include "Render/RankEmblem.h"
+ 
+ // Render_DrawSpritePool = RenderSprites. Recorre el effect pool
+ // y por cada slot activo:
+@@ -22,11 +23,15 @@ void __cdecl Render_DrawSpritePool(void)
+     char *pcVar2 = DAT_07c85890;
+     for (int i = 0; i < 1002; ++i, pcVar2 += 0x1bc) {
+         if (*pcVar2 != '\0') {
++            const int texture = *(short*)(pcVar2 + 2);
+             int blend = *(int*)(pcVar2 + 4);
+-            if      (blend == 0) GL_SetBlendAdditive();
++            const bool rankEmblem = RankEmblem::IsTexture(texture);
++            if (rankEmblem) RankEmblem::BeginDraw();
++            else if (blend == 0) GL_SetBlendAdditive();
+             else if (blend == 1) GL_SetBlendSrcAlpha();
+             else if (blend == 2) GL_SetBlendSrcOver('\x01');
+             Render_DrawSprite((int)pcVar2);
++            if (rankEmblem) RankEmblem::EndDraw();
+             *pcVar2 = 0;
+         }
+     }
+@@ -62,7 +67,8 @@ void __cdecl Render_DrawSprite(int param_1)
+ 
+ {
+     // DESVIACION (DLL Antilag, ret en 0x00479670): sin efectos estáticos.
+-    if (gUserSettings.GetAntilag(ANTILAG_STATIC_EFFECTS)) return;
++    const int texture = *(short *)(param_1 + 2);
++    if (gUserSettings.GetAntilag(ANTILAG_STATIC_EFFECTS) && !RankEmblem::IsTexture(texture)) return;
+   float fVar1;
+   int iVar2;
+ 
+diff --git a/src/UI/CharMenu_Build.cpp b/src/UI/CharMenu_Build.cpp
+index 30ee2bf..68480bc 100644
+--- a/src/UI/CharMenu_Build.cpp
++++ b/src/UI/CharMenu_Build.cpp
+@@ -494,6 +494,10 @@ void __cdecl ItemHelp_RequireClass(int param_1)
+     DAT_07e91708[DAT_07eaa154 + 2] = 0;
+     if (count < 1) return;
+ 
++    // Um item liberado para as quatro classes nao precisa exibir uma linha
++    // enganosa com apenas a classe atual (o caminho especial do MG fazia isso).
++    if (count == 4) return;
++
+     if (heroClass == 3) {                                // Magic Gladiator
+         crt_sprintf(line(DAT_07eaa154), "\n");
+         ++DAT_07eaa154; ++DAT_07eaa158;
+diff --git a/src/UI/RenderItemInfo.cpp b/src/UI/RenderItemInfo.cpp
+index 47f8af2..1a509d3 100644
+--- a/src/UI/RenderItemInfo.cpp
++++ b/src/UI/RenderItemInfo.cpp
+@@ -1068,6 +1068,8 @@ static void AppendInventorySpecialOptionLines(ITEM* ip, ITEM_ATTRIBUTE* p)
+ 
+         const BYTE special = ip->Special[i];
+         const int value = (int)ip->SpecialValue[i];
++        if (special == 49 && IsMuZeusFenrirItem(ip->Type))
++            continue; // o catalogo ja mostra "Ataque do Fenrir"
+         int manaCost = 0;
+         char* dst = lpString_07e90798 + DAT_07eaa154 * 100;
+         GetSkillInformation((int)special, 1, NULL, &manaCost, NULL, NULL);
+@@ -1084,7 +1086,7 @@ static void AppendInventorySpecialOptionLines(ITEM* ip, ITEM_ATTRIBUTE* p)
+ 
+         if (special == 64) {
+             addFmt(GlobalText[94], value, C_BLUE);
+-        } else if (special == 49) {
++        } else if (special == 49 && !IsMuZeusFenrirItem(ip->Type)) {
+             addLine(GlobalText[179], C_DARKRED);
+         } else if (ip->Type == ITEM_SWORD_BASE + 31 && special == 60) {
+             addFmt(GlobalText[89], value, C_BLUE);
+@@ -1700,6 +1702,8 @@ static void RenderItemInfo_IDA(int sx, int sy, ITEM* ip, bool Sell)
+     for (int i = 0; i < ip->SpecialNum && i < 9; ++i) {
+         const int s   = ip->Special[i];
+         const int val = ip->SpecialValue[i];
++        if (s == 49 && IsMuZeusFenrirItem(ip->Type))
++            continue; // evita "Raid shoot" e a restricao de Knight herdadas
+         // Texto de la opcion: mismo switch que IDA (L2064-2175), via el helper
+         // que ya pasa los valores fijos de 66..79 y colapsa el %% de [87].  Para
+         // opciones sin texto (default, y 65 en 430..434) deja la linea vacia, que
+@@ -1711,7 +1715,7 @@ static void RenderItemInfo_IDA(int sx, int sy, ITEM* ip, bool Sell)
+         RII_Style(DAT_07eaa154, 1, 0);
+         ++DAT_07eaa154;
+         if (s == 64)                     RII_ADD(1, 0, GlobalText[94], val);
+-        else if (s == 49)                RII_TXT(5, 0, 179);
++        else if (s == 49 && !IsMuZeusFenrirItem(ip->Type)) RII_TXT(5, 0, 179);
+         else if (type == 31 && s == 60)  RII_ADD(1, 0, GlobalText[89], val);
+     }
+     RII_GAP();
+diff --git a/src/UI/UI_SkillHotkeys.cpp b/src/UI/UI_SkillHotkeys.cpp
+index a8599f6..63a4089 100644
+--- a/src/UI/UI_SkillHotkeys.cpp
++++ b/src/UI/UI_SkillHotkeys.cpp
+@@ -3,6 +3,7 @@
+ #include "stdafx.h"
+ #include "globals.h"
+ #include "functions.h"
++#include "Item/ContentCatalog.h"
+ 
+ // FindHotKey @ 0x004B1170 (~202 lines)
+ // Looks up a skill ID in the CharacterMachine hotkey table via MAIN_HASH_CLASS.
+@@ -86,19 +87,29 @@ void __cdecl RenderSkillIcon(int iIndex, float x, float y, float width, float he
+     float fX = (float)(int)x;
+     float fY = (float)(int)y;
+ 
++    const BYTE* hero = (const BYTE*)(uintptr_t)DAT_07abf5d8;
++    const int helperModel = hero ? gContentCatalog.EntityHelperModel(hero) : -1;
++    const int helperItem = gContentCatalog.GetModelItemType(helperModel);
++    const bool fenrirPlasma = (skillId == 49 && IsMuZeusFenrirItem(helperItem));
++
+     // 004BB940: skill icons are eight columns wide.  The original advances U
+     // with the icon width and V with the icon height, then trims one pixel from
+     // the V extent to avoid sampling the next atlas row.
+-    const int atlasIndex = (int)skillId - 1;
+-    const float atlasU = (float)((atlasIndex % 8) * (int)width);
+-    const float atlasV = (float)((atlasIndex / 8) * (int)height);
++    // In 1.02 Plasma Storm (ID 76) is not in Skill.jpg: it uses command.jpg,
++    // column 4 / row 0. Our protocol-compatible ID remains 49, therefore the
++    // equipped Fenrir is the discriminator from ordinary Fire Breath.
++    const int atlasIndex = fenrirPlasma ? 4 : ((int)skillId - 1);
++    const float sourceWidth = fenrirPlasma ? 32.0f : fWidth;
++    const float sourceHeight = fenrirPlasma ? 38.0f : fHeight;
++    const float atlasU = (atlasIndex % 8) * sourceWidth;
++    const float atlasV = (atlasIndex / 8) * sourceHeight;
+ 
+     // RenderBitmap(298, x, y, width, height, u, v, uWidth, vHeight, 1, 1)
+-    GL_DrawTexture(0x12a, fX, fY, fWidth, fHeight,
++    GL_DrawTexture(fenrirPlasma ? 0x12b : 0x12a, fX, fY, fWidth, fHeight,
+                  atlasU * _DAT_00552b7c,
+                  atlasV * _DAT_00552b7c,
+-                 fWidth * _DAT_00552b7c,
+-                 (fHeight - _DAT_0055256c) * _DAT_00552b7c,
++                 sourceWidth * _DAT_00552b7c,
++                 (sourceHeight - _DAT_0055256c) * _DAT_00552b7c,
+                  1, 1);
+ 
+     // anti-tamper hash table — skipped (encrypt CharacterMachine before read)
+diff --git a/src/functions.h b/src/functions.h
+index de1bb20..fb88f25 100644
+--- a/src/functions.h
++++ b/src/functions.h
+@@ -262,6 +262,10 @@ void  __cdecl BMD__Open(int, int, int, int);   // IDA: BMD__Open (0x004423E0)
+ undefined4 __cdecl BMD__Save(int thisModel, char *pathDir, char *pathFile);  // BMD_SaveToFile
+ void  __cdecl SetPlayerStop(int entity); // IDA: SetPlayerStop (0x004430C0)
+ void  __cdecl SetPlayerWalk(int entity); // IDA: SetPlayerWalk (0x00443930)
++void  __cdecl FenrirSkillVisualBegin97k(const void* entity);
++bool  __cdecl FenrirSkillVisualActive97k(const void* entity);
++void  __cdecl FenrirSkillVisualTick97k(void* entity);
++DWORD __cdecl FenrirCooldownRemaining97k();
+ unsigned int __cdecl Entity_AdvancePath(void *entity, char flag); // IDA: MovePath
+ void  __cdecl MoveCharacterPosition(int entity); // IDA: MoveCharacterPosition (0x00454BA0)
+ void  __cdecl SetCharacterClass(int entity); // IDA: SetCharacterClass (0x0045C130)

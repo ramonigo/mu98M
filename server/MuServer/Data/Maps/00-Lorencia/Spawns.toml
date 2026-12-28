@@ -1,0 +1,53 @@
+# 00-Lorencia (mapa 0): monstruos y NPCs.
+#
+# npc    fijo en `at` = [x, y]
+# area   `count` monstruos repartidos en `box` = [x, y, tx, ty]
+# spot   uno, a 3 tiles o menos de `at`
+# event  como npc, para los eventos del mapa (Blood Castle, Devil Square)
+#
+# Los puntos de las invasiones no van acá: cruzan mapas y viven en
+# Events/Invasions/Spawns.toml.
+#
+# dir: 0 a 7, o -1 (o sin dir) para una al azar. dis: distancia que se
+# mueve el monstruo desde su lugar (0 si no se mueve).
+
+npc = [
+  { monster = 227, at = [122, 114], dir = 3 },
+  { monster = 226, at = [122, 110], dir = 3 },
+  { monster = 230, at = [62, 130], dir = 3 },
+  { monster = 253, at = [127, 86], dir = 2 },
+  { monster = 251, at = [116, 141], dir = 3 },
+  { monster = 255, at = [123, 135], dir = 1 },
+  { monster = 254, at = [118, 113], dir = 3 },
+  { monster = 240, at = [147, 145], dir = 1 },
+  { monster = 240, at = [146, 110], dir = 3 },
+  { monster = 236, at = [130, 127], dir = 3 },
+  { monster = 249, at = [131, 88], dir = 1, dis = 10 },
+  { monster = 249, at = [173, 125], dir = 3, dis = 20 },
+  { monster = 249, at = [94, 125], dir = 7, dis = 20 },
+  { monster = 249, at = [94, 130], dir = 7, dis = 20 },
+  { monster = 249, at = [131, 148], dir = 1, dis = 30 },
+  { monster = 248, at = [183, 137], dir = 2 },
+  { monster = 250, at = [6, 145], dir = 2 },
+  { monster = 221, at = [225, 241], dir = 1 },
+]
+
+area = [
+  { monster = 3, box = [181, 128, 181, 128], count = 15, dis = 1 },
+  { monster = 3, box = [192, 131, 192, 131], count = 16, dis = 1 },
+  { monster = 2, box = [179, 108, 179, 108], count = 16, dis = 1 },
+  { monster = 2, box = [188, 92, 188, 92], count = 20, dis = 1 },
+  { monster = 0, box = [136, 80, 136, 80], count = 20, dis = 1 },
+  { monster = 0, box = [136, 61, 136, 61], count = 20, dis = 1 },
+  { monster = 1, box = [90, 124, 90, 124], count = 20, dis = 1 },
+  { monster = 4, box = [133, 174, 133, 174], count = 20, dis = 1 },
+  { monster = 14, box = [141, 183, 141, 183], count = 20, dis = 1 },
+  { monster = 6, box = [140, 218, 140, 218], count = 20, dis = 1 },
+  { monster = 7, box = [15, 40, 15, 40], count = 20, dis = 1 },
+  { monster = 7, box = [22, 53, 22, 53], count = 20, dis = 1 },
+  { monster = 43, box = [10, 10, 240, 240], count = 5, dis = 30 }, # Dourados livres, reaparecem em 120 segundos
+]
+
+spot = [
+
+]

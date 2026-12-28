@@ -1,0 +1,19 @@
+<%- include('partials/site_head', { pageTitle, page }) %>
+<section class="page-hero-small"><div class="container"><span class="eyebrow">Pagamento em reais somente aqui</span><h1>Comprar coins</h1><p class="shop-hero-copy">Crie o PIX, envie o comprovante e aguarde a liberação manual.</p></div></section>
+<main class="site-section flex-grow-1"><div class="container">
+  <% if (notice) { %><div class="alert alert-success"><%= notice.text %></div><% } %><% if (error) { %><div class="alert alert-danger"><%= error.text %></div><% } %>
+  <div class="row g-4">
+    <div class="col-12 col-lg-5"><div class="mu-panel h-100"><span class="eyebrow">Saldo atual</span><h2 class="coin-balance"><%= Number(balance).toLocaleString('pt-BR') %> coins</h2>
+      <% if (settings?.sales_enabled && settings?.pix_key) { %>
+      <form method="post" action="/shop/coins/create" class="coin-form"><input type="hidden" name="csrf" value="<%= csrf %>"><label for="coins">Quantidade de coins</label><input class="form-control" type="number" id="coins" name="coins" min="10" max="1000000" step="10" value="100" required><div class="coin-presets"><button type="button" data-coins="100">100</button><button type="button" data-coins="500">500</button><button type="button" data-coins="1000">1.000</button><button type="button" data-coins="5000">5.000</button></div><p>Valor por coin: <strong>R$ <%= Number(settings.coin_price).toFixed(2).replace('.', ',') %></strong></p><div class="coin-estimate">Total estimado <strong id="coin-estimate" data-price="<%= Number(settings.coin_price) %>">R$ 0,00</strong></div><button class="btn-zeus w-100" type="submit">Gerar PIX</button></form>
+      <% } else { %><div class="empty-state mt-4">O administrador ainda não configurou a chave PIX e a venda de coins.</div><% } %>
+      <a class="btn-ghost w-100 mt-3" href="/shop">Voltar para a loja</a>
+    </div></div>
+    <div class="col-12 col-lg-7"><div class="mu-panel h-100"><div class="section-heading"><div><span class="eyebrow">Acompanhamento</span><h2>Meus pedidos</h2></div></div><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Pedido</th><th>Coins</th><th>Valor</th><th>Status</th><th></th></tr></thead><tbody>
+      <% if (!orders.length) { %><tr><td colspan="5" class="text-center text-secondary">Nenhum pedido criado.</td></tr><% } %>
+      <% orders.forEach(function(order) { const labels={awaiting_proof:'Aguardando comprovante',pending:'Em análise',approved:'Liberado',rejected:'Rejeitado'}; %><tr><td>#<%= order.id %><small class="d-block text-secondary"><%= new Date(order.created_at).toLocaleString('pt-BR') %></small></td><td><%= Number(order.coins).toLocaleString('pt-BR') %></td><td>R$ <%= Number(order.amount_brl).toFixed(2).replace('.', ',') %></td><td><span class="order-status status-<%= order.status %>"><%= labels[order.status] || order.status %></span></td><td><% if (order.status === 'awaiting_proof') { %><a href="/shop/coins/<%= order.id %>/pay" class="btn btn-sm btn-outline-primary">Pagar</a><% } %></td></tr><% }) %>
+    </tbody></table></div></div></div>
+  </div>
+</div></main>
+<script src="/assets/js/shop-coins.js?v=<%= assetsVersion %>" defer></script>
+<%- include('partials/site_footer') %>

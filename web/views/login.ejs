@@ -1,0 +1,37 @@
+<%- include('partials/site_head', { pageTitle, page }) %>
+
+<main class="flex-grow-1">
+  <div class="container my-5">
+    <div class="row justify-content-center">
+      <div class="col-12 col-lg-5">
+        <div class="bg-white border p-4 shadow-sm rounded-3">
+          <h3 class="fw-bold mb-3 text-center"><%= t("Ingresar") %></h3>
+          <% if (typeof notice !== 'undefined' && notice) { %>
+            <div class="alert alert-success"><%= t(notice) %></div>
+          <% } %>
+          <% if (error) { %>
+            <div class="alert alert-danger"><%= t(error) %></div>
+          <% } %>
+          <form action="/login" method="POST">
+            <% if (next) { %><input type="hidden" name="next" value="<%= next %>"><% } %>
+            <div class="mb-3">
+              <input type="text" class="form-control" name="account" placeholder="<%= t("Usuario") %>" required>
+            </div>
+            <div class="mb-3">
+              <input type="password" class="form-control" name="password" placeholder="<%= t("Contrasena") %>" required>
+            </div>
+            <button type="submit" class="btn btn-primary w-100"><%= t("Entrar") %></button>
+          </form>
+          <div class="text-center mt-3">
+            <a href="/register<%= next ? '?next=' + next : '' %>"><%= t("Crear cuenta") %></a>
+            <span class="text-muted mx-1">·</span>
+            <a href="/recover"><%= t("Olvidé mi contraseña") %></a>
+            · <a href="/recover/protection"><%= t("Perdí el teléfono") %></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<%- include('partials/site_footer') %>

@@ -1,0 +1,2800 @@
+#include "stdafx.h"
+#include "RavenMG.h"
+#include "Protocol.h"
+#include "Duel.h"
+#include "AccountSecurity.h"
+#include "Attack.h"
+#include "Blacklist.h"
+#include "BloodCastle.h"
+#include "ChaosBox.h"
+#include "CommandManager.h"
+#include "DefaultClassInfo.h"
+#include "DevilSquare.h"
+#include "DSProtocol.h"
+#include "EffectManager.h"
+#include "Fruit.h"
+#include "GoldenArcher.h"
+#include "GuardLink.h"
+#include "GameMaster.h"
+#include "Guild.h"
+#include "GuildManager.h"
+#include "HackPacketCheck.h"
+#include "ItemManager.h"
+#include "JSProtocol.h"
+#include "Log.h"
+#include "Map.h"
+#include "Message.h"
+#include "Move.h"
+#include "Notice.h"
+#include "NpcTalk.h"
+#include "ObjectManager.h"
+#include "PacketTrace.h"
+#include "Party.h"
+#include "Quest.h"
+#include "SecureLink.h"
+#include "ServerInfo.h"
+#include "SkinSystem.h"
+#include "SkillManager.h"
+#include "Trade.h"
+#include "ContentCatalog.h"
+#include "Util.h"
+#include "Viewport.h"
+#include "Warehouse.h"
+
+void ProtocolCore(BYTE head, BYTE* lpMsg, int size, int aIndex, int encrypt, int serial)
+{
+	ConsoleProtocolLog(CON_PROTO_TCP_RECV, aIndex, lpMsg, size);
+
+	PacketTraceRecv(aIndex, lpMsg, size, encrypt);
+
+	if (gObj[aIndex].Type == OBJECT_USER && gHackPacketCheck.CheckPacketHack(aIndex, head, ((lpMsg[0] == 0xC1) ? lpMsg[3] : lpMsg[4]), encrypt, serial) == 0)
+	{
+		return;
+	}
+
+	gDuel.OnPacket(aIndex, head);
+
+	switch (head)
+	{
+		case 0x00:
+		{
+			CGChatRecv((PMSG_CHAT_RECV*)lpMsg, aIndex);
+
+			break;
+		}
+
+		case 0x02:
+		{
+			CGChatWhisperRecv((PMSG_CHAT_WHISPER_RECV*)lpMsg, aIndex);
+
+			break;
+		}
+
+		case 0x03:
+		{
+			CGMainCheckRecv((PMSG_MAIN_CHECK_RECV*)lpMsg, aIndex);
+
+			break;
+		}
+
+		case 0x0E:
+		{
+			CGLiveClientRecv((PMSG_LIVE_CLIENT_RECV*)lpMsg, aIndex);
+
+			break;
+		}
+
+		case PROTOCOL_CODE1:
+		{
+			CGMoveRecv((PMSG_MOVE_RECV*)lpMsg, aIndex);
+
+			break;
+		}
+
+		case PROTOCOL_CODE3:
+		{
+			CGPositionRecv((PMSG_POSITION_RECV*)lpMsg, aIndex);
+
+			break;
+		}
+
+		case PROTOCOL_CODE2:
+		{
+			gAttack.CGAttackRecv((PMSG_ATTACK_RECV*)lpMsg, aIndex);
+
+			break;
+		}
+
+		case 0x18:
+		{
+			CGActionRecv((PMSG_ACTION_RECV*)lpMsg, aIndex);
+
+			break;
+		}
+
+		case 0x19:
+		{
+			gSkillManager.CGSkillAttackRecv((PMSG_SKILL_ATTACK_RECV*)lpMsg, aIndex);
+
+			break;
+		}
+
+		case 0x1B:
+		{
+			gSkillManager.CGSkillCancelRecv((PMSG_SKILL_CANCEL_RECV*)lpMsg, aIndex);
+
+			break;
+		}
+
+		case 0x1C:
+		{
+			gMove.CGTeleportRecv((PMSG_TELEPORT_RECV*)lpMsg, aIndex);
+
+			break;
+		}
+
+		case PROTOCOL_CODE4:
+		{
+			gSkillManager.CGMultiSkillAttackRecv((PMSG_MULTI_SKILL_ATTACK_RECV*)lpMsg, aIndex, 0);
+
+			break;
+		}
+
+		case 0x1E:
+		{
+			gSkillManager.CGDurationSkillAttackRecv((PMSG_DURATION_SKILL_ATTACK_RECV*)lpMsg, aIndex);
+
+			break;
+		}
+
+		case 0x22:
+		{
+			gItemManager.CGItemGetRecv((PMSG_ITEM_GET_RECV*)lpMsg, aIndex);
+
+			break;
+		}
+
+		case 0x23:
+		{
+			gItemManager.CGItemDropRecv((PMSG_ITEM_DROP_RECV*)lpMsg, aIndex);
+
+			break;
+		}
+
+		case 0x24:
+		{
+			gItemManager.CGItemMoveRecv((PMSG_ITEM_MOVE_RECV*)lpMsg, aIndex);
+
+			break;
+		}
+
+		case 0x26:
+		{
+			gItemManager.CGItemUseRecv((PMSG_ITEM_USE_RECV*)lpMsg, aIndex);
+
+			break;
+		}
+
+		case 0x2B:
+		{
+			switch (((lpMsg[0] == 0xC1) ? lpMsg[3] : lpMsg[4]))
+			{
+				case 0x00:
+				{
+					gItemManager.CGItemStackUnstackRecv((PMSG_ITEM_UNSTACK_RECV*)lpMsg, aIndex);
+
+					break;
+				}
+
+				case 0x01:
+				{
+					gItemManager.CGItemStackStackRecv((PMSG_ITEM_UNSTACK_RECV*)lpMsg, aIndex);
+
+					break;
+				}
+			}
+
+			break;
+		}
+
+		case 0x30:
+		{
+			gNpcTalk.CGNpcTalkRecv((PMSG_NPC_TALK_RECV*)lpMsg, aIndex);
+
+			break;
+		}
+
+		case 0x31:
+		{
+			gNpcTalk.CGNpcTalkCloseRecv(aIndex);
+
+			break;
+		}
+
+		case 0x32:
+		{
+			gItemManager.CGItemBuyRecv((PMSG_ITEM_BUY_RECV*)lpMsg, aIndex);
+
+			break;
+		}
+
+		case 0x33:
+		{
+			gItemManager.CGItemSellRecv((PMSG_ITEM_SELL_RECV*)lpMsg, aIndex);
+
+			break;
+		}
+
+		case 0x34:
+		{
+			gItemManager.CGItemRepairRecv((PMSG_ITEM_REPAIR_RECV*)lpMsg, aIndex);
+
+			break;
+		}
+
+		case 0x36:
+		{
+			gTrade.CGTradeRequestRecv((PMSG_TRADE_REQUEST_RECV*)lpMsg, aIndex);
+
+			break;
+		}
+
+		case 0x37:
+		{
+			gTrade.CGTradeResponseRecv((PMSG_TRADE_RESPONSE_RECV*)lpMsg, aIndex);
+
+			break;
+		}
+
+		case 0x3A:
+		{
+			gTrade.CGTradeMoneyRecv((PMSG_TRADE_MONEY_RECV*)lpMsg, aIndex);
+
+			break;
+		}
+
+		case 0x3C:
+		{
+			gTrade.CGTradeOkButtonRecv((PMSG_TRADE_OK_BUTTON_RECV*)lpMsg, aIndex);
+
+			break;
+		}
+
+		case 0x3D:
+		{
+			gTrade.CGTradeCancelButtonRecv(aIndex);
+
+			break;
+		}
+
+		case 0x40:
+		{
+			gParty.CGPartyRequestRecv((PMSG_PARTY_REQUEST_RECV*)lpMsg, aIndex);
+
+			break;
+		}
+
+		case 0x41:
+		{
+			gParty.CGPartyRequestResultRecv((PMSG_PARTY_REQUEST_RESULT_RECV*)lpMsg, aIndex);
+
+			break;
+		}
+
+		case 0x42:
+		{
+			gParty.CGPartyListRecv(aIndex);
+
+			break;
+		}
+
+		case 0x43:
+		{
+			gParty.CGPartyDelMemberRecv((PMSG_PARTY_DEL_MEMBER_RECV*)lpMsg, aIndex);
+
+			break;
+		}
+
+		case 0x50:
+		{
+			gGuild.CGGuildRequestRecv((PMSG_GUILD_REQUEST_RECV*)lpMsg, aIndex);
+
+			break;
+		}
+
+		case 0x51:
+		{
+			gGuild.CGGuildResultRecv((PMSG_GUILD_RESULT_RECV*)lpMsg, aIndex);
+
+			break;
+		}
+
+		case 0x52:
+		{
+			gGuild.CGGuildListRecv(aIndex);
+
+			break;
+		}
+
+		case 0x53:
+		{
+			gGuild.CGGuildDeleteRecv((PMSG_GUILD_DELETE_RECV*)lpMsg, aIndex);
+
+			break;
+		}
+
+		case 0x54:
+		{
+			gGuild.CGGuildMasterOpenRecv((PMSG_GUILD_MASTER_OPEN_RECV*)lpMsg, aIndex);
+
+			break;
+		}
+
+		case 0x55:
+		{
+			gGuild.CGGuildCreateRecv((PMSG_GUILD_CREATE_RECV*)lpMsg, aIndex);
+
+			break;
+		}
+
+		case 0x57:
+		{
+			gGuild.CGGuildMasterCancelRecv(aIndex);
+
+			break;
+		}
+
+		case 0x61:
+		{
+			gGuild.CGGuildWarRequestResultRecv((PMSG_GUILD_WAR_REQUEST_RESULT_RECV*)lpMsg, aIndex);
+
+			break;
+		}
+
+		case 0x81:
+		{
+			gWarehouse.CGWarehouseMoneyRecv((PMSG_WAREHOUSE_MONEY_RECV*)lpMsg, aIndex);
+
+			break;
+		}
+
+		case 0x82:
+		{
+			gWarehouse.CGWarehouseClose(aIndex);
+
+			break;
+		}
+
+		case 0x83:
+		{
+			gWarehouse.CGWarehousePasswordRecv((PMSG_WAREHOUSE_PASSWORD_RECV*)lpMsg, aIndex);
+
+			break;
+		}
+
+		case 0x86:
+		{
+			gChaosBox.CGChaosMixRecv((PMSG_CHAOS_MIX_RECV*)lpMsg, aIndex);
+
+			break;
+		}
+
+		case 0x87:
+		{
+			gChaosBox.CGChaosMixCloseRecv(aIndex);
+
+			break;
+		}
+
+		case 0x88:
+		{
+			gChaosBox.CGChaosMixRateRecv((PMSG_CHAOS_MIX_RATE_RECV*)lpMsg, aIndex);
+
+			break;
+		}
+
+		case 0x90:
+		{
+			gDevilSquare.CGDevilSquareEnterRecv((PMSG_DEVIL_SQUARE_ENTER_RECV*)lpMsg, aIndex);
+
+			break;
+		}
+
+		case 0x91:
+		{
+			CGEventRemainTimeRecv((PMSG_EVENT_REMAIN_TIME_RECV*)lpMsg, aIndex);
+
+			break;
+		}
+
+		case 0x95:
+		{
+			gGoldenArcher.CGGoldenArcherRegisterRecv((PMSG_GOLDEN_ARCHER_REGISTER_RECV*)lpMsg, aIndex);
+
+			break;
+		}
+
+		case 0x97:
+		{
+			switch (((lpMsg[0] == 0xC1) ? lpMsg[3] : lpMsg[4]))
+			{
+				case 0x02:
+				{
+					gGoldenArcher.CGGoldenArcherExchangeRecv((PMSG_GOLDEN_ARCHER_EXCHANGE_RECV*)lpMsg, aIndex);
+
+					break;
+				}
+
+				case 0x03:
+				{
+					gGoldenArcher.CGGoldenArcherRegisterLuckyRecv((PMSG_GOLDEN_ARCHER_REGISTER_LUCKY_RECV*)lpMsg, aIndex);
+
+					break;
+				}
+			}
+
+			break;
+		}
+
+		case 0x9A:
+		{
+			gBloodCastle.CGBloodCastleEnterRecv((PMSG_BLOOD_CASTLE_ENTER_RECV*)lpMsg, aIndex);
+
+			break;
+		}
+
+		case 0x9D:
+		{
+			gGoldenArcher.CGGoldenArcherExchangeLuckyRecv((PMSG_GOLDEN_ARCHER_EXCHANGE_LUCKY_RECV*)lpMsg, aIndex);
+
+			break;
+		}
+
+		case 0xA0:
+		{
+			gQuest.CGQuestInfoRecv(aIndex);
+
+			break;
+		}
+
+		case 0xA2:
+		{
+			gQuest.CGQuestStateRecv((PMSG_QUEST_STATE_RECV*)lpMsg, aIndex);
+
+			break;
+		}
+
+		case 0xB0:
+		{
+			gSkillManager.CGSkillTeleportAllyRecv((PMSG_SKILL_TELEPORT_ALLY_RECV*)lpMsg, aIndex);
+
+			break;
+		}
+
+		case 0xF1:
+		{
+			// Un F1 en C2 (llegó como C4) sólo puede ser la lista de caché del
+			// catálogo cuando no entra en un C3; el resto de los F1 son C1.
+			if (lpMsg[0] == 0xC2)
+			{
+				if (lpMsg[4] == 0x06 && gObj[aIndex].Connected >= OBJECT_CONNECTED)
+				{
+					gContentCatalog.SetClientCache(aIndex, lpMsg, size);
+				}
+
+				break;
+			}
+
+			switch (lpMsg[3])
+			{
+				case 0x01:
+				{
+					CGConnectAccountRecv((PMSG_CONNECT_ACCOUNT_RECV*)lpMsg, aIndex, size);
+
+					break;
+				}
+
+				case 0x02:
+				{
+					CGCloseClientRecv((PMSG_CLOSE_CLIENT_RECV*)lpMsg, aIndex);
+
+					break;
+				}
+
+				case 0x04:
+				{
+					CGSetLangRecv((PMSG_SET_LANG_RECV*)lpMsg, aIndex);
+
+					break;
+				}
+
+				case 0x05:
+				{
+					CGSetHwidRecv((PMSG_SET_HWID_RECV*)lpMsg, aIndex);
+
+					break;
+				}
+
+				case 0x06:
+				{
+					if (gObj[aIndex].Connected >= OBJECT_CONNECTED)
+					{
+						gContentCatalog.SetClientCache(aIndex, lpMsg, size);
+					}
+
+					break;
+				}
+
+				case 0x10:
+				{
+					gAccountSecurity.CGAccountSecurityRecv((PMSG_ACCOUNT_SECURITY_RECV*)lpMsg, aIndex, size);
+
+					break;
+				}
+
+#if defined(MU_GUARD) && !defined(_WIN32)
+				// MU-Guard: ticket nuevo de una sesión que entró con mu-guard caído.
+				case 0x08:
+				{
+					if (gObj[aIndex].Connected >= OBJECT_LOGGED && size >= 4 + 16 + 32)
+					{
+						gGuardLink.Revalidate(aIndex, lpMsg + 4, lpMsg + 4 + 16);
+					}
+
+					break;
+				}
+#endif
+			}
+
+			break;
+		}
+
+		case 0xF3:
+		{
+			switch (lpMsg[3])
+			{
+				case 0xC7:
+                    if(size==5) RavenMG::ItemInfoRequest(&gObj[aIndex],lpMsg[4]);
+                    break;
+				case 0xC0:
+				{
+					gAccountSecurity.CGSecurityVerifyRecv((PMSG_SECURITY_VERIFY_RECV*)lpMsg, aIndex, size);
+
+					break;
+				}
+
+				case 0xC1:
+				{
+					gDuel.CGDuelRecv((PMSG_DUEL_RECV*)lpMsg, aIndex, size);
+
+					break;
+				}
+
+				case 0x00:
+				{
+					CGCharacterListRecv(aIndex);
+
+					break;
+				}
+
+				case 0x01:
+				{
+					CGCharacterCreateRecv((PMSG_CHARACTER_CREATE_RECV*)lpMsg, aIndex);
+
+					break;
+				}
+
+				case 0x02:
+				{
+					CGCharacterDeleteRecv((PMSG_CHARACTER_DELETE_RECV*)lpMsg, aIndex);
+
+					break;
+				}
+
+				case 0x03:
+				{
+					CGCharacterInfoRecv((PMSG_CHARACTER_INFO_RECV*)lpMsg, aIndex);
+
+					break;
+				}
+
+				case 0x06:
+				{
+					CGLevelUpPointRecv((PMSG_LEVEL_UP_POINT_RECV*)lpMsg, aIndex);
+
+					break;
+				}
+
+				case 0x12:
+				{
+					CGCharacterMoveViewportEnableRecv(aIndex);
+
+					break;
+				}
+
+				case 0x30:
+				{
+					CGOptionDataRecv((PMSG_OPTION_DATA_RECV*)lpMsg, aIndex);
+
+					break;
+				}
+
+				case 0xEB:
+				{
+					gItemManager.CGItemInfoQueryRecv((PMSG_ITEM_INFO_QUERY_RECV*)lpMsg, size, aIndex);
+
+					break;
+				}
+
+				// 0.97.51: con el baúl abierto, pasar a otro de los de /ware.
+				case 0xDD:
+				{
+					if (size >= (int)sizeof(PMSG_WAREHOUSE_NUMBER_RECV))
+					{
+						gWarehouse.CGWarehouseNumberRecv((PMSG_WAREHOUSE_NUMBER_RECV*)lpMsg, aIndex);
+					}
+
+					break;
+				}
+
+				// Skins (0.97.51): elegir una y canjear un código.
+				case 0xD8:
+				{
+					if (size >= (int)sizeof(PMSG_SKIN_SELECT_RECV))
+					{
+						gSkinSystem.CGSkinSelectRecv((PMSG_SKIN_SELECT_RECV*)lpMsg, aIndex);
+					}
+
+					break;
+				}
+
+				case 0xD7:
+				{
+					if (size >= (int)sizeof(PMSG_SKIN_CODE_RECV))
+					{
+						gSkinSystem.CGSkinCodeRecv((PMSG_SKIN_CODE_RECV*)lpMsg, aIndex);
+					}
+
+					break;
+				}
+			}
+
+			break;
+		}
+	}
+}
+
+void CGChatRecv(PMSG_CHAT_RECV* lpMsg, int aIndex)
+{
+	LPOBJ lpObj = &gObj[aIndex];
+
+	if (gObjIsConnectedGP(aIndex) == 0)
+	{
+		return;
+	}
+
+	char name[CHARACTER_NAME_BUFFER] = { 0 };
+
+	TextField::Copy(name, lpMsg->name);
+
+	if (!TextName::Equals(name, lpObj->Name))
+	{
+		return;
+	}
+
+	lpMsg->message[(sizeof(lpMsg->message) - 1)] = 0;
+
+	gLog.Output(LOG_CHAT, "[General][%s][%s] - (Message: %s)", lpObj->Account, lpObj->Name, lpMsg->message);
+
+	if (lpMsg->message[0] == '/')
+	{
+		if (gCommandManager.ManagementCore(&gObj[aIndex], lpMsg->message) == 0)
+		{
+			return;
+		}
+		else
+		{
+			return;
+		}
+	}
+
+	if (lpObj->ChatLimitTime > 0)
+	{
+		gNotice.GCNoticeSend(lpObj->Index, 1, gMessage.GetTextMessage(63, lpObj->Lang), lpObj->ChatLimitTime);
+
+		return;
+	}
+
+	if ((lpObj->Penalty & 2) != 0)
+	{
+		return;
+	}
+
+	PMSG_CHAT_SEND pMsg;
+
+	pMsg.header.set(0x00, sizeof(pMsg));
+
+	TextField::Copy(pMsg.name, lpMsg->name);
+
+	memcpy(pMsg.message, lpMsg->message, sizeof(pMsg.message));
+
+	if (lpMsg->message[0] == '~')
+	{
+		if (OBJECT_RANGE(lpObj->PartyNumber) != 0)
+		{
+			for (int n = 0; n < MAX_PARTY_USER; n++)
+			{
+				if (OBJECT_RANGE(gParty.m_PartyInfo[lpObj->PartyNumber].Index[n]) != 0)
+				{
+					DataSend(gParty.m_PartyInfo[lpObj->PartyNumber].Index[n], (BYTE*)&pMsg, pMsg.header.size);
+				}
+			}
+		}
+	}
+	else if (lpMsg->message[0] == '@')
+	{
+		if (lpObj->Guild != 0)
+		{
+			if (lpMsg->message[1] == '>')
+			{
+				if (TextName::Equals(lpObj->Name, lpObj->Guild->Members[0].Name))
+				{
+					gGuild.GDGuildGlobalNoticeSend(lpObj->Guild->Name, &lpMsg->message[2]);
+				}
+			}
+			else
+			{
+				if (lpObj->Guild->Number != 0)
+				{
+					gGuild.GDGuildGlobalChatSend(lpObj->Guild->Name, lpMsg->name, lpMsg->message);
+				}
+			}
+		}
+	}
+	else
+	{
+		DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+
+		MsgSendV2(lpObj, (BYTE*)&pMsg, pMsg.header.size);
+	}
+}
+
+void CGChatWhisperRecv(PMSG_CHAT_WHISPER_RECV* lpMsg, int aIndex)
+{
+	LPOBJ lpObj = &gObj[aIndex];
+
+	if (gObjIsConnectedGP(aIndex) == 0)
+	{
+		return;
+	}
+
+	char name[CHARACTER_NAME_BUFFER] = { 0 };
+
+	TextField::Copy(name, lpMsg->name);
+
+	if (lpObj->ChatLimitTime > 0)
+	{
+		gNotice.GCNoticeSend(lpObj->Index, 1, gMessage.GetTextMessage(63, lpObj->Lang), lpObj->ChatLimitTime);
+
+		return;
+	}
+
+	if ((lpObj->Penalty & 2) != 0)
+	{
+		return;
+	}
+
+	LPOBJ lpTarget = gObjFind(name);
+
+	if (lpTarget == 0)
+	{
+		GDGlobalWhisperSend(aIndex, name, lpMsg->message);
+
+		return;
+	}
+
+	if (aIndex == lpTarget->Index)
+	{
+		return;
+	}
+
+	lpMsg->message[(sizeof(lpMsg->message) - 1)] = 0;
+
+	gLog.Output(LOG_CHAT, "[Whisper][%s][%s] - (Name: %s, Message: %s)", lpObj->Account, lpObj->Name, name, lpMsg->message);
+
+	GCChatWhisperSend(lpTarget->Index, lpObj->Name, lpMsg->message);
+}
+
+void CGMainCheckRecv(PMSG_MAIN_CHECK_RECV* lpMsg, int aIndex)
+{
+	LPOBJ lpObj = &gObj[aIndex];
+
+	if (gServerInfo.m_MainChecksum != 0)
+	{
+		if (lpObj->CheckSumTableNum < 0 || lpObj->CheckSumTableNum >= MAX_CHECKSUM_KEY)
+		{
+			gLog.Output(LOG_HACK, "[%s][%s] Main CheckSum error", lpObj->Account, lpObj->Name);
+
+			GCCloseClientSend(aIndex, 0);
+
+			return;
+		}
+
+		if (gCheckSum[lpObj->CheckSumTableNum] != lpMsg->key)
+		{
+			gLog.Output(LOG_HACK, "[%s][%s] Invalid Main CheckSum", lpObj->Account, lpObj->Name);
+
+			GCCloseClientSend(aIndex, 0);
+
+			return;
+		}
+	}
+
+	lpObj->CheckSumTime = 0;
+}
+
+void CGLiveClientRecv(PMSG_LIVE_CLIENT_RECV* lpMsg, int aIndex)
+{
+	LPOBJ lpObj = &gObj[aIndex];
+
+	if (lpObj->Connected != OBJECT_LOGGED && lpObj->Connected != OBJECT_ONLINE)
+	{
+		return;
+	}
+
+	//LogAdd(LOG_RED, "[%d] Latency: %d", lpObj->Index, abs((int)((GetTickCount() - lpObj->ServerTickCount) - (lpMsg->TickCount - lpObj->ClientTickCount))));
+
+	GCLiveClientSend(aIndex, lpMsg->TickCount);
+
+	// Medición para CheckSpeedHack / CheckLatencyHack (Fase 5, A4): sólo con la
+	// traza activa.  Velocidades que reporta el cliente contra las del server y
+	// la deriva del reloj del cliente.
+	TRACE_NOTE(aIndex, 0x0E, -1, "vivo: PhysiSpeed cliente=%d server=%d MagicSpeed cliente=%d server=%d deriva=%d ms", (int)lpMsg->PhysiSpeed, lpObj->PhysiSpeed, (int)lpMsg->MagicSpeed, lpObj->MagicSpeed, (int)((GetTickCount() - lpObj->ServerTickCount) - (lpMsg->TickCount - lpObj->ClientTickCount)));
+
+	// CheckClockHack: el ritmo del reloj del cliente contra el del server, en
+	// mediciones de CheckClockHackWindow segundos.  Un speedhack acelera el reloj
+	// del juego, así que el cliente cuenta más tiempo del que pasó.  Se mide el
+	// ritmo y no la diferencia acumulada desde el login (CheckLatencyHack): dos
+	// relojes reales difieren menos de 0,1 por mil, y eso en una sesión larga
+	// suma segundos sin trampa.  Sólo cuenta el cliente adelantado.
+	if (gServerInfo.m_CheckClockHack != 0)
+	{
+		const DWORD now = GetTickCount();
+
+		if (lpObj->ClockServerStart == 0)
+		{
+			lpObj->ClockServerStart = now;
+
+			lpObj->ClockClientStart = lpMsg->TickCount;
+		}
+		else if ((now - lpObj->ClockServerStart) >= (DWORD)gServerInfo.m_CheckClockHackWindow * 1000)
+		{
+			const DWORD server = now - lpObj->ClockServerStart;
+
+			const DWORD client = lpMsg->TickCount - lpObj->ClockClientStart;
+
+			const long long rate = ((long long)client * 1000) / (long long)server;
+
+			lpObj->ClockServerStart = now;
+
+			lpObj->ClockClientStart = lpMsg->TickCount;
+
+			TRACE_NOTE(aIndex, 0x0E, -1, "reloj: cliente %u ms, server %u ms (%lld por mil)", client, server, rate);
+
+			if (rate > 1000 + gServerInfo.m_CheckClockHackTolerance)
+			{
+				const bool enforce = gServerInfo.m_CheckClockHack >= 2;
+
+				gLog.Output(LOG_HACK, "[%s][%s] Reloj del cliente acelerado: %u ms contra %u del server (%lld por mil)%s", lpObj->Account, lpObj->Name, client, server, rate, enforce ? "" : " [observado]");
+
+				if (enforce)
+				{
+					GCCloseClientSend(aIndex, 0);
+
+					return;
+				}
+			}
+		}
+	}
+
+	if (gServerInfo.m_CheckLatencyHack != 0 && abs((int)((GetTickCount() - lpObj->ServerTickCount) - (lpMsg->TickCount - lpObj->ClientTickCount))) > gServerInfo.m_CheckLatencyHackTolerance)
+	{
+		gLog.Output(LOG_HACK, "[%s][%s] Client Latency Hack Detected [%d][%d]", lpObj->Account, lpObj->Name, (GetTickCount() - lpObj->ServerTickCount), (lpMsg->TickCount - lpObj->ClientTickCount));
+
+		GCCloseClientSend(aIndex, 0);
+
+		return;
+	}
+
+	if (lpObj->Connected == OBJECT_ONLINE && gServerInfo.m_CheckSpeedHack != 0 && lpObj->PhysiSpeed > 0 && lpMsg->PhysiSpeed > lpObj->PhysiSpeed && abs((int)(lpObj->PhysiSpeed - lpMsg->PhysiSpeed)) > gServerInfo.m_CheckSpeedHackTolerance)
+	{
+		gLog.Output(LOG_HACK, "[%s][%s] Client Speed Hack Detected [%d][%d]", lpObj->Account, lpObj->Name, lpObj->PhysiSpeed, lpMsg->PhysiSpeed);
+
+		GCCloseClientSend(aIndex, 0);
+
+		return;
+	}
+
+	if (lpObj->Connected == OBJECT_ONLINE && gServerInfo.m_CheckSpeedHack != 0 && lpObj->MagicSpeed > 0 && lpMsg->MagicSpeed > lpObj->MagicSpeed && abs((int)(lpObj->MagicSpeed - lpMsg->MagicSpeed)) > gServerInfo.m_CheckSpeedHackTolerance)
+	{
+		gLog.Output(LOG_HACK, "[%s][%s] Client Speed Hack Detected [%d][%d]", lpObj->Account, lpObj->Name, lpObj->MagicSpeed, lpMsg->MagicSpeed);
+
+		GCCloseClientSend(aIndex, 0);
+
+		return;
+	}
+
+	lpObj->ConnectTickCount = GetTickCount();
+}
+
+// Con items en el chaos box el jugador no camina (ver CGMoveRecv). Con la caja
+// vacía sí: el cliente manda el movimiento y recién después el cierre (0x87), y
+// rechazar ese primer paso lo empujaba hacia atrás.
+static bool ChaosBoxBlocksMove(LPOBJ lpObj)
+{
+	if (lpObj->Interface.use == 0 || lpObj->Interface.type != INTERFACE_CHAOS_BOX)
+	{
+		return false;
+	}
+
+	for (int n = 0; n < CHAOS_BOX_SIZE; n++)
+	{
+		if (lpObj->ChaosBox[n].IsItem() != 0)
+		{
+			return true;
+		}
+	}
+
+	return false;
+}
+
+// Distancia (en tiles, la mayor de las dos coordenadas) entre una posición
+// que declara el cliente y la que tiene el server.
+static int MoveCheckDistance(LPOBJ lpObj, int x, int y)
+{
+	int dx = abs(x - lpObj->X);
+
+	int dy = abs(y - lpObj->Y);
+
+	return (dx > dy) ? dx : dy;
+}
+
+// Fase 5: el inicio del camino tiene que quedar cerca de donde el server
+// calcula que está el personaje (ObjectMoveProc lo avanza a la velocidad de
+// caminata del server) y ningún paso puede pisar una pared (4) ni un tile sin
+// suelo (8). Antes sólo se miraba el destino, a ±15 tiles de un inicio que el
+// cliente elegía libremente: se podía saltar 15 tiles cada 100 ms y atravesar
+// paredes. Medido en una sesión de prueba, el inicio queda a 3 tiles o menos
+// salvo justo después de un teleport (que mueve también la posición del server).
+// Devuelve false si el camino no pasa; qué se hace con eso lo decide MoveCheck.
+static bool MoveCheckPath(LPOBJ lpObj, PMSG_MOVE_RECV* lpMsg)
+{
+	const char* mode = (gServerInfo.m_MoveCheck == 2) ? "" : " [observado]";
+
+	int d = MoveCheckDistance(lpObj, lpMsg->x, lpMsg->y);
+
+	TRACE_NOTE(lpObj->Index, PROTOCOL_CODE1, -1, "mov: inicio (%d,%d) server (%d,%d) d=%d pasos=%d saldo=%d", lpMsg->x, lpMsg->y, lpObj->X, lpObj->Y, d, lpObj->PathCount, lpObj->MoveBudget);
+
+	if (d > gServerInfo.m_MoveCheckTolerance)
+	{
+		gLog.Output(LOG_HACK, "[%s][%s] Movimiento: inicio (%d,%d) a %d tiles de la posicion del server (%d,%d)%s", lpObj->Account, lpObj->Name, lpMsg->x, lpMsg->y, d, lpObj->X, lpObj->Y, mode);
+
+		TRACE_REJECT(lpObj->Index, PROTOCOL_CODE1, -1, "mov: inicio a %d tiles de la posicion del server (tolerancia %d)%s", d, gServerInfo.m_MoveCheckTolerance, mode);
+
+		return false;
+	}
+
+	// El server adopta el inicio que manda el cliente: ese salto gasta
+	// presupuesto. Sin esto, caminos que arrancan 4 tiles adelante cada 100 ms
+	// (el mínimo entre dos 0x10) movían al personaje 40 tiles por segundo.
+	if (d > 0 && gObjMoveBudgetCharge(lpObj, d * gServerInfo.m_MoveCheckTileTime) == false)
+	{
+		gLog.Output(LOG_HACK, "[%s][%s] Movimiento: salto de %d tiles al inicio (%d,%d) sin presupuesto%s", lpObj->Account, lpObj->Name, d, lpMsg->x, lpMsg->y, mode);
+
+		TRACE_REJECT(lpObj->Index, PROTOCOL_CODE1, -1, "mov: salto de %d tiles al inicio sin presupuesto (se desplaza mas rapido que el server)%s", d, mode);
+
+		return false;
+	}
+
+	for (int n = 1; n < lpObj->PathCount; n++)
+	{
+		if (gMap[lpObj->Map].CheckAttr(lpObj->PathX[n], lpObj->PathY[n], 4) != 0 || gMap[lpObj->Map].CheckAttr(lpObj->PathX[n], lpObj->PathY[n], 8) != 0)
+		{
+			gLog.Output(LOG_HACK, "[%s][%s] Movimiento: el paso %d (%d,%d) pisa una pared%s", lpObj->Account, lpObj->Name, n, lpObj->PathX[n], lpObj->PathY[n], mode);
+
+			TRACE_REJECT(lpObj->Index, PROTOCOL_CODE1, -1, "mov: el paso %d (%d,%d) pisa una pared o un tile sin suelo%s", n, lpObj->PathX[n], lpObj->PathY[n], mode);
+
+			return false;
+		}
+	}
+
+	return true;
+}
+
+void CGPositionRecv(PMSG_POSITION_RECV* lpMsg, int aIndex)
+{
+	LPOBJ lpObj = &gObj[aIndex];
+
+	if (gObjIsConnectedGS(aIndex) == 0)
+	{
+		return;
+	}
+
+	if (lpObj->Live == 0 || lpObj->Teleport != 0)
+	{
+		return;
+	}
+
+	if (gObjCheckMapTile(lpObj, 2) != 0)
+	{
+		return;
+	}
+
+	// Mismo criterio que CGMoveRecv: con el chaos box abierto no hay movimiento.
+	// La posición actual sí pasa: es la corrección que manda gObjSetPosition
+	// para devolver al jugador a su lugar.
+	if (ChaosBoxBlocksMove(lpObj) && (lpMsg->x != lpObj->X || lpMsg->y != lpObj->Y))
+	{
+		return;
+	}
+
+	if (lpMsg->x < (lpObj->X - 15) || lpMsg->x >(lpObj->X + 15) || lpMsg->y < (lpObj->Y - 15) || lpMsg->y >(lpObj->Y + 15))
+	{
+		return;
+	}
+
+	// Misma tolerancia que el inicio de un camino (MoveCheckPath): la corrección
+	// de posición no puede reubicar al personaje más lejos que eso.
+	if (gServerInfo.m_MoveCheck != 0 && MoveCheckDistance(lpObj, lpMsg->x, lpMsg->y) > gServerInfo.m_MoveCheckTolerance)
+	{
+		const char* mode = (gServerInfo.m_MoveCheck == 2) ? "" : " [observado]";
+
+		gLog.Output(LOG_HACK, "[%s][%s] Posicion: (%d,%d) a %d tiles de la del server (%d,%d)%s", lpObj->Account, lpObj->Name, lpMsg->x, lpMsg->y, MoveCheckDistance(lpObj, lpMsg->x, lpMsg->y), lpObj->X, lpObj->Y, mode);
+
+		TRACE_REJECT(aIndex, PROTOCOL_CODE3, -1, "pos: (%d,%d) a %d tiles de la del server (%d,%d)%s", lpMsg->x, lpMsg->y, MoveCheckDistance(lpObj, lpMsg->x, lpMsg->y), lpObj->X, lpObj->Y, mode);
+
+		if (gServerInfo.m_MoveCheck == 2)
+		{
+			GCRejectSend(aIndex, PROTOCOL_CODE3, REJECT_MOVE);
+
+			gObjSetPosition(aIndex, lpObj->X, lpObj->Y);
+
+			return;
+		}
+	}
+
+	if (lpObj->Type == OBJECT_USER && gServerInfo.m_MoveCheck != 0)
+	{
+		int d = MoveCheckDistance(lpObj, lpMsg->x, lpMsg->y);
+
+		if (d > 0 && gObjMoveBudgetCharge(lpObj, d * gServerInfo.m_MoveCheckTileTime) == false)
+		{
+			const char* mode = (gServerInfo.m_MoveCheck == 2) ? "" : " [observado]";
+
+			gLog.Output(LOG_HACK, "[%s][%s] Posicion: salto de %d tiles a (%d,%d) sin presupuesto%s", lpObj->Account, lpObj->Name, d, lpMsg->x, lpMsg->y, mode);
+
+			TRACE_REJECT(aIndex, PROTOCOL_CODE3, -1, "pos: salto de %d tiles sin presupuesto%s", d, mode);
+
+			if (gServerInfo.m_MoveCheck == 2)
+			{
+				GCRejectSend(aIndex, PROTOCOL_CODE3, REJECT_MOVE);
+
+				gObjSetPosition(aIndex, lpObj->X, lpObj->Y);
+
+				return;
+			}
+		}
+	}
+
+	gMap[lpObj->Map].DelStandAttr(lpObj->OldX, lpObj->OldY);
+
+	lpObj->X = lpMsg->x;
+
+	lpObj->Y = lpMsg->y;
+
+	lpObj->TX = lpMsg->x;
+
+	lpObj->TY = lpMsg->y;
+
+	lpObj->OldX = lpMsg->x;
+
+	lpObj->OldY = lpMsg->y;
+
+	gMap[lpObj->Map].SetStandAttr(lpObj->TX, lpObj->TY);
+
+	PMSG_POSITION_SEND pMsg;
+
+	pMsg.header.set(PROTOCOL_CODE3, sizeof(pMsg));
+
+	pMsg.index[0] = SET_NUMBERHB(aIndex);
+
+	pMsg.index[1] = SET_NUMBERLB(aIndex);
+
+	pMsg.x = (BYTE)lpObj->TX;
+
+	pMsg.y = (BYTE)lpObj->TY;
+
+	if (lpObj->Type == OBJECT_USER)
+	{
+		DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+	}
+
+	for (int n = 0; n < MAX_VIEWPORT; n++)
+	{
+		if (lpObj->VpPlayer2[n].type == OBJECT_USER)
+		{
+			if (lpObj->VpPlayer2[n].state != OBJECT_EMPTY && lpObj->VpPlayer2[n].state != OBJECT_DIECMD && lpObj->VpPlayer2[n].state != OBJECT_DIED)
+			{
+				DataSend(lpObj->VpPlayer2[n].index, (BYTE*)&pMsg, pMsg.header.size);
+			}
+		}
+	}
+}
+
+void CGActionRecv(PMSG_ACTION_RECV* lpMsg, int aIndex)
+{
+	LPOBJ lpObj = &gObj[aIndex];
+
+	if (gObjIsConnectedGP(aIndex) == 0)
+	{
+		return;
+	}
+
+	lpObj->Dir = lpMsg->dir;
+
+	lpObj->ActionNumber = lpMsg->action;
+
+	if (lpObj->ActionNumber == ACTION_SIT1)
+	{
+		lpObj->ViewState = 2;
+
+		lpObj->Rest = lpObj->ActionNumber;
+	}
+	else if (lpObj->ActionNumber == ACTION_POSE1)
+	{
+		lpObj->ViewState = 3;
+
+		lpObj->Rest = lpObj->ActionNumber;
+	}
+	else if (lpObj->ActionNumber == ACTION_HEALING1)
+	{
+		lpObj->ViewState = 4;
+
+		lpObj->Rest = lpObj->ActionNumber;
+	}
+
+	PMSG_ACTION_SEND pMsg;
+
+	pMsg.header.set(0x18, sizeof(pMsg));
+
+	pMsg.index[0] = SET_NUMBERHB(aIndex);
+
+	pMsg.index[1] = SET_NUMBERLB(aIndex);
+
+	pMsg.dir = lpMsg->dir;
+
+	pMsg.action = lpMsg->action;
+
+	for (int n = 0; n < MAX_VIEWPORT; n++)
+	{
+		if (lpObj->VpPlayer2[n].type == OBJECT_USER)
+		{
+			if (lpObj->VpPlayer2[n].state != OBJECT_EMPTY && lpObj->VpPlayer2[n].state != OBJECT_DIECMD && lpObj->VpPlayer2[n].state != OBJECT_DIED)
+			{
+				DataSend(lpObj->VpPlayer2[n].index, (BYTE*)&pMsg, pMsg.header.size);
+			}
+		}
+	}
+}
+
+void CGEventRemainTimeRecv(PMSG_EVENT_REMAIN_TIME_RECV* lpMsg, int aIndex)
+{
+	LPOBJ lpObj = &gObj[aIndex];
+
+	if (gObjIsConnectedGP(aIndex) == 0)
+	{
+		return;
+	}
+
+	PMSG_EVENT_REMAIN_TIME_SEND pMsg;
+
+	pMsg.header.set(0x91, sizeof(pMsg));
+
+	pMsg.EventType = lpMsg->EventType;
+
+	pMsg.RemainTime = 0;
+
+	switch (lpMsg->EventType)
+	{
+		case 1:
+		{
+			if (DS_LEVEL_RANGE(lpMsg->ItemLevel - 1) != 0)
+			{
+				if (gDevilSquare.GetState(lpMsg->ItemLevel - 1) == DS_STATE_EMPTY)
+				{
+					if (gDevilSquare.GetEnterEnabled(lpMsg->ItemLevel - 1) == 0)
+					{
+						pMsg.RemainTime = gDevilSquare.GetRemainTime(lpMsg->ItemLevel - 1);
+					}
+				}
+				else
+				{
+					pMsg.RemainTime = gDevilSquare.GetRemainTime(lpMsg->ItemLevel - 1);
+				}
+			}
+			else
+			{
+				pMsg.EventType = 0;
+			}
+
+			break;
+		}
+
+		case 2:
+		{
+			if (BC_LEVEL_RANGE(lpMsg->ItemLevel - 1) != 0)
+			{
+				if (gBloodCastle.GetState(lpMsg->ItemLevel - 1) == BC_STATE_EMPTY)
+				{
+					if (gBloodCastle.GetEnterEnabled(lpMsg->ItemLevel - 1) == 0)
+					{
+						pMsg.RemainTime = gBloodCastle.GetRemainTime(lpMsg->ItemLevel - 1);
+					}
+				}
+				else
+				{
+					pMsg.RemainTime = gBloodCastle.GetRemainTime(lpMsg->ItemLevel - 1);
+				}
+			}
+			else
+			{
+				pMsg.EventType = 0;
+			}
+
+			break;
+		}
+
+		default:
+		{
+			pMsg.EventType = 0;
+
+			break;
+		}
+	}
+
+	DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+}
+
+void CGMoveRecv(PMSG_MOVE_RECV* lpMsg, int aIndex)
+{
+	LPOBJ lpObj = &gObj[aIndex];
+
+	if (gObjIsConnectedGS(aIndex) == 0)
+	{
+		return;
+	}
+
+	if (lpObj->RegenOk > 0)
+	{
+		// Fase 5: hasta que ObjectManager aplica el teleport (~1 s después del
+		// F3:12) el camino se descarta.  Con MoveCheck = 2 eso deja al server
+		// atrás: el cliente camina igual y todos los caminos siguientes salen
+		// lejos de la posición del server.  Se le devuelve la posición de
+		// llegada, que es donde el server lo va a poner.
+		if (gServerInfo.m_MoveCheck == 2 && lpObj->Type == OBJECT_USER)
+		{
+			TRACE_REJECT(aIndex, PROTOCOL_CODE1, -1, "mov: llega durante el cambio de mapa (RegenOk %d), se devuelve a (%d,%d)", lpObj->RegenOk, lpObj->RegenMapX, lpObj->RegenMapY);
+
+			PMSG_POSITION_SEND pMsg;
+
+			pMsg.header.set(PROTOCOL_CODE3, sizeof(pMsg));
+
+			pMsg.index[0] = SET_NUMBERHB(aIndex);
+
+			pMsg.index[1] = SET_NUMBERLB(aIndex);
+
+			pMsg.x = (BYTE)lpObj->RegenMapX;
+
+			pMsg.y = (BYTE)lpObj->RegenMapY;
+
+			DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+		}
+
+		return;
+	}
+
+	if (lpObj->Live == 0 || lpObj->Teleport != 0)
+	{
+		return;
+	}
+
+	if (gObjCheckMapTile(lpObj, 1) != 0)
+	{
+		return;
+	}
+
+	if ((GetTickCount() - lpObj->LastMoveTime) < 100)
+	{
+		return;
+	}
+
+	if (gEffectManager.CheckImmobilizeEffect(lpObj) != 0)
+	{
+		return;
+	}
+
+	// Con items en el chaos box no se camina. El cliente cierra la
+	// ventana antes de moverse (0x87) sólo si la caja está vacía; con items avisa
+	// pero manda el movimiento igual, y el jugador terminaba mezclando lejos del
+	// NPC. Se lo devuelve a su lugar.
+	if (ChaosBoxBlocksMove(lpObj))
+	{
+		gObjSetPosition(lpObj->Index, lpObj->X, lpObj->Y);
+
+		return;
+	}
+
+	lpObj->Dir = lpMsg->path[0] >> 4;
+
+	lpObj->Rest = 0;
+
+	lpObj->PathCur = 0;
+
+	lpObj->PathCount = lpMsg->path[0] & 0x0F;
+
+	lpObj->LastMoveTime = GetTickCount();
+
+	memset(lpObj->PathX, 0, sizeof(lpObj->PathX));
+
+	memset(lpObj->PathY, 0, sizeof(lpObj->PathY));
+
+	memset(lpObj->PathOri, 0, sizeof(lpObj->PathOri));
+
+	lpObj->TX = lpMsg->x;
+
+	lpObj->TY = lpMsg->y;
+
+	lpObj->PathCur = ((lpObj->PathCount>0) ? 1 : 0);
+
+	lpObj->PathCount = ((lpObj->PathCount>0) ? (lpObj->PathCount + 1) : lpObj->PathCount);
+
+	lpObj->PathStartEnd = 1;
+
+	lpObj->PathX[0] = lpMsg->x;
+
+	lpObj->PathY[0] = lpMsg->y;
+
+	lpObj->PathDir[0] = lpObj->Dir;
+
+	for (int n = 1; n < lpObj->PathCount; n++)
+	{
+		if ((n % 2) == 0)
+		{
+			lpObj->TX = lpObj->PathX[n - 1] + RoadPathTable[((lpMsg->path[((n + 1) / 2)] & 0x0F) * 2) + 0];
+
+			lpObj->TY = lpObj->PathY[n - 1] + RoadPathTable[((lpMsg->path[((n + 1) / 2)] & 0x0F) * 2) + 1];
+
+			lpObj->PathX[n] = lpObj->PathX[n - 1] + RoadPathTable[((lpMsg->path[((n + 1) / 2)] & 0x0F) * 2) + 0];
+
+			lpObj->PathY[n] = lpObj->PathY[n - 1] + RoadPathTable[((lpMsg->path[((n + 1) / 2)] & 0x0F) * 2) + 1];
+
+			lpObj->PathOri[n - 1] = lpMsg->path[((n + 1) / 2)] & 0x0F;
+
+			lpObj->PathDir[n + 0] = lpMsg->path[((n + 1) / 2)] & 0x0F;
+		}
+		else
+		{
+			lpObj->TX = lpObj->PathX[n - 1] + RoadPathTable[((lpMsg->path[((n + 1) / 2)] / 0x10) * 2) + 0];
+
+			lpObj->TY = lpObj->PathY[n - 1] + RoadPathTable[((lpMsg->path[((n + 1) / 2)] / 0x10) * 2) + 1];
+
+			lpObj->PathX[n] = lpObj->PathX[n - 1] + RoadPathTable[((lpMsg->path[((n + 1) / 2)] / 0x10) * 2) + 0];
+
+			lpObj->PathY[n] = lpObj->PathY[n - 1] + RoadPathTable[((lpMsg->path[((n + 1) / 2)] / 0x10) * 2) + 1];
+
+			lpObj->PathOri[n - 1] = lpMsg->path[((n + 1) / 2)] / 0x10;
+
+			lpObj->PathDir[n + 0] = lpMsg->path[((n + 1) / 2)] / 0x10;
+		}
+	}
+
+	bool bBadPath = (lpObj->Type == OBJECT_USER && gServerInfo.m_MoveCheck != 0 && MoveCheckPath(lpObj, lpMsg) == false);
+
+	if (bBadPath && gServerInfo.m_MoveCheck == 2)
+	{
+		GCRejectSend(lpObj->Index, PROTOCOL_CODE1, REJECT_MOVE);
+	}
+
+	if ((bBadPath && gServerInfo.m_MoveCheck == 2) || lpObj->TX < (lpObj->X - 15) || lpObj->TX >(lpObj->X + 15) || lpObj->TY < (lpObj->Y - 15) || lpObj->TY >(lpObj->Y + 15))
+	{
+		lpObj->PathCur = 0;
+
+		lpObj->PathCount = 0;
+
+		lpObj->PathStartEnd = 0;
+
+		memset(lpObj->PathX, 0, sizeof(lpObj->PathX));
+
+		memset(lpObj->PathY, 0, sizeof(lpObj->PathY));
+
+		memset(lpObj->PathOri, 0, sizeof(lpObj->PathOri));
+
+		gObjSetPosition(lpObj->Index, lpObj->X, lpObj->Y);
+
+		return;
+	}
+
+	if (lpObj->PathCount > 0 && (gMap[lpObj->Map].CheckAttr(lpObj->TX, lpObj->TY, 4) != 0 || gMap[lpObj->Map].CheckAttr(lpObj->TX, lpObj->TY, 8) != 0))
+	{
+		lpObj->PathCur = 0;
+
+		lpObj->PathCount = 0;
+
+		lpObj->PathStartEnd = 0;
+
+		memset(lpObj->PathX, 0, sizeof(lpObj->PathX));
+
+		memset(lpObj->PathY, 0, sizeof(lpObj->PathY));
+
+		memset(lpObj->PathOri, 0, sizeof(lpObj->PathOri));
+
+		gObjSetPosition(lpObj->Index, lpObj->X, lpObj->Y);
+
+		return;
+	}
+
+	gMap[lpObj->Map].DelStandAttr(lpObj->OldX, lpObj->OldY);
+
+	lpObj->X = lpMsg->x;
+
+	lpObj->Y = lpMsg->y;
+
+	lpObj->TX = lpObj->TX;
+
+	lpObj->TY = lpObj->TY;
+
+	lpObj->OldX = lpObj->TX;
+
+	lpObj->OldY = lpObj->TY;
+
+	lpObj->ViewState = 0;
+
+	gMap[lpObj->Map].SetStandAttr(lpObj->TX, lpObj->TY);
+
+	PMSG_MOVE_SEND pMsg;
+
+	pMsg.header.set(PROTOCOL_CODE1, sizeof(pMsg));
+
+	pMsg.index[0] = SET_NUMBERHB(aIndex);
+
+	pMsg.index[1] = SET_NUMBERLB(aIndex);
+
+	pMsg.x = (BYTE)lpObj->TX;
+
+	pMsg.y = (BYTE)lpObj->TY;
+
+	pMsg.dir = lpObj->Dir << 4;
+
+	if (lpObj->Type == OBJECT_USER)
+	{
+		DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+	}
+
+	for (int n = 0; n < MAX_VIEWPORT; n++)
+	{
+		if (lpObj->VpPlayer2[n].type == OBJECT_USER)
+		{
+			if (lpObj->VpPlayer2[n].state != OBJECT_EMPTY && lpObj->VpPlayer2[n].state != OBJECT_DIECMD && lpObj->VpPlayer2[n].state != OBJECT_DIED)
+			{
+				DataSend(lpObj->VpPlayer2[n].index, (BYTE*)&pMsg, pMsg.header.size);
+			}
+		}
+	}
+}
+
+void CGConnectAccountRecv(PMSG_CONNECT_ACCOUNT_RECV* lpMsg, int aIndex, int size)
+{
+	LPOBJ lpObj = &gObj[aIndex];
+
+	if (lpObj->Connected != OBJECT_CONNECTED)
+	{
+		CloseClient(aIndex);
+
+		return;
+	}
+
+	if (gBlackList.CheckHardwareID(lpObj->HardwareID) != 0)
+	{
+		GCConnectAccountSend(aIndex, 5);
+
+		return;
+	}
+
+	if (gBlackList.CheckIpAddress(lpObj->IpAddr) != 0)
+	{
+		GCConnectAccountSend(aIndex, 5);
+
+		return;
+	}
+
+	// Negociación de versión (Fase 5, C1): un cliente sin el campo es anterior a
+	// la negociación y cuenta como versión 0.  Se mide contra el offset del campo
+	// y no contra sizeof: con GCC el struct queda rellenado a 52 y el paquete
+	// trae 51.
+	int protocol = 0;
+
+	if (size >= (int)(offsetof(PMSG_CONNECT_ACCOUNT_RECV, ProtocolVersion) + sizeof(lpMsg->ProtocolVersion)))
+	{
+		protocol = MAKE_NUMBERW(lpMsg->ProtocolVersion[0], lpMsg->ProtocolVersion[1]);
+	}
+
+	if (protocol != MU_PROTOCOL_VERSION)
+	{
+		LogAdd(LOG_RED, "[%s] Protocolo del cliente %d, el server usa %d: login rechazado", lpObj->IpAddr, protocol, MU_PROTOCOL_VERSION);
+
+		GCConnectAccountSend(aIndex, 6);
+
+		return;
+	}
+
+	if (memcmp(gServerInfo.m_ServerVersion, lpMsg->ClientVersion, sizeof(lpMsg->ClientVersion)) != 0)
+	{
+		GCConnectAccountSend(aIndex, 6);
+
+		return;
+	}
+
+	if (memcmp(gServerInfo.m_ServerSerial, lpMsg->ClientSerial, sizeof(lpMsg->ClientSerial)) != 0)
+	{
+		GCConnectAccountSend(aIndex, 6);
+
+		return;
+	}
+
+	if (lpObj->LoginMessageSend == 0)
+	{
+#if defined(MU_GUARD) && !defined(_WIN32)
+		// MU-Guard: el ticket del guardián, atado a esta conexión por el hash del
+		// saludo del canal.  Se mide contra el offset, como ProtocolVersion.
+		const bool hasTicket = size >= (int)(offsetof(PMSG_CONNECT_ACCOUNT_RECV, GuardMac) + sizeof(lpMsg->GuardMac));
+
+		const GuardLogin guard = gGuardLink.CheckLogin(lpObj->IpAddr, hasTicket ? lpMsg->GuardTicket : nullptr,
+			hasTicket ? lpMsg->GuardMac : nullptr, gSecureLink.Transcript(aIndex), lpObj->WebClient);
+
+		if (guard == GuardLogin::Reject)
+		{
+			GCConnectAccountSend(aIndex, 0xE0);
+
+			return;
+		}
+
+		// IP baneada por MU-Guard: el mismo "cuenta bloqueada" del ban de cuenta.
+		if (guard == GuardLogin::Banned)
+		{
+			GCConnectAccountSend(aIndex, 5);
+
+			return;
+		}
+#endif
+
+		lpObj->LoginMessageSend++;
+
+		lpObj->LoginMessageCount++;
+
+		lpObj->ConnectTickCount = GetTickCount();
+
+#if defined(MU_GUARD) && !defined(_WIN32)
+		if (guard == GuardLogin::Accept && hasTicket)
+		{
+			gGuardLink.Bind(lpMsg->GuardTicket, aIndex);
+		}
+		else if (guard == GuardLogin::Pending)
+		{
+			gGuardLink.MarkPending(aIndex);
+		}
+#endif
+
+		lpObj->ClientTickCount = lpMsg->TickCount;
+
+		lpObj->ClockServerStart = 0;
+
+		lpObj->ServerTickCount = GetTickCount();
+
+		char account[11] = { 0 };
+
+		PacketArgumentDecrypt(account, lpMsg->account, (sizeof(account) - 1));
+
+		char password[11] = { 0 };
+
+		PacketArgumentDecrypt(password, lpMsg->password, (sizeof(password) - 1));
+
+		GJConnectAccountSend(aIndex, account, password, lpObj->IpAddr);
+	}
+}
+
+void CGCloseClientRecv(PMSG_CLOSE_CLIENT_RECV* lpMsg, int aIndex)
+{
+	LPOBJ lpObj = &gObj[aIndex];
+
+	if (lpObj->Connected != OBJECT_LOGGED && lpObj->Connected != OBJECT_ONLINE)
+	{
+		return;
+	}
+
+	gDuel.OnCloseRequest(aIndex);
+
+	gObjectManager.CharacterGameCloseSet(aIndex, lpMsg->type);
+}
+
+void CGSetLangRecv(PMSG_SET_LANG_RECV* lpMsg, int aIndex)
+{
+	if (gObj[aIndex].Connected < OBJECT_CONNECTED)
+	{
+		return;
+	}
+
+	if (lpMsg->lang < LANGUAGE_ENGLISH || lpMsg->lang > LANGUAGE_PORTUGUESE)
+	{
+		return;
+	}
+
+	const bool changed = gObj[aIndex].Lang != lpMsg->lang;
+
+	gObj[aIndex].Lang = lpMsg->lang;
+
+	// Antes del login el catálogo todavía no salió y va a ir en este idioma.
+	// Después, el cliente tiene los textos del idioma anterior: se los reenvía.
+	if (changed && gObj[aIndex].Connected >= OBJECT_LOGGED)
+	{
+		gContentCatalog.SendTexts(aIndex);
+	}
+}
+
+void CGSetHwidRecv(PMSG_SET_HWID_RECV* lpMsg, int aIndex)
+{
+	if (gObj[aIndex].Connected < OBJECT_CONNECTED)
+	{
+		return;
+	}
+
+	strcpy_s(gObj[aIndex].HardwareID, lpMsg->HardwareId);
+}
+
+void CGCharacterListRecv(int aIndex)
+{
+	LPOBJ lpObj = &gObj[aIndex];
+
+	if (lpObj->Connected != OBJECT_LOGGED)
+	{
+		return;
+	}
+
+	GDCharacterListSend(aIndex);
+}
+
+void CGCharacterCreateRecv(PMSG_CHARACTER_CREATE_RECV* lpMsg, int aIndex)
+{
+	LPOBJ lpObj = &gObj[aIndex];
+
+	if (lpObj->Connected != OBJECT_LOGGED)
+	{
+		return;
+	}
+
+	PMSG_CHARACTER_CREATE_SEND pMsg;
+
+	pMsg.header.set(0xF3, 0x01, sizeof(pMsg));
+
+	pMsg.result = 0;
+
+	TextField::Copy(pMsg.name, lpMsg->name);
+
+	if (gServerInfo.m_CharacterCreateSwitch == 0)
+	{
+		DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+
+		return;
+	}
+
+	if (lpMsg->Class != DB_CLASS_DW && lpMsg->Class != DB_CLASS_DK && lpMsg->Class != DB_CLASS_FE && lpMsg->Class != DB_CLASS_MG)
+	{
+		DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+
+		return;
+	}
+
+	if (lpObj->Class == DB_CLASS_MG && lpObj->ClassCode < 3)
+	{
+		DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+
+		return;
+	}
+
+	char name[CHARACTER_NAME_BUFFER] = { 0 };
+
+	TextField::Copy(name, lpMsg->name);
+
+	GDCharacterCreateSend(aIndex, name, lpMsg->Class);
+}
+
+void CGCharacterDeleteRecv(PMSG_CHARACTER_DELETE_RECV* lpMsg, int aIndex)
+{
+	LPOBJ lpObj = &gObj[aIndex];
+
+	if (lpObj->Connected != OBJECT_LOGGED)
+	{
+		return;
+	}
+
+	if (lpObj->EnableDelCharacter == 0)
+	{
+		return;
+	}
+
+	if (gServerInfo.m_CharacterDeleteSwitch == 0)
+	{
+		return;
+	}
+
+	PMSG_CHARACTER_DELETE_SEND pMsg;
+
+	pMsg.header.set(0xF3, 0x02, sizeof(pMsg));
+
+	pMsg.result = 0;
+
+	if (gAccountSecurity.Allow(lpObj) == false)
+	{
+		// 4: falta la contraseña secundaria.  El 0 es "tiene guild" en el cliente.
+		pMsg.result = 4;
+
+		DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+
+		return;
+	}
+
+	if (gObjCheckPersonalCode(aIndex, lpMsg->PersonalCode) == 0)
+	{
+		pMsg.result = 2;
+
+		DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+
+		return;
+	}
+
+	char name[CHARACTER_NAME_BUFFER] = { 0 };
+
+	TextField::Copy(name, lpMsg->name);
+
+	GDCharacterDeleteSend(aIndex, name);
+}
+
+void CGCharacterInfoRecv(PMSG_CHARACTER_INFO_RECV* lpMsg, int aIndex)
+{
+	LPOBJ lpObj = &gObj[aIndex];
+
+	if (lpObj->Connected != OBJECT_LOGGED)
+	{
+		return;
+	}
+
+	lpObj->EnableDelCharacter = 0;
+
+	char name[CHARACTER_NAME_BUFFER] = { 0 };
+
+	TextField::Copy(name, lpMsg->name);
+
+	GDCharacterInfoSend(aIndex, name);
+}
+
+void CGLevelUpPointRecv(PMSG_LEVEL_UP_POINT_RECV* lpMsg, int aIndex)
+{
+	LPOBJ lpObj = &gObj[aIndex];
+
+	if (gObjIsConnectedGP(aIndex) == 0)
+	{
+		return;
+	}
+
+	PMSG_LEVEL_UP_POINT_SEND pMsg;
+
+	pMsg.header.set(0xF3, 0x06, sizeof(pMsg));
+
+	pMsg.result = 0;
+
+	if (gObjectManager.CharacterLevelUpPointAdd(lpObj, lpMsg->type, 1) != 0)
+	{
+		pMsg.result = 16 + lpMsg->type;
+
+		switch (lpMsg->type)
+		{
+			case 2: // Vitality
+			{
+				pMsg.MaxLifeAndMana = GET_MAX_WORD_VALUE((lpObj->MaxLife + lpObj->AddLife));
+
+				break;
+			}
+
+			case 3: // Energy
+			{
+				pMsg.MaxLifeAndMana = GET_MAX_WORD_VALUE((lpObj->MaxMana + lpObj->AddMana));
+
+				break;
+			}
+		}
+
+		pMsg.MaxBP = GET_MAX_WORD_VALUE((lpObj->MaxBP + lpObj->AddBP));
+
+#if(GAMESERVER_EXTRA==1)
+
+		pMsg.ViewPoint = (DWORD)(lpObj->LevelUpPoint);
+
+		pMsg.ViewMaxHP = (DWORD)(lpObj->MaxLife + lpObj->AddLife);
+
+		pMsg.ViewMaxMP = (DWORD)(lpObj->MaxMana + lpObj->AddMana);
+
+		pMsg.ViewMaxBP = (DWORD)(lpObj->MaxBP + lpObj->AddBP);
+
+		pMsg.ViewStrength = lpObj->Strength;
+
+		pMsg.ViewDexterity = lpObj->Dexterity;
+
+		pMsg.ViewVitality = lpObj->Vitality;
+
+		pMsg.ViewEnergy = lpObj->Energy;
+
+#endif
+	}
+
+#if(GAMESERVER_EXTRA==1)
+
+	gObjFillViewStats(lpObj, &pMsg.Stats);
+
+#endif
+
+	DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+}
+
+void CGCharacterMoveViewportEnableRecv(int aIndex)
+{
+	LPOBJ lpObj = &gObj[aIndex];
+
+	if (gObjIsConnectedGP(aIndex) == 0)
+	{
+		return;
+	}
+
+	lpObj->RegenOk = ((lpObj->RegenOk == 1) ? 2 : lpObj->RegenOk);
+}
+
+void CGOptionDataRecv(PMSG_OPTION_DATA_RECV* lpMsg, int aIndex)
+{
+	LPOBJ lpObj = &gObj[aIndex];
+
+	if (gObjIsConnected(aIndex) == 0)
+	{
+		return;
+	}
+
+	GDOptionDataSaveSend(aIndex, lpMsg->SkillKey, lpMsg->GameOption, lpMsg->QKey, lpMsg->WKey, lpMsg->EKey, lpMsg->ChatWindow);
+}
+
+void GCChatTargetSend(LPOBJ lpObj, int aIndex, char* message)
+{
+	int size = strlen(message);
+
+	size = ((size>MAX_CHAT_MESSAGE_SIZE) ? MAX_CHAT_MESSAGE_SIZE : size);
+
+	PMSG_CHAT_TARGET_SEND pMsg;
+
+	pMsg.header.set(0x01, (sizeof(pMsg) - (sizeof(pMsg.message) - (size + 1))));
+
+	pMsg.index[0] = SET_NUMBERHB(aIndex);
+
+	pMsg.index[1] = SET_NUMBERLB(aIndex);
+
+	memcpy(pMsg.message, message, size);
+
+	pMsg.message[size] = 0;
+
+	DataSend(lpObj->Index, (BYTE*)&pMsg, pMsg.header.size);
+}
+
+void GCChatWhisperSend(int aIndex, char* name, char* message)
+{
+	int size = strlen(message);
+
+	size = ((size>MAX_CHAT_MESSAGE_SIZE) ? MAX_CHAT_MESSAGE_SIZE : size);
+
+	PMSG_CHAT_WHISPER_SEND pMsg;
+
+	pMsg.header.set(0x02, (sizeof(pMsg) - (sizeof(pMsg.message) - (size + 1))));
+
+	TextField::CopyString(pMsg.name, name);
+
+	memcpy(pMsg.message, message, size);
+
+	pMsg.message[size] = 0;
+
+	DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+}
+
+void GCMainCheckSend(int aIndex)
+{
+	LPOBJ lpObj = &gObj[aIndex];
+
+	lpObj->CheckSumTableNum = GetLargeRand() % MAX_CHECKSUM_KEY;
+
+	lpObj->CheckSumTime = GetTickCount();
+
+	PMSG_MAIN_CHECK_SEND pMsg;
+
+	pMsg.header.set(0x03, sizeof(pMsg));
+
+	pMsg.key = (((GetLargeRand() % 64) * 16) | ((lpObj->CheckSumTableNum & 0x3F0) * 64) | ((lpObj->CheckSumTableNum & 0x0F)) ^ 0xB479);
+
+	DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+}
+
+void GCEventStateSend(int aIndex, BYTE state, BYTE event)
+{
+	PMSG_EVENT_STATE_SEND pMsg;
+
+	pMsg.header.set(0x0B, sizeof(pMsg));
+
+	pMsg.state = state;
+
+	pMsg.event = event;
+
+	DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+}
+
+void GCEventStateSendToAll(BYTE state, BYTE event)
+{
+	PMSG_EVENT_STATE_SEND pMsg;
+
+	pMsg.header.set(0x0B, sizeof(pMsg));
+
+	pMsg.state = state;
+
+	pMsg.event = event;
+
+	DataSendAll((BYTE*)&pMsg, pMsg.header.size);
+}
+
+void GCEventStateSendToAll(int map, BYTE InvasionState, BYTE InvasionIndex)
+{
+	for (int n = OBJECT_START_USER; n < MAX_OBJECT; n++)
+	{
+		if (gObjIsConnectedGP(n) == 0)
+		{
+			continue;
+		}
+
+		if (map == gObj[n].Map)
+		{
+			GCEventStateSend(n, InvasionState, InvasionIndex);
+		}
+	}
+}
+
+void GCServerMsgSend(int aIndex, BYTE msg)
+{
+	PMSG_SERVER_MSG_SEND pMsg;
+
+	pMsg.header.set(0x0C, sizeof(pMsg));
+
+	pMsg.MsgNumber = msg;
+
+	DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+}
+
+void GCLiveClientSend(int aIndex, DWORD TickCount)
+{
+	PMSG_LIVE_CLIENT_SEND pMsg;
+
+	pMsg.header.set(0x0E, sizeof(pMsg));
+
+	pMsg.TickCount = TickCount;
+
+	DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+}
+
+void GCWeatherSend(int aIndex, BYTE weather)
+{
+	PMSG_WEATHER_SEND pMsg;
+
+	pMsg.header.set(0x0F, sizeof(pMsg));
+
+	pMsg.weather = weather;
+
+	DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+}
+
+void GCDamageSend(int aIndex, int bIndex, BYTE flag, int damage, int type)
+{
+	PMSG_DAMAGE_SEND pMsg;
+
+	pMsg.header.set(PROTOCOL_CODE2, sizeof(pMsg));
+
+	pMsg.index[0] = (SET_NUMBERHB(bIndex) & 0x7F) | ((flag & 1) << 7);
+
+	pMsg.index[1] = SET_NUMBERLB(bIndex);
+
+	pMsg.damage[0] = (SET_NUMBERHB(GET_MAX_WORD_VALUE(damage)) & 0x0F) | (type & 0xF0);
+
+	pMsg.damage[1] = SET_NUMBERLB(GET_MAX_WORD_VALUE(damage));
+
+#if(GAMESERVER_EXTRA==1)
+
+	pMsg.ViewCurHP = (DWORD)gObj[bIndex].Life;
+
+	pMsg.ViewDamageHP = damage;
+
+	pMsg.rateHP = gObjHealthRate(&gObj[bIndex]);
+
+#endif
+
+	if (gObj[aIndex].Type == OBJECT_USER)
+	{
+		DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+	}
+
+	if (gObj[bIndex].Type == OBJECT_USER)
+	{
+		DataSend(bIndex, (BYTE*)&pMsg, pMsg.header.size);
+	}
+
+	// Los demás que lo tienen en el viewport.
+	GCHealthBarUpdate(bIndex);
+}
+
+void GCUserDieSend(LPOBJ lpObj, int aIndex, int skill, int bIndex)
+{
+	PMSG_USER_DIE_SEND pMsg;
+
+	pMsg.header.set(0x17, sizeof(pMsg));
+
+	pMsg.index[0] = SET_NUMBERHB(aIndex);
+
+	pMsg.index[1] = SET_NUMBERLB(aIndex);
+
+	pMsg.skill = skill;
+
+	pMsg.killer[0] = SET_NUMBERHB(bIndex);
+
+	pMsg.killer[1] = SET_NUMBERLB(bIndex);
+
+	if (lpObj->Type == OBJECT_USER)
+	{
+		DataSend(lpObj->Index, (BYTE*)&pMsg, pMsg.header.size);
+	}
+
+	MsgSendV2(lpObj, (BYTE*)&pMsg, pMsg.header.size);
+}
+
+void GCActionSend(LPOBJ lpObj, BYTE action, int aIndex, int bIndex)
+{
+	PMSG_ACTION_SEND pMsg;
+
+	pMsg.header.set(0x18, sizeof(pMsg));
+
+	pMsg.index[0] = SET_NUMBERHB(aIndex);
+
+	pMsg.index[1] = SET_NUMBERLB(aIndex);
+
+	pMsg.dir = lpObj->Dir;
+
+	pMsg.action = action;
+
+	MsgSendV2(lpObj, (BYTE*)&pMsg, pMsg.header.size);
+}
+
+void GCMoneySend(int aIndex, DWORD money)
+{
+	PMSG_ITEM_GET_SEND pMsg;
+
+	pMsg.header.setE(0x22, sizeof(pMsg));
+
+	pMsg.result = 0xFE;
+
+	memset(pMsg.ItemInfo, 0, sizeof(pMsg.ItemInfo));
+
+	pMsg.ItemInfo[0] = SET_NUMBERHB(SET_NUMBERHW(money));
+
+	pMsg.ItemInfo[1] = SET_NUMBERLB(SET_NUMBERHW(money));
+
+	pMsg.ItemInfo[2] = SET_NUMBERHB(SET_NUMBERLW(money));
+
+	pMsg.ItemInfo[3] = SET_NUMBERLB(SET_NUMBERLW(money));
+
+	DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+}
+
+void GCLifeSend(int aIndex, BYTE type, int life)
+{
+	PMSG_LIFE_SEND pMsg;
+
+	pMsg.header.set(0x26, sizeof(pMsg));
+
+	pMsg.type = type;
+
+	pMsg.life[0] = SET_NUMBERHB(GET_MAX_WORD_VALUE(life));
+
+	pMsg.life[1] = SET_NUMBERLB(GET_MAX_WORD_VALUE(life));
+
+	pMsg.flag = 0;
+
+#if(GAMESERVER_EXTRA==1)
+
+	pMsg.ViewHP = life;
+
+#endif
+
+	DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+}
+
+void GCManaSend(int aIndex, BYTE type, int mana, int bp)
+{
+	PMSG_MANA_SEND pMsg;
+
+	pMsg.header.set(0x27, sizeof(pMsg));
+
+	pMsg.type = type;
+
+	pMsg.mana[0] = SET_NUMBERHB(GET_MAX_WORD_VALUE(mana));
+
+	pMsg.mana[1] = SET_NUMBERLB(GET_MAX_WORD_VALUE(mana));
+
+	pMsg.bp[0] = SET_NUMBERHB(GET_MAX_WORD_VALUE(bp));
+
+	pMsg.bp[1] = SET_NUMBERLB(GET_MAX_WORD_VALUE(bp));
+
+#if(GAMESERVER_EXTRA==1)
+
+	pMsg.ViewMP = mana;
+
+	pMsg.ViewBP = bp;
+
+#endif
+
+	DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+}
+
+void GCItemUseSpecialTimeSend(int aIndex, BYTE number, int time)
+{
+	PMSG_ITEM_SPECIAL_TIME_SEND pMsg;
+
+	pMsg.header.setE(0x29, sizeof(pMsg));
+
+	pMsg.number = number;
+
+	pMsg.time = time;
+
+	DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+}
+
+void GCMapAttrSend(int aIndex, BYTE type, BYTE attr, BYTE flag, BYTE count, PMSG_MAP_ATTR* lpInfo)
+{
+	BYTE send[256];
+
+	PMSG_MAP_ATTR_SEND pMsg;
+
+	pMsg.header.set(0x46, 0);
+
+	int size = sizeof(pMsg);
+
+	pMsg.type = type;
+
+	pMsg.attr = attr;
+
+	pMsg.flag = flag;
+
+	pMsg.count = count;
+
+	PMSG_MAP_ATTR info;
+
+	for (int n = 0; n < count; n++)
+	{
+		info.x = lpInfo[n].x;
+
+		info.y = lpInfo[n].y;
+
+		info.tx = lpInfo[n].tx;
+
+		info.ty = lpInfo[n].ty;
+
+		memcpy(&send[size], &info, sizeof(info));
+
+		size += sizeof(info);
+	}
+
+	pMsg.header.size = size;
+
+	memcpy(send, &pMsg, sizeof(pMsg));
+
+	DataSend(aIndex, send, size);
+}
+
+void GCGuildMasterQuestionSend(int aIndex)
+{
+	LPOBJ lpObj = &gObj[aIndex];
+
+	if (lpObj->Interface.use != 0)
+	{
+		return;
+	}
+
+	PBMSG_HEAD pMsg;
+
+	pMsg.set(0x54, sizeof(pMsg));
+
+	DataSend(aIndex, (BYTE*)&pMsg, pMsg.size);
+}
+
+void GCMonsterDieSend(int aIndex, int bIndex, int experience, int damage, BYTE flag)
+{
+	PMSG_REWARD_EXPERIENCE_SEND pMsg;
+
+	pMsg.header.setE(0x9C, sizeof(pMsg));
+
+	pMsg.index[0] = SET_NUMBERHB(bIndex) | (flag * 0x80);
+
+	pMsg.index[1] = SET_NUMBERLB(bIndex);
+
+	pMsg.experience[0] = SET_NUMBERHW(experience);
+
+	pMsg.experience[1] = SET_NUMBERLW(experience);
+
+	pMsg.damage[0] = SET_NUMBERHB(GET_MAX_WORD_VALUE(damage));
+
+	pMsg.damage[1] = SET_NUMBERLB(GET_MAX_WORD_VALUE(damage));
+
+#if(GAMESERVER_EXTRA==1)
+
+	pMsg.ViewDamageHP = damage;
+
+	pMsg.ViewExperience = gObj[aIndex].Experience;
+
+	pMsg.ViewNextExperience = gObj[aIndex].NextExperience;
+
+#endif
+
+	DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+}
+
+void GCRewardExperienceSend(int aIndex, int experience)
+{
+	PMSG_REWARD_EXPERIENCE_SEND pMsg;
+
+	pMsg.header.setE(0x9C, sizeof(pMsg));
+
+	pMsg.index[0] = 0xFF;
+
+	pMsg.index[1] = 0xFF;
+
+	pMsg.experience[0] = SET_NUMBERHW(experience);
+
+	pMsg.experience[1] = SET_NUMBERLW(experience);
+
+	pMsg.damage[0] = 0;
+
+	pMsg.damage[1] = 0;
+
+#if(GAMESERVER_EXTRA==1)
+
+	pMsg.ViewDamageHP = 0;
+
+	pMsg.ViewExperience = gObj[aIndex].Experience;
+
+	pMsg.ViewNextExperience = gObj[aIndex].NextExperience;
+
+#endif
+
+	DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+}
+
+void GCCharacterDeleteLevelSend(int aIndex, WORD Level)
+{
+	PMSG_CHARACTER_DELETE_LEVEL_SEND pMsg;
+
+	pMsg.header.set(0xDD, sizeof(pMsg));
+
+	pMsg.Level = Level;
+
+	DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+}
+
+void GCCharacterCreationEnableSend(int aIndex, BYTE result)
+{
+	PMSG_CHARACTER_CREATION_ENABLE_SEND pMsg;
+
+	pMsg.header.set(0xDE, sizeof(pMsg));
+
+	pMsg.result = result;
+
+	DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+}
+
+void GCCharacterMaxLevelSend(int aIndex, DWORD MaxLevel)
+{
+	PMSG_CHARACTER_MAX_LEVEL_SEND pMsg;
+
+	pMsg.header.set(0xDF, sizeof(pMsg));
+
+	pMsg.MaxCharacterLevel = MaxLevel;
+
+	DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+}
+
+void GCConnectClientSend(int aIndex, BYTE result)
+{
+	PMSG_CONNECT_CLIENT_SEND pMsg;
+
+	pMsg.header.set(0xF1, 0x00, sizeof(pMsg));
+
+	pMsg.result = result;
+
+	pMsg.index[0] = SET_NUMBERHB(aIndex);
+
+	pMsg.index[1] = SET_NUMBERLB(aIndex);
+
+	pMsg.ClientVersion[0] = gServerInfo.m_ServerVersion[0];
+
+	pMsg.ClientVersion[1] = gServerInfo.m_ServerVersion[1];
+
+	pMsg.ClientVersion[2] = gServerInfo.m_ServerVersion[2];
+
+	pMsg.ClientVersion[3] = gServerInfo.m_ServerVersion[3];
+
+	pMsg.ClientVersion[4] = gServerInfo.m_ServerVersion[4];
+
+	pMsg.ProtocolVersion[0] = SET_NUMBERHB(MU_PROTOCOL_VERSION);
+
+	pMsg.ProtocolVersion[1] = SET_NUMBERLB(MU_PROTOCOL_VERSION);
+
+	DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+
+	gObj[aIndex].ConnectTickCount = GetTickCount();
+}
+
+void GCConnectAccountSend(int aIndex, BYTE result)
+{
+	PMSG_CONNECT_ACCOUNT_SEND pMsg;
+
+	pMsg.header.set(0xF1, 0x01, sizeof(pMsg));
+
+	pMsg.result = result;
+
+	DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+}
+
+void GCConnectAccountSend(int aIndex, BYTE result, SOCKET socket)
+{
+	PMSG_CONNECT_ACCOUNT_SEND pMsg;
+
+	pMsg.header.set(0xF1, 0x01, sizeof(pMsg));
+
+	pMsg.result = result;
+
+	DataSendSocket(socket, (BYTE*)&pMsg, pMsg.header.size);
+}
+
+void GCCloseClientSend(int aIndex, BYTE result)
+{
+	PMSG_CLOSE_CLIENT_SEND pMsg;
+
+	pMsg.header.setE(0xF1, 0x02, sizeof(pMsg));
+
+	pMsg.result = result;
+
+	DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+}
+
+void GCCharacterRegenSend(LPOBJ lpObj)
+{
+	PMSG_CHARACTER_REGEN_SEND pMsg;
+
+	pMsg.header.setE(0xF3, 0x04, sizeof(pMsg));
+
+	pMsg.X = (BYTE)lpObj->X;
+
+	pMsg.Y = (BYTE)lpObj->Y;
+
+	pMsg.Map = lpObj->Map;
+
+	pMsg.Dir = lpObj->Dir;
+
+	pMsg.Life = GET_MAX_WORD_VALUE(lpObj->Life);
+
+	pMsg.Mana = GET_MAX_WORD_VALUE(lpObj->Mana);
+
+	pMsg.BP = GET_MAX_WORD_VALUE(lpObj->BP);
+
+	pMsg.Experience = lpObj->Experience;
+
+	pMsg.Money = lpObj->Money;
+
+#if(GAMESERVER_EXTRA==1)
+
+	pMsg.ViewCurHP = (DWORD)(lpObj->Life);
+
+	pMsg.ViewCurMP = (DWORD)(lpObj->Mana);
+
+	pMsg.ViewCurBP = (DWORD)(lpObj->BP);
+
+#endif
+
+	DataSend(lpObj->Index, (BYTE*)&pMsg, pMsg.header.size);
+}
+
+void GCLevelUpSend(LPOBJ lpObj)
+{
+	PMSG_LEVEL_UP_SEND pMsg;
+
+	pMsg.header.set(0xF3, 0x05, sizeof(pMsg));
+
+	pMsg.Level = lpObj->Level;
+
+	pMsg.LevelUpPoint = lpObj->LevelUpPoint;
+
+	pMsg.MaxLife = GET_MAX_WORD_VALUE((lpObj->MaxLife + lpObj->AddLife));
+
+	pMsg.MaxMana = GET_MAX_WORD_VALUE((lpObj->MaxMana + lpObj->AddMana));
+
+	pMsg.MaxBP = GET_MAX_WORD_VALUE((lpObj->MaxBP + lpObj->AddBP));
+
+	pMsg.FruitAddPoint = lpObj->FruitAddPoint;
+
+	pMsg.MaxFruitAddPoint = gFruit.GetMaxFruitPoint(lpObj);
+
+	pMsg.FruitSubPoint = lpObj->FruitSubPoint;
+
+	pMsg.MaxFruitSubPoint = gFruit.GetMaxFruitPoint(lpObj);
+
+#if(GAMESERVER_EXTRA==1)
+
+	pMsg.ViewPoint = (DWORD)(lpObj->LevelUpPoint);
+
+	pMsg.ViewMaxHP = (DWORD)(lpObj->MaxLife + lpObj->AddLife);
+
+	pMsg.ViewMaxMP = (DWORD)(lpObj->MaxMana + lpObj->AddMana);
+
+	pMsg.ViewMaxBP = (DWORD)(lpObj->MaxBP + lpObj->AddBP);
+
+	pMsg.ViewExperience = lpObj->Experience;
+
+	pMsg.ViewNextExperience = lpObj->NextExperience;
+
+	gObjFillViewStats(lpObj, &pMsg.Stats);
+
+#endif
+
+	DataSend(lpObj->Index, (BYTE*)&pMsg, pMsg.header.size);
+}
+
+void GCMonsterDamageSend(int aIndex, int damage)
+{
+	PMSG_MONSTER_DAMAGE_SEND pMsg;
+
+	pMsg.header.set(0xF3, 0x07, sizeof(pMsg));
+
+	pMsg.damage[0] = SET_NUMBERHB(GET_MAX_WORD_VALUE(damage));
+
+	pMsg.damage[1] = SET_NUMBERLB(GET_MAX_WORD_VALUE(damage));
+
+#if(GAMESERVER_EXTRA==1)
+
+	pMsg.ViewCurHP = (DWORD)gObj[aIndex].Life;
+
+	pMsg.ViewDamageHP = damage;
+
+#endif
+
+	if (gObj[aIndex].Type == OBJECT_USER)
+	{
+		DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+	}
+}
+
+void GCPKLevelSend(int aIndex, int PKLevel)
+{
+	PMSG_PK_LEVEL_SEND pMsg;
+
+	pMsg.header.set(0xF3, 0x08, sizeof(pMsg));
+
+	pMsg.index[0] = SET_NUMBERHB(aIndex);
+
+	pMsg.index[1] = SET_NUMBERLB(aIndex);
+
+	pMsg.PKLevel = PKLevel;
+
+	DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+
+	MsgSendV2(&gObj[aIndex], (BYTE*)&pMsg, pMsg.header.size);
+}
+
+void GCSummonLifeSend(int aIndex, int life, int MaxLife)
+{
+	if (MaxLife <= 0)
+	{
+		return;
+	}
+
+	PMSG_SUMMON_LIFE_SEND pMsg;
+
+	pMsg.header.set(0xF3, 0x20, sizeof(pMsg));
+
+	pMsg.life = (life * 100) / MaxLife;
+
+	DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+}
+
+void GCTimeViewSend(int aIndex, int time)
+{
+	PMSG_TIME_VIEW_SEND pMsg;
+
+	pMsg.header.set(0xF3, 0x22, sizeof(pMsg));
+
+	pMsg.time = time;
+
+	DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+}
+
+void GCFireworksSend(LPOBJ lpObj, int x, int y)
+{
+	PMSG_FIREWORKS_SEND pMsg;
+
+	pMsg.header.set(0xF3, 0x40, sizeof(pMsg));
+
+	pMsg.type = 0;
+
+	pMsg.x = x;
+
+	pMsg.y = y;
+
+	DataSend(lpObj->Index, (BYTE*)&pMsg, pMsg.header.size);
+
+	MsgSendV2(lpObj, (BYTE*)&pMsg, pMsg.header.size);
+}
+
+void GCServerCommandSend(int aIndex, BYTE type, BYTE cmd1, BYTE cmd2)
+{
+	PMSG_SERVER_COMMAND_SEND pMsg;
+
+	pMsg.header.set(0xF3, 0x40, sizeof(pMsg));
+
+	pMsg.type = type;
+
+	pMsg.cmd1 = cmd1;
+
+	pMsg.cmd2 = cmd2;
+
+	DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+}
+
+void gObjFillViewStats(LPOBJ lpObj, VIEW_CHARACTER_STATS* lpStats)
+{
+	memset(lpStats, 0, sizeof(VIEW_CHARACTER_STATS));
+
+	lpStats->Level = lpObj->Level;
+
+	lpStats->LevelUpPoint = (DWORD)(lpObj->LevelUpPoint);
+
+	lpStats->Experience = lpObj->Experience;
+
+	lpStats->NextExperience = lpObj->NextExperience;
+
+	lpStats->Strength = (DWORD)(lpObj->Strength);
+
+	lpStats->Dexterity = (DWORD)(lpObj->Dexterity);
+
+	lpStats->Vitality = (DWORD)(lpObj->Vitality);
+
+	lpStats->Energy = (DWORD)(lpObj->Energy);
+
+	lpStats->Life = (DWORD)(lpObj->Life);
+
+	lpStats->MaxLife = (DWORD)(lpObj->MaxLife + lpObj->AddLife);
+
+	lpStats->Mana = (DWORD)(lpObj->Mana);
+
+	lpStats->MaxMana = (DWORD)((lpObj->MaxMana + lpObj->AddMana));
+
+	lpStats->BP = (DWORD)(lpObj->BP);
+
+	lpStats->MaxBP = (DWORD)(lpObj->MaxBP + lpObj->AddBP);
+
+	lpStats->FruitAddPoint = lpObj->FruitAddPoint;
+
+	lpStats->MaxFruitAddPoint = gFruit.GetMaxFruitPoint(lpObj);
+
+	lpStats->ViewReset = (DWORD)(lpObj->Reset);
+
+	lpStats->ViewGrandReset = (DWORD)(lpObj->GrandReset);
+
+	lpStats->ViewCurHP = lpStats->Life;
+
+	lpStats->ViewMaxHP = lpStats->MaxLife;
+
+	lpStats->ViewCurMP = lpStats->Mana;
+
+	lpStats->ViewMaxMP = lpStats->MaxMana;
+
+	lpStats->ViewCurBP = lpStats->BP;
+
+	lpStats->ViewMaxBP = lpStats->MaxBP;
+
+	lpStats->ViewPhysiSpeed = lpObj->PhysiSpeed;
+
+	lpStats->ViewMagicSpeed = lpObj->MagicSpeed;
+
+	gAttack.GetPreviewPhysiDamage(lpObj, &lpStats->ViewPhysiDamageMin, &lpStats->ViewPhysiDamageMax);
+
+	gAttack.GetPreviewMagicDamage(lpObj, &lpStats->ViewMagicDamageMin, &lpStats->ViewMagicDamageMax, &lpStats->ViewMagicDamageRate);
+
+	lpStats->ViewAttackSuccessRate = lpObj->AttackSuccessRate;
+
+	lpStats->ViewDamageMultiplier = lpObj->DamageMultiplierRate;
+
+	gAttack.GetPreviewDefense(lpObj, &lpStats->ViewDefense);
+
+	lpStats->ViewDefenseSuccessRate = lpObj->DefenseSuccessRate;
+}
+
+// Fase 5 (C2): lo que antes era F3:E0 / F3:E1 es un F3:06 con result =
+// LEVEL_UP_POINT_RECALC: no suma ningún punto, sólo lleva el estado completo.
+void GCNewCharacterInfoSend(LPOBJ lpObj)
+{
+#if(GAMESERVER_EXTRA==1)
+
+	PMSG_LEVEL_UP_POINT_SEND pMsg;
+
+	memset(&pMsg, 0, sizeof(pMsg));
+
+	pMsg.header.set(0xF3, 0x06, sizeof(pMsg));
+
+	pMsg.result = LEVEL_UP_POINT_RECALC;
+
+	pMsg.MaxLifeAndMana = 0;
+
+	pMsg.MaxBP = (WORD)GET_MAX_WORD_VALUE(lpObj->MaxBP + lpObj->AddBP);
+
+	pMsg.ViewPoint = (DWORD)lpObj->LevelUpPoint;
+
+	pMsg.ViewMaxHP = (DWORD)(lpObj->MaxLife + lpObj->AddLife);
+
+	pMsg.ViewMaxMP = (DWORD)(lpObj->MaxMana + lpObj->AddMana);
+
+	pMsg.ViewMaxBP = (DWORD)(lpObj->MaxBP + lpObj->AddBP);
+
+	pMsg.ViewStrength = (DWORD)lpObj->Strength;
+
+	pMsg.ViewDexterity = (DWORD)lpObj->Dexterity;
+
+	pMsg.ViewVitality = (DWORD)lpObj->Vitality;
+
+	pMsg.ViewEnergy = (DWORD)lpObj->Energy;
+
+	gObjFillViewStats(lpObj, &pMsg.Stats);
+
+	DataSend(lpObj->Index, (BYTE*)&pMsg, pMsg.header.size);
+
+#endif
+}
+
+void GCNewCharacterCalcSend(LPOBJ lpObj)
+{
+	GCNewCharacterInfoSend(lpObj);
+}
+
+void GCPlayerSpeedSend(LPOBJ lpObj)
+{
+	if (lpObj->SentPhysiSpeed == lpObj->PhysiSpeed && lpObj->SentMagicSpeed == lpObj->MagicSpeed)
+	{
+		return;
+	}
+
+	lpObj->SentPhysiSpeed = lpObj->PhysiSpeed;
+
+	lpObj->SentMagicSpeed = lpObj->MagicSpeed;
+
+	PMSG_PLAYER_SPEED_SEND pMsg;
+
+	pMsg.header.set(0xF3, 0xFA, sizeof(pMsg));
+
+	pMsg.index[0] = SET_NUMBERHB(lpObj->Index);
+
+	pMsg.index[1] = SET_NUMBERLB(lpObj->Index);
+
+	pMsg.PhysiSpeed = (WORD)lpObj->PhysiSpeed;
+
+	pMsg.MagicSpeed = (WORD)lpObj->MagicSpeed;
+
+	MsgSendV2(lpObj, (BYTE*)&pMsg, pMsg.header.size);
+}
+
+void GCRejectSend(int aIndex, BYTE head, BYTE reason)
+{
+	if (OBJECT_RANGE(aIndex) == 0 || gObj[aIndex].Type != OBJECT_USER)
+	{
+		return;
+	}
+
+	PMSG_REJECT_SEND pMsg;
+
+	pMsg.header.set(0xF3, 0xFB, sizeof(pMsg));
+
+	pMsg.head = head;
+
+	pMsg.reason = reason;
+
+	pMsg.flags = gGameMaster.CheckGameMasterLevel(&gObj[aIndex], 1) ? 0x01 : 0x00;
+
+	DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+}
+
+// % de vida (0..100) para la barra de los monstruos.
+BYTE gObjHealthRate(LPOBJ lpObj)
+{
+	const double max = lpObj->MaxLife + lpObj->AddLife;
+
+	if (max <= 0 || lpObj->Life <= 0)
+	{
+		return 0;
+	}
+
+	const int rate = (int)((lpObj->Life * 100) / max);
+
+	return (BYTE)((rate > 100) ? 100 : rate);
+}
+
+// Fase 5 (C2): antes el server mandaba cada segundo, a cada jugador, la vida de
+// todos los monstruos de su viewport (F3:E2).  Ahora el % inicial viaja en el
+// 0x13, el del blanco en el 0x15, y este aviso sale sólo cuando el % de un
+// monstruo cambia, a los que lo tienen en el viewport (regeneración y los que
+// miran sin pegar).  Mismo formato del F3:E2, con una sola fila.
+void GCHealthBarUpdate(int aIndex)
+{
+	if (gServerInfo.m_MonsterHealthBarSwitch == 0 || OBJECT_RANGE(aIndex) == 0)
+	{
+		return;
+	}
+
+	LPOBJ lpObj = &gObj[aIndex];
+
+	if (lpObj->Type != OBJECT_MONSTER || lpObj->Live == 0 || lpObj->State != OBJECT_PLAYING || OBJECT_RANGE(lpObj->SummonIndex) != 0)
+	{
+		return;
+	}
+
+	const BYTE rate = gObjHealthRate(lpObj);
+
+	if (lpObj->SentRateHP == rate)
+	{
+		return;
+	}
+
+	lpObj->SentRateHP = rate;
+
+	BYTE send[sizeof(PMSG_HEALTH_BAR_SEND) + sizeof(PMSG_HEALTH_BAR)];
+
+	PMSG_HEALTH_BAR_SEND pMsg;
+
+	pMsg.header.set(0xF3, 0xE2, sizeof(send));
+
+	pMsg.count = 1;
+
+	PMSG_HEALTH_BAR info;
+
+	info.index = lpObj->Index;
+
+	info.type = (BYTE)lpObj->Type;
+
+	info.rateHP = rate;
+
+	memcpy(send, &pMsg, sizeof(pMsg));
+
+	memcpy(&send[sizeof(pMsg)], &info, sizeof(info));
+
+	MsgSendV2(lpObj, send, sizeof(send));
+}

@@ -1,0 +1,41 @@
+# 06-Arena (mapa 6): monstruos y NPCs.
+#
+# npc    fijo en `at` = [x, y]
+# area   `count` monstruos repartidos en `box` = [x, y, tx, ty]
+# spot   uno, a 3 tiles o menos de `at`
+# event  como npc, para los eventos del mapa (Blood Castle, Devil Square)
+#
+# Los puntos de las invasiones no van acá: cruzan mapas y viven en
+# Events/Invasions/Spawns.toml.
+#
+# dir: 0 a 7, o -1 (o sin dir) para una al azar. dis: distancia que se
+# mueve el monstruo desde su lugar (0 si no se mueve).
+
+npc = [
+  { monster = 252, at = [121, 120], dir = 3 }, # Loja GM MuZeus
+]
+
+area = [
+  { monster = 200, box = [62, 160, 62, 160], count = 1 }, # Soccer Ball
+  { monster = 84, box = [45, 81, 49, 85], count = 8, dis = 3 }, # Chief Skeleton Warrior
+  { monster = 127, box = [45, 81, 49, 85], count = 8, dis = 3 }, # Dark Skull Soldier
+  { monster = 72, box = [66, 72, 71, 77], count = 12, dis = 3 }, # Phantom Knight
+  { monster = 36, box = [45, 55, 49, 59], count = 10, dis = 3 }, # Shadow
+  { monster = 58, box = [43, 35, 50, 42], count = 12, dis = 3 }, # Tantalos
+  { monster = 92, box = [26, 35, 33, 42], count = 12, dis = 3 }, # Dark Skull Soldier
+  { monster = 74, box = [26, 53, 33, 60], count = 12, dis = 3 }, # Alpha Crust
+  { monster = 93, box = [28, 72, 33, 77], count = 10, dis = 3 }, # Giant Ogre
+  { monster = 63, box = [26, 89, 33, 95], count = 12, dis = 3 }, # Death Beam Knight
+  { monster = 129, box = [9, 71, 14, 77], count = 10, dis = 3 }, # Red Skeleton Knight
+  { monster = 129, box = [8, 53, 14, 60], count = 12, dis = 3 }, # Red Skeleton Knight
+  { monster = 60, box = [8, 35, 14, 41], count = 10, dis = 3 }, # Bloody wolf
+  { monster = 57, box = [9, 89, 14, 95], count = 12, dis = 3 }, # Iron Wheel
+  { monster = 125, box = [47, 7, 50, 10], count = 10, dis = 3 }, # Chief Skeleton Warrior
+  { monster = 126, box = [83, 10, 86, 13], count = 10, dis = 3 }, # Chief Skeleton Archer
+  { monster = 127, box = [83, 44, 89, 51], count = 12, dis = 4 }, # Dark Skull Soldier
+  { monster = 127, box = [89, 58, 95, 65], count = 12, dis = 4 }, # Dark Skull Soldier
+  { monster = 63, box = [83, 73, 89, 80], count = 12, dis = 4 }, # Death Beam Knight
+  { monster = 72, box = [89, 87, 95, 94], count = 12, dis = 4 }, # Phantom Knight
+  { monster = 125, box = [28, 108, 33, 112], count = 10, dis = 4 }, # Chief Skeleton Warrior
+  { monster = 126, box = [10, 107, 15, 112], count = 10, dis = 4 }, # Chief Skeleton Archer
+]

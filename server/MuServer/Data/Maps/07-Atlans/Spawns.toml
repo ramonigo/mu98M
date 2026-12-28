@@ -1,0 +1,115 @@
+# 07-Atlans (mapa 7): monstruos y NPCs.
+#
+# npc    fijo en `at` = [x, y]
+# area   `count` monstruos repartidos en `box` = [x, y, tx, ty]
+# spot   uno, a 3 tiles o menos de `at`
+# event  como npc, para los eventos del mapa (Blood Castle, Devil Square)
+#
+# Los puntos de las invasiones no van acá: cruzan mapas y viven en
+# Events/Invasions/Spawns.toml.
+#
+# dir: 0 a 7, o -1 (o sin dir) para una al azar. dis: distancia que se
+# mueve el monstruo desde su lugar (0 si no se mueve).
+
+npc = [
+  { monster = 253, at = [23, 25], dir = 1 },
+]
+
+area = [
+  { monster = 51, box = [222, 81, 222, 81], count = 1, dis = 5 },
+  { monster = 52, box = [100, 138, 100, 138], count = 1, dis = 5 },
+  { monster = 45, box = [41, 31, 41, 31], count = 1, dis = 5 },
+  { monster = 45, box = [16, 50, 16, 50], count = 1, dis = 5 },
+  { monster = 47, box = [200, 11, 200, 11], count = 1, dis = 5 },
+  { monster = 47, box = [109, 14, 109, 14], count = 1, dis = 5 },
+  { monster = 48, box = [175, 140, 175, 140], count = 1, dis = 5 },
+  { monster = 51, box = [224, 48, 224, 48], count = 1, dis = 5 },
+  { monster = 45, box = [67, 47, 67, 47], count = 1, dis = 5 },
+  { monster = 51, box = [73, 122, 73, 122], count = 1, dis = 5 },
+  { monster = 52, box = [224, 189, 224, 189], count = 1, dis = 5 },
+  { monster = 48, box = [111, 177, 111, 177], count = 1, dis = 5 },
+  { monster = 52, box = [211, 183, 211, 183], count = 1, dis = 5 },
+  { monster = 51, box = [216, 54, 216, 54], count = 1, dis = 5 },
+  { monster = 52, box = [110, 137, 110, 137], count = 1, dis = 5 },
+  { monster = 52, box = [182, 99, 182, 99], count = 1, dis = 5 },
+  { monster = 52, box = [165, 120, 165, 120], count = 1, dis = 5 },
+  { monster = 47, box = [102, 47, 102, 47], count = 1, dis = 5 },
+  { monster = 47, box = [162, 14, 162, 14], count = 1, dis = 5 },
+  { monster = 47, box = [87, 21, 87, 21], count = 1, dis = 5 },
+  { monster = 52, box = [152, 115, 152, 115], count = 1, dis = 5 },
+  { monster = 51, box = [231, 155, 231, 155], count = 1, dis = 5 },
+  { monster = 47, box = [184, 30, 184, 30], count = 1, dis = 5 },
+  { monster = 47, box = [116, 43, 116, 43], count = 1, dis = 5 },
+  { monster = 45, box = [19, 41, 19, 41], count = 12, dis = 1 },
+  { monster = 45, box = [23, 58, 23, 58], count = 12, dis = 1 },
+  { monster = 45, box = [33, 71, 33, 71], count = 12, dis = 1 },
+  { monster = 45, box = [45, 70, 45, 70], count = 13, dis = 1 },
+  { monster = 45, box = [23, 86, 23, 86], count = 12, dis = 1 },
+  { monster = 46, box = [23, 106, 23, 106], count = 12, dis = 1 },
+  { monster = 46, box = [41, 110, 41, 110], count = 13, dis = 1 },
+  { monster = 46, box = [51, 93, 51, 93], count = 13, dis = 1 },
+  { monster = 46, box = [17, 127, 17, 127], count = 20, dis = 1 },
+  { monster = 47, box = [109, 25, 109, 25], count = 20, dis = 1 },
+  { monster = 47, box = [122, 30, 122, 30], count = 20, dis = 1 },
+  { monster = 47, box = [183, 21, 183, 21], count = 20, dis = 1 },
+  { monster = 51, box = [227, 62, 227, 62], count = 16, dis = 1 },
+  { monster = 51, box = [230, 80, 230, 80], count = 17, dis = 1 },
+  { monster = 51, box = [215, 94, 215, 94], count = 16, dis = 1 },
+  { monster = 51, box = [225, 126, 225, 126], count = 17, dis = 1 },
+  { monster = 51, box = [226, 144, 226, 144], count = 20, dis = 1 },
+  { monster = 52, box = [235, 177, 235, 177], count = 20, dis = 1 },
+  { monster = 52, box = [195, 103, 195, 103], count = 17, dis = 1 },
+  { monster = 52, box = [170, 109, 170, 109], count = 20, dis = 1 },
+  { monster = 52, box = [155, 123, 155, 123], count = 20, dis = 1 },
+  { monster = 52, box = [130, 129, 130, 129], count = 20, dis = 1 },
+  { monster = 51, box = [58, 150, 58, 150], count = 17, dis = 1 },
+  { monster = 51, box = [44, 159, 44, 159], count = 16, dis = 1 },
+  { monster = 51, box = [42, 173, 42, 173], count = 17, dis = 1 },
+  { monster = 52, box = [24, 170, 24, 170], count = 17, dis = 1 },
+  { monster = 52, box = [58, 186, 58, 186], count = 17, dis = 1 },
+  { monster = 52, box = [80, 179, 80, 179], count = 20, dis = 1 },
+  { monster = 48, box = [120, 175, 120, 175], count = 20, dis = 1 },
+  { monster = 48, box = [149, 168, 149, 168], count = 16, dis = 1 },
+  { monster = 48, box = [166, 153, 166, 153], count = 17, dis = 1 },
+  { monster = 48, box = [176, 177, 176, 177], count = 17, dis = 1 },
+  { monster = 49, box = [40, 221, 40, 221], count = 1, dis = 3 },
+  { monster = 49, box = [40, 218, 40, 218], count = 1, dis = 3 },
+  { monster = 49, box = [37, 221, 37, 221], count = 1, dis = 3 },
+  { monster = 49, box = [43, 221, 43, 221], count = 1, dis = 3 },
+  { monster = 49, box = [40, 224, 40, 224], count = 1, dis = 3 },
+  { monster = 49, box = [37, 218, 37, 218], count = 1, dis = 3 },
+  { monster = 49, box = [43, 218, 43, 218], count = 1, dis = 3 },
+  { monster = 49, box = [43, 224, 43, 224], count = 1, dis = 3 },
+  { monster = 49, box = [34, 221, 34, 221], count = 1, dis = 3 },
+  { monster = 49, box = [46, 221, 46, 221], count = 1, dis = 3 },
+  { monster = 49, box = [40, 227, 40, 227], count = 1, dis = 3 },
+  { monster = 49, box = [39, 215, 39, 215], count = 1, dis = 3 },
+  { monster = 49, box = [25, 229, 25, 229], count = 1, dis = 3 },
+  { monster = 49, box = [25, 226, 25, 226], count = 1, dis = 3 },
+  { monster = 49, box = [22, 229, 22, 229], count = 1, dis = 3 },
+  { monster = 49, box = [28, 229, 28, 229], count = 1, dis = 3 },
+  { monster = 49, box = [25, 232, 25, 232], count = 1, dis = 3 },
+  { monster = 49, box = [22, 226, 22, 226], count = 1, dis = 3 },
+  { monster = 49, box = [28, 226, 28, 226], count = 1, dis = 3 },
+  { monster = 49, box = [22, 232, 22, 232], count = 1, dis = 3 },
+  { monster = 49, box = [28, 232, 28, 232], count = 1, dis = 3 },
+  { monster = 49, box = [25, 223, 25, 223], count = 1, dis = 3 },
+  { monster = 49, box = [19, 229, 19, 229], count = 1, dis = 3 },
+  { monster = 49, box = [31, 229, 31, 229], count = 1, dis = 3 },
+  { monster = 49, box = [35, 205, 35, 205], count = 1, dis = 3 },
+  { monster = 49, box = [35, 202, 35, 202], count = 1, dis = 3 },
+  { monster = 49, box = [32, 205, 32, 205], count = 1, dis = 3 },
+  { monster = 49, box = [35, 208, 35, 208], count = 1, dis = 3 },
+  { monster = 49, box = [38, 206, 38, 206], count = 1, dis = 3 },
+  { monster = 49, box = [32, 202, 32, 202], count = 1, dis = 3 },
+  { monster = 49, box = [32, 208, 32, 208], count = 1, dis = 3 },
+  { monster = 49, box = [38, 209, 38, 209], count = 1, dis = 3 },
+  { monster = 49, box = [35, 199, 35, 199], count = 1, dis = 3 },
+  { monster = 49, box = [35, 211, 35, 211], count = 1, dis = 3 },
+  { monster = 49, box = [29, 204, 29, 204], count = 1, dis = 3 },
+  { monster = 49, box = [41, 206, 41, 206], count = 1, dis = 3 },
+]
+
+spot = [
+
+]

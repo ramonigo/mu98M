@@ -1,0 +1,46 @@
+# 10-Icarus (mapa 10): monstruos y NPCs.
+#
+# npc    fijo en `at` = [x, y]
+# area   `count` monstruos repartidos en `box` = [x, y, tx, ty]
+# spot   uno, a 3 tiles o menos de `at`
+# event  como npc, para los eventos del mapa (Blood Castle, Devil Square)
+#
+# Los puntos de las invasiones no van acá: cruzan mapas y viven en
+# Events/Invasions/Spawns.toml.
+#
+# dir: 0 a 7, o -1 (o sin dir) para una al azar. dis: distancia que se
+# mueve el monstruo desde su lugar (0 si no se mueve).
+
+area = [
+  { monster = 69, box = [15, 36, 15, 36], count = 15, dis = 1 },
+  { monster = 69, box = [36, 37, 36, 37], count = 15, dis = 1 },
+  { monster = 69, box = [65, 38, 65, 38], count = 15, dis = 1 },
+  { monster = 71, box = [84, 41, 84, 41], count = 15, dis = 1 },
+  { monster = 71, box = [82, 72, 82, 72], count = 15, dis = 1 },
+  { monster = 70, box = [61, 72, 61, 72], count = 15, dis = 1 },
+  { monster = 73, box = [34, 76, 34, 76], count = 15, dis = 1 },
+  { monster = 74, box = [39, 107, 39, 107], count = 15, dis = 1 },
+  { monster = 72, box = [46, 136, 46, 136], count = 15, dis = 1 },
+  { monster = 75, box = [51, 181, 51, 181], count = 15, dis = 1 },
+  { monster = 74, box = [48, 208, 48, 208], count = 15, dis = 1 },
+  { monster = 77, box = [44, 228, 44, 228], count = 1, dis = 3 },
+  { monster = 77, box = [44, 225, 44, 225], count = 1, dis = 3 },
+  { monster = 77, box = [41, 228, 41, 228], count = 1, dis = 3 },
+  { monster = 77, box = [47, 228, 47, 228], count = 1, dis = 3 },
+  { monster = 77, box = [44, 231, 44, 231], count = 1, dis = 3 },
+  { monster = 77, box = [41, 225, 41, 225], count = 1, dis = 3 },
+  { monster = 77, box = [47, 225, 47, 225], count = 1, dis = 3 },
+  { monster = 77, box = [41, 231, 41, 231], count = 1, dis = 3 },
+  { monster = 77, box = [47, 231, 47, 231], count = 1, dis = 3 },
+  { monster = 77, box = [44, 222, 44, 222], count = 1, dis = 3 },
+  { monster = 77, box = [38, 228, 38, 228], count = 1, dis = 3 },
+  { monster = 77, box = [50, 228, 50, 228], count = 1, dis = 3 },
+]
+
+spot = [
+
+]
+
+npc = [
+
+]

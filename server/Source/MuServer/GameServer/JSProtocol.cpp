@@ -1,0 +1,293 @@
+#include "stdafx.h"
+#include "ContentCatalog.h"
+#include "JSProtocol.h"
+#include "AccountSecurity.h"
+#include "CommandManager.h"
+#include "DSProtocol.h"
+#include "GameMain.h"
+#include "Log.h"
+#include "Message.h"
+#include "Notice.h"
+#include "ObjectManager.h"
+#include "ServerInfo.h"
+#include "Util.h"
+#include "GuardLink.h"
+
+void JoinServerProtocolCore(BYTE head, BYTE* lpMsg, int size)
+{
+	switch (head)
+	{
+		case 0x01:
+		{
+			JGConnectAccountRecv((SDHP_CONNECT_ACCOUNT_RECV*)lpMsg);
+
+			break;
+		}
+
+		case 0x02:
+		{
+			JGDisconnectAccountRecv((SDHP_DISCONNECT_ACCOUNT_RECV*)lpMsg);
+
+			break;
+		}
+
+		case 0x03:
+		{
+			JGAccountLevelRecv((SDHP_ACCOUNT_LEVEL_RECV*)lpMsg);
+
+			break;
+		}
+
+		case 0x05:
+		{
+			JGAccountAlreadyConnectedRecv((SDHP_ACCOUNT_ALREADY_CONNECTED_RECV*)lpMsg);
+
+			break;
+		}
+
+		case 0x07:
+		{
+			gCommandManager.JGCommandOnlinesRecv((SDHP_COUNT_ONLINE_USER_RECV*)lpMsg);
+
+			break;
+		}
+
+		case 0x10:
+		{
+			if (size >= (int)sizeof(SDHP_ACCOUNT_SECURITY_SEND))
+			{
+				gAccountSecurity.JGAccountSecurityRecv((SDHP_ACCOUNT_SECURITY_SEND*)lpMsg);
+			}
+
+			break;
+		}
+	}
+}
+
+void GJServerInfoSend()
+{
+	SDHP_JOIN_SERVER_INFO_SEND pMsg;
+
+	pMsg.header.set(0x00, sizeof(pMsg));
+
+	pMsg.type = 1;
+
+	pMsg.ServerPort = (WORD)gServerInfo.m_ServerPort;
+
+	strcpy_s(pMsg.ServerName, gServerInfo.m_ServerName);
+
+	pMsg.ServerCode = (WORD)gServerInfo.m_ServerCode;
+
+	gJoinServerConnection.DataSend((BYTE*)&pMsg, pMsg.header.size);
+}
+
+void GJConnectAccountSend(int aIndex, char* account, char* password, char* IpAddress)
+{
+	SDHP_CONNECT_ACCOUNT_SEND pMsg;
+
+	pMsg.header.set(0x01, sizeof(pMsg));
+
+	pMsg.index = aIndex;
+
+	TextField::CopyString(pMsg.account, account);
+
+	TextField::CopyString(pMsg.password, password);
+
+	memcpy(pMsg.IpAddress, IpAddress, sizeof(pMsg.IpAddress));
+
+	gJoinServerConnection.DataSend((BYTE*)&pMsg, pMsg.header.size);
+}
+
+void JGConnectAccountRecv(SDHP_CONNECT_ACCOUNT_RECV* lpMsg)
+{
+	if (OBJECT_RANGE(lpMsg->index) == 0)
+	{
+		return;
+	}
+
+	if ((gObj[lpMsg->index].LoginMessageSend--) == 0)
+	{
+		CloseClient(lpMsg->index);
+
+		return;
+	}
+
+	if (gObj[lpMsg->index].Connected != OBJECT_CONNECTED)
+	{
+		GJDisconnectAccountSend(lpMsg->index, lpMsg->account, gObj[lpMsg->index].IpAddr);
+
+		return;
+	}
+
+	if (lpMsg->result != 1)
+	{
+		GCConnectAccountSend(lpMsg->index, ((gObj[lpMsg->index].LoginMessageCount >= 3) ? 8 : lpMsg->result));
+
+		return;
+	}
+
+	if (lpMsg->BlockCode != 0)
+	{
+		GJDisconnectAccountSend(lpMsg->index, lpMsg->account, gObj[lpMsg->index].IpAddr);
+
+		GCConnectAccountSend(lpMsg->index, 5);
+
+		return;
+	}
+
+	if (gServerInfo.m_ServerLock > lpMsg->AccountLevel)
+	{
+		GJDisconnectAccountSend(lpMsg->index, lpMsg->account, gObj[lpMsg->index].IpAddr);
+
+		GCConnectAccountSend(lpMsg->index, 11);
+
+		return;
+	}
+
+	gObj[lpMsg->index].Connected = OBJECT_LOGGED;
+
+	TextField::Copy(gObj[lpMsg->index].Account, lpMsg->account);
+
+	TextField::Copy(gObj[lpMsg->index].PersonalCode, lpMsg->PersonalCode);
+
+	gAccountSecurity.OnLogin(lpMsg->index, lpMsg->SecurityMode, lpMsg->SecurityRemovalHours);
+
+	gObj[lpMsg->index].AccountLevel = lpMsg->AccountLevel;
+
+	TextField::Copy(gObj[lpMsg->index].AccountExpireDate, lpMsg->AccountExpireDate);
+
+#if defined(MU_GUARD) && !defined(_WIN32)
+	gGuardLink.Identify(lpMsg->index);
+#endif
+
+	// El catálogo de contenido va antes de la respuesta: en el mismo stream TCP
+	// llega antes de que el cliente pida la lista de personajes.
+	gContentCatalog.Send(lpMsg->index);
+
+	GCConnectAccountSend(lpMsg->index, 1);
+
+	//LogAdd(LOG_USER, "[ObjectManager][%d] AddAccountInfo (%s)(%s)", lpMsg->index, gObj[lpMsg->index].Account, gObj[lpMsg->index].HardwareID);
+
+	gLog.Output(LOG_CONNECT, "[ObjectManager][%d] AddAccountInfo (%s)(%s)", lpMsg->index, gObj[lpMsg->index].Account, gObj[lpMsg->index].HardwareID);
+}
+
+void GJDisconnectAccountSend(int aIndex, char* account, char* IpAddress)
+{
+	SDHP_DISCONNECT_ACCOUNT_SEND pMsg;
+
+	pMsg.header.set(0x02, sizeof(pMsg));
+
+	pMsg.index = aIndex;
+
+	TextField::CopyString(pMsg.account, account);
+
+	memcpy(pMsg.IpAddress, IpAddress, sizeof(pMsg.IpAddress));
+
+	gJoinServerConnection.DataSend((BYTE*)&pMsg, pMsg.header.size);
+}
+
+void JGDisconnectAccountRecv(SDHP_DISCONNECT_ACCOUNT_RECV* lpMsg)
+{
+	if (gObjIsAccountValid(lpMsg->index, lpMsg->account) != 0)
+	{
+		CloseClient(lpMsg->index);
+	}
+}
+
+void GJAccountLevelSend(int aIndex)
+{
+	SDHP_ACCOUNT_LEVEL_SEND pMsg;
+
+	pMsg.header.set(0x03, sizeof(pMsg));
+
+	pMsg.index = aIndex;
+
+	TextField::Copy(pMsg.account, gObj[aIndex].Account);
+
+	gJoinServerConnection.DataSend((BYTE*)&pMsg, pMsg.header.size);
+}
+
+void JGAccountLevelRecv(SDHP_ACCOUNT_LEVEL_RECV* lpMsg)
+{
+	if (gObjIsAccountValid(lpMsg->index, lpMsg->account) == 0)
+	{
+		LogAdd(LOG_RED, "[JGAccountLevelRecv] Invalid Account [%d](%s)", lpMsg->index, lpMsg->account);
+
+		CloseClient(lpMsg->index);
+
+		return;
+	}
+
+	if (gServerInfo.m_ServerLock > lpMsg->AccountLevel)
+	{
+		gObjUserKill(lpMsg->index);
+
+		return;
+	}
+
+	if (gObj[lpMsg->index].AccountLevel == lpMsg->AccountLevel && strcmp(gObj[lpMsg->index].AccountExpireDate, lpMsg->AccountExpireDate) == 0)
+	{
+		gObj[lpMsg->index].AccountLevel = lpMsg->AccountLevel;
+
+		TextField::Copy(gObj[lpMsg->index].AccountExpireDate, lpMsg->AccountExpireDate);
+	}
+	else
+	{
+		gObj[lpMsg->index].AccountLevel = lpMsg->AccountLevel;
+
+		TextField::Copy(gObj[lpMsg->index].AccountExpireDate, lpMsg->AccountExpireDate);
+
+		gNotice.GCNoticeSend(lpMsg->index, 1, gMessage.GetTextMessage((36 + gObj[lpMsg->index].AccountLevel), gObj[lpMsg->index].Lang), gObj[lpMsg->index].AccountExpireDate);
+	}
+}
+
+void GJAccountLevelSaveSend(int aIndex, int AccountLevel, int AccountExpireTime)
+{
+	SDHP_ACCOUNT_LEVEL_SAVE_SEND pMsg;
+
+	pMsg.header.set(0x04, sizeof(pMsg));
+
+	pMsg.index = aIndex;
+
+	TextField::Copy(pMsg.account, gObj[aIndex].Account);
+
+	pMsg.AccountLevel = AccountLevel;
+
+	pMsg.AccountExpireTime = AccountExpireTime;
+
+	gJoinServerConnection.DataSend((BYTE*)&pMsg, pMsg.header.size);
+}
+
+void JGAccountAlreadyConnectedRecv(SDHP_ACCOUNT_ALREADY_CONNECTED_RECV* lpMsg)
+{
+	if (gObjIsAccountValid(lpMsg->index, lpMsg->account) == 0)
+	{
+		LogAdd(LOG_RED, "[JGAccountAlreadyConnectedRecv] Invalid Account [%d](%s)", lpMsg->index, lpMsg->account);
+
+		CloseClient(lpMsg->index);
+
+		return;
+	}
+
+	if (gServerInfo.m_DisconnectOnlineAccount != 0)
+	{
+		GCCloseClientSend(lpMsg->index, 0);
+	}
+	else
+	{
+		gNotice.GCNoticeSend(lpMsg->index, 1, gMessage.GetTextMessage((42), gObj[lpMsg->index].Lang));
+	}
+}
+
+void GJServerUserInfoSend()
+{
+	SDHP_SERVER_USER_INFO_SEND pMsg;
+
+	pMsg.header.set(0x06, sizeof(pMsg));
+
+	pMsg.CurUserCount = (WORD)gObjTotalUser;
+
+	pMsg.MaxUserCount = (WORD)gServerInfo.m_ServerMaxUserNumber;
+
+	gJoinServerConnection.DataSend((BYTE*)&pMsg, pMsg.header.size);
+}

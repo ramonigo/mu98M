@@ -1,0 +1,68 @@
+# 08-Tarkan (mapa 8): monstruos y NPCs.
+#
+# npc    fijo en `at` = [x, y]
+# area   `count` monstruos repartidos en `box` = [x, y, tx, ty]
+# spot   uno, a 3 tiles o menos de `at`
+# event  como npc, para los eventos del mapa (Blood Castle, Devil Square)
+#
+# Los puntos de las invasiones no van acá: cruzan mapas y viven en
+# Events/Invasions/Spawns.toml.
+#
+# dir: 0 a 7, o -1 (o sin dir) para una al azar. dis: distancia que se
+# mueve el monstruo desde su lugar (0 si no se mueve).
+
+area = [
+  { monster = 57, box = [132, 154, 132, 154], count = 1, dis = 5 },
+  { monster = 61, box = [101, 217, 101, 217], count = 1, dis = 5 },
+  { monster = 60, box = [161, 130, 161, 130], count = 1, dis = 5 },
+  { monster = 58, box = [92, 199, 92, 199], count = 1, dis = 5 },
+  { monster = 58, box = [70, 163, 70, 163], count = 1, dis = 5 },
+  { monster = 61, box = [34, 217, 34, 217], count = 1, dis = 5 },
+  { monster = 60, box = [126, 30, 126, 30], count = 1, dis = 5 },
+  { monster = 58, box = [106, 148, 106, 148], count = 1, dis = 5 },
+  { monster = 62, box = [150, 73, 150, 73], count = 1, dis = 5 },
+  { monster = 61, box = [117, 191, 117, 191], count = 1, dis = 5 },
+  { monster = 61, box = [21, 215, 21, 215], count = 1, dis = 5 },
+  { monster = 61, box = [128, 170, 128, 170], count = 1, dis = 5 },
+  { monster = 58, box = [81, 126, 81, 126], count = 1, dis = 5 },
+  { monster = 61, box = [56, 202, 56, 202], count = 1, dis = 5 },
+  { monster = 61, box = [40, 227, 40, 227], count = 1, dis = 5 },
+  { monster = 62, box = [168, 105, 168, 105], count = 1, dis = 5 },
+  { monster = 58, box = [30, 115, 30, 115], count = 1, dis = 5 },
+  { monster = 58, box = [75, 172, 75, 172], count = 1, dis = 5 },
+  { monster = 60, box = [143, 38, 143, 38], count = 1, dis = 5 },
+  { monster = 62, box = [138, 75, 138, 75], count = 1, dis = 5 },
+  { monster = 60, box = [151, 117, 151, 117], count = 1, dis = 5 },
+  { monster = 61, box = [30, 175, 30, 175], count = 1, dis = 5 },
+  { monster = 61, box = [115, 177, 115, 177], count = 1, dis = 5 },
+  { monster = 57, box = [142, 136, 142, 136], count = 1, dis = 5 },
+  { monster = 62, box = [174, 91, 174, 91], count = 15, dis = 1 },
+  { monster = 62, box = [158, 73, 158, 73], count = 15, dis = 1 },
+  { monster = 62, box = [183, 114, 183, 114], count = 15, dis = 1 },
+  { monster = 60, box = [145, 55, 145, 55], count = 15, dis = 1 },
+  { monster = 60, box = [170, 137, 170, 137], count = 15, dis = 1 },
+  { monster = 60, box = [202, 110, 202, 110], count = 15, dis = 1 },
+  { monster = 57, box = [169, 145, 169, 145], count = 15, dis = 1 },
+  { monster = 57, box = [155, 149, 155, 149], count = 15, dis = 1 },
+  { monster = 57, box = [208, 99, 208, 99], count = 15, dis = 1 },
+  { monster = 58, box = [30, 123, 30, 123], count = 15, dis = 1 },
+  { monster = 58, box = [95, 150, 95, 150], count = 15, dis = 1 },
+  { monster = 58, box = [75, 200, 75, 200], count = 15, dis = 1 },
+  { monster = 61, box = [110, 170, 110, 170], count = 15, dis = 1 },
+  { monster = 61, box = [74, 215, 74, 215], count = 15, dis = 1 },
+  { monster = 61, box = [46, 202, 46, 202], count = 15, dis = 1 },
+  { monster = 59, box = [153, 176, 153, 176], count = 1, dis = 3 },
+  { monster = 59, box = [153, 179, 153, 179], count = 1, dis = 3 },
+  { monster = 63, box = [15, 237, 15, 237], count = 1, dis = 3 },
+  { monster = 63, box = [15, 234, 15, 234], count = 1, dis = 3 },
+  { monster = 63, box = [155, 210, 155, 210], count = 1, dis = 3 },
+  { monster = 63, box = [155, 207, 155, 207], count = 1, dis = 3 },
+]
+
+spot = [
+
+]
+
+npc = [
+
+]

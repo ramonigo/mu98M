@@ -1,0 +1,34 @@
+<%- include('partials/header') %>
+
+<section class="card">
+  <div class="row-between">
+    <h2>Editor de gates</h2>
+    <div class="admin-links">
+      <a class="button-link" href="/admin/server-editor">Editor servidor</a>
+      <a class="button-link" href="/admin/accounts">Contas</a>
+      <a class="button-link" href="/admin/downloads">Downloads</a>
+      <a class="button-link" href="/admin/news">Notícias</a>
+      <a class="button-link" href="/admin/logout">Sair</a>
+    </div>
+  </div>
+
+  <% if (!editorEnabled) { %>
+    <div class="alert">
+      O editor do servidor está desativado. Para ativá-lo, inicie o stack com
+      <code>EDITOR_ENABLED=1</code> e o compose do editor.
+    </div>
+  <% } else { %>
+    <div id="gate-editor"></div>
+    <div class="alert warning" style="margin-top: 12px;">
+      Nota: las gates agregadas en el servidor deben agregarse tambien en el cliente
+      (<code>Gate.bmd</code>/<code>Gate.txt</code>) para que funcionen. En el repo original
+      de Kayito hay un editor de <strong>BMD</strong>.
+    </div>
+  <% } %>
+</section>
+
+<% if (editorEnabled) { %>
+<script src="/js/gates-editor.js"></script>
+<% } %>
+
+<%- include('partials/footer') %>

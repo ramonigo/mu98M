@@ -1,0 +1,6 @@
+[Links]
+SiteUrl=https://example.com/
+StoreUrl=https://example.com/shop
+
+[Update]
+ManifestUrl=https://example.com/launcher/manifest.json

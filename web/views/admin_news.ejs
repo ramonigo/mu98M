@@ -1,0 +1,48 @@
+<%- include('partials/header') %>
+
+<section class="card">
+  <div class="row-between">
+    <div><span class="eyebrow">Conteúdo do site</span><h2>Notícias</h2></div>
+    <div class="admin-links">
+      <a class="button-link" href="/admin/accounts">Contas</a>
+      <% if (editorEnabled) { %>
+        <a class="button-link" href="/admin/server-editor">Editor servidor</a>
+      <% } %>
+      <a class="button-link" href="/admin/news/new"><%= t("Nueva noticia") %></a>
+      <a class="button-link" href="/admin/downloads"><%= t("Descargas") %></a>
+      <a class="button-link" href="/admin/mu-guard">MU-Guard</a>
+      <a class="button-link" href="/admin/logout"><%= t("Salir") %></a>
+    </div>
+  </div>
+  <% if (news.length === 0) { %>
+    <p class="muted">Nenhuma notícia cadastrada.</p>
+  <% } else { %>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Título</th>
+          <th>Estado</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% news.forEach(item => { %>
+          <tr>
+            <td><%= item.id %></td>
+            <td><%= item.title %></td>
+            <td><%= item.published ? 'Publicado' : 'Oculto' %></td>
+            <td class="actions">
+              <a class="action-link edit" href="/admin/news/<%= item.id %>/edit">Editar</a>
+              <form class="inline-action-form" method="post" action="/admin/news/<%= item.id %>/delete">
+                <button type="submit" class="action-link delete">Excluir</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</section>
+
+<%- include('partials/footer') %>

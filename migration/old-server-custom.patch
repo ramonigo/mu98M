@@ -1,0 +1,735 @@
+diff --git a/Dockerfile b/Dockerfile
+index 65d75be..748625d 100644
+--- a/Dockerfile
++++ b/Dockerfile
+@@ -30,32 +30,31 @@ RUN apt-get update \
+ 
+ WORKDIR /opt/mu
+ 
+-COPY --from=build /build/bin/ConnectServer /opt/mu/ConnectServer/ConnectServer
+-COPY --from=build /build/bin/JoinServer /opt/mu/JoinServer/JoinServer
+-COPY --from=build /build/bin/DataServer /opt/mu/DataServer/DataServer
+-COPY --from=build /build/bin/GameServer /opt/mu/GameServer/GameServer
+-
+-COPY MuServer/ConnectServer/ConnectServer.ini /opt/mu/ConnectServer/
+-COPY MuServer/ConnectServer/ServerList.dat /opt/mu/ConnectServer/
+-
+-COPY MuServer/MySQL/JoinServer/JoinServer.ini /opt/mu/JoinServer/
+-COPY MuServer/MySQL/JoinServer/AllowableIpList.txt /opt/mu/JoinServer/
+-
+-COPY MuServer/MySQL/DataServer/DataServer.ini /opt/mu/DataServer/
+-COPY MuServer/MySQL/DataServer/AllowableIpList.txt /opt/mu/DataServer/
+-COPY MuServer/MySQL/DataServer/BadSyntax.txt /opt/mu/DataServer/
+-
+-COPY MuServer/GameServer/DATA /opt/mu/GameServer/DATA
+-COPY MuServer/Data /opt/mu/Data
+-
++COPY --from=build /build/bin /tmp/mu-bin
++COPY MuServer /tmp/MuServer
+ COPY docker/entrypoint.sh /opt/mu/entrypoint.sh
+ 
+-RUN chmod +x /opt/mu/entrypoint.sh \
++RUN mkdir -p /opt/mu/ConnectServer /opt/mu/JoinServer \
++        /opt/mu/DataServer /opt/mu/GameServer \
++    && cp /tmp/mu-bin/ConnectServer /opt/mu/ConnectServer/ConnectServer \
++    && cp /tmp/mu-bin/JoinServer /opt/mu/JoinServer/JoinServer \
++    && cp /tmp/mu-bin/DataServer /opt/mu/DataServer/DataServer \
++    && cp /tmp/mu-bin/GameServer /opt/mu/GameServer/GameServer \
++    && cp /tmp/MuServer/ConnectServer/ConnectServer.ini \
++        /tmp/MuServer/ConnectServer/ServerList.dat /opt/mu/ConnectServer/ \
++    && cp /tmp/MuServer/MySQL/JoinServer/JoinServer.ini \
++        /tmp/MuServer/MySQL/JoinServer/AllowableIpList.txt /opt/mu/JoinServer/ \
++    && cp /tmp/MuServer/MySQL/DataServer/DataServer.ini \
++        /tmp/MuServer/MySQL/DataServer/AllowableIpList.txt \
++        /tmp/MuServer/MySQL/DataServer/BadSyntax.txt /opt/mu/DataServer/ \
++    && cp -a /tmp/MuServer/GameServer/DATA /opt/mu/GameServer/Data \
++    && cp -a /tmp/MuServer/Data /opt/mu/Data \
++    && chmod +x /opt/mu/entrypoint.sh \
+     /opt/mu/ConnectServer/ConnectServer \
+     /opt/mu/JoinServer/JoinServer \
+     /opt/mu/DataServer/DataServer \
+     /opt/mu/GameServer/GameServer \
+-    && mv /opt/mu/GameServer/DATA /opt/mu/GameServer/Data
++    && rm -rf /tmp/mu-bin /tmp/MuServer
+ 
+ EXPOSE 44405/tcp 55601/udp 55901/tcp
+ 
+diff --git a/MuServer/Data/Item/Item.txt b/MuServer/Data/Item/Item.txt
+index 8508b6c..e27de61 100644
+--- a/MuServer/Data/Item/Item.txt
++++ b/MuServer/Data/Item/Item.txt
+@@ -327,6 +327,9 @@ end
+ 1	8	0	1	1	1	1	1	"Imp"					28	-1	0	0	0	0	0	1	1	1	1
+ 2	8	0	1	1	1	1	1	"Horn of Uniria"					25	-1	0	0	0	0	0	1	1	1	1
+ 3	8	49	1	1	1	1	0	"Horn of Dinorant"					110	-1	0	0	0	0	0	1	1	1	1
++37	8	49	2	2	1	1	0	"Fenrir Vermelho"					300	255	0	0	0	0	0	1	1	1	1	13	3	"Item\Custom\Fenrir\"	"fr_6"	255	96	48	"Item\Custom\Fenrir\"	"fenril_red"	*
++38	8	49	2	2	1	1	0	"Fenrir Azul"					300	255	0	0	0	0	0	1	1	1	1	13	3	"Item\Custom\Fenrir\"	"fr_6"	64	128	255	"Item\Custom\Fenrir\"	"fenril_blue"	*
++39	8	49	2	2	1	1	0	"Fenrir Preto"					300	255	0	0	0	0	0	1	1	1	1	13	3	"Item\Custom\Fenrir\"	"fr_6"	220	160	48	"Item\Custom\Fenrir\"	"fenril_black"	*
+ 400	8	0	1	1	1	1	0	"Pet Rudolph"					28	255	0	0	0	0	0	1	1	1	1	*	"Item\Custom\Rudolph\"	"xmas_deer"	*
+ 8	10	0	1	1	1	1	1	"Ring of Ice"					20	50	1	0	0	0	2	1	1	1	1
+ 9	10	0	1	1	1	1	1	"Ring of Poison"					17	50	0	1	0	0	4	1	1	1	1
+diff --git a/MuServer/Data/MapManager.txt b/MuServer/Data/MapManager.txt
+index 31f12cf..4c1bf8b 100644
+--- a/MuServer/Data/MapManager.txt
++++ b/MuServer/Data/MapManager.txt
+@@ -5,7 +5,7 @@
+ 3	*	15	100		100		0		27		0		1		"Noria"
+ 4	*	15	100		100		0		42		0		1		"Lost Tower"
+ 5	*	15	100		100		0		259		0		1		"Exile"
+-6	*	15	100		100		0		115		1		1		"Arena"
++6	*	15	85		100		0		115		1		1		"Arena"
+ 7	*	15	100		100		0		49		0		1		"Atlans"
+ 8	*	15	100		100		0		57		0		1		"Tarkan"
+ 9	*	15	100		100		0		27		0		1		"Devil Square 1"
+diff --git a/MuServer/Data/Monster/Monster.txt b/MuServer/Data/Monster/Monster.txt
+index 0b994b6..942565e 100644
+--- a/MuServer/Data/Monster/Monster.txt
++++ b/MuServer/Data/Monster/Monster.txt
+@@ -1,12 +1,12 @@
+ //Index	Rate	Name					Level	MaxLife	MaxMan	DmgMin	DmgMax	Defense	MgcDef	AtkRate	DefRate	MvRange	AtkType	AtkRang	View	MvSpeed	AtkSped	Regen	Attrib	ItmRate	Money	MItmLvl	Skill	Ice	Poison	Lightin	Fire
+-0	1	"Bull Fighter"				6	100	0	16	20	6	0	28	6	3	0	1	5	400	1600	5	2	130	20	6	0	0	0	0	0
+-1	1	"Hound"					9	140	0	22	27	9	0	39	9	3	0	1	5	400	1600	5	2	130	20	6	0	0	0	0	0
+-2	1	"Budge Dragon"				4	60	0	10	13	3	0	18	3	3	0	1	4	400	2000	5	2	120	20	6	0	0	0	0	0
+-3	1	"Spider"				2	30	0	4	7	1	0	8	1	2	0	1	5	400	1800	5	2	120	20	6	0	0	0	0	0
+-4	1	"Elite Bull Fighter"			12	190	0	31	36	12	0	50	12	3	0	1	4	400	1400	5	2	140	24	6	0	0	0	0	0
++0	1	"Bull Fighter"	6	75	0	10	14	4	0	28	6	3	0	1	5	400	1600	5	2	130	20	6	0	0	0	0	0
++1	1	"Hound"	9	105	0	14	18	6	0	39	9	3	0	1	5	400	1600	5	2	130	20	6	0	0	0	0	0
++2	1	"Budge Dragon"	4	45	0	6	9	2	0	18	3	3	0	1	4	400	2000	5	2	120	20	6	0	0	0	0	0
++3	1	"Spider"	2	22	0	2	4	0	0	8	1	2	0	1	5	400	1800	5	2	120	20	6	0	0	0	0	0
++4	1	"Elite Bull Fighter"	12	150	0	20	25	8	0	50	12	3	0	1	4	400	1400	5	2	140	24	6	0	0	0	0	0
+ 5	1	"Hell Hound"				38	1400	0	125	130	55	0	190	45	3	0	1	4	400	1200	5	2	190	28	6	0	1	1	1	3
+-6	1	"Lich"					14	255	0	41	46	14	0	62	14	3	2	4	7	400	2000	5	2	150	24	6	0	0	0	0	1
+-7	1	"Giant"					17	400	0	57	62	18	0	80	18	2	0	2	3	400	2200	5	2	150	24	6	0	0	0	0	0
++6	1	"Lich"	14	210	0	30	35	11	0	62	14	3	2	4	7	400	2000	5	2	150	24	6	0	0	0	0	1
++7	1	"Giant"	17	320	0	40	46	14	0	80	18	2	0	2	3	400	2200	5	2	150	24	6	0	0	0	0	0
+ 8	1	"Poison Bull Fighter"			46	2500	0	145	150	75	0	230	61	3	1	1	5	400	1400	5	2	190	46	3	0	6	2	2	2
+ 9	1	"Thunder Lich"				44	2000	0	140	145	70	0	220	55	3	3	4	7	400	2200	5	2	190	28	3	0	2	2	3	2
+ 10	1	"Dark Knight"				48	3000	0	150	155	80	0	240	70	3	0	1	5	400	1400	5	2	200	28	3	0	3	3	3	5
+@@ -18,22 +18,22 @@
+ 16	1	"Chief Skeleton Warrior"		42	1800	0	135	140	65	0	210	49	2	0	1	4	400	1600	5	2	190	28	4	0	1	1	1	1
+ 17	1	"Cyclops"				28	850	0	100	105	35	0	140	35	3	0	1	4	400	1600	5	2	170	28	6	0	2	0	0	0
+ 18	1	"Gorgon"				55	6000	0	165	175	100	0	275	82	3	0	1	7	400	1600	5	2	160	28	3	0	6	6	6	6
+-19	1	"Yeti"					30	900	0	105	110	37	0	150	37	2	17	4	6	400	2000	5	2	180	28	6	0	0	3	0	0
+-20	1	"Elite Yeti"				36	1200	0	120	125	50	0	180	43	3	0	1	6	400	1400	5	2	180	46	6	0	1	4	1	1
+-21	1	"Assassin"				26	800	0	95	100	33	0	130	33	2	0	1	7	400	2000	5	2	180	28	6	0	0	0	0	0
+-22	1	"Ice Monster"				22	650	0	80	85	27	0	110	27	2	7	1	5	400	2000	5	2	170	28	6	0	0	3	0	0
+-23	1	"Hommerd"				24	700	0	85	90	29	0	120	29	3	0	1	5	400	1600	5	2	170	28	6	0	0	3	0	0
+-24	1	"Worm"					20	600	0	75	80	25	0	100	25	3	0	1	4	400	1600	5	2	160	28	6	0	0	2	0	0
++19	1	"Yeti"	30	720	0	74	82	30	0	150	37	2	17	4	6	400	2000	5	2	180	28	6	0	0	3	0	0
++20	1	"Elite Yeti"	36	960	0	88	96	42	0	180	43	3	0	1	6	400	1400	5	2	180	46	6	0	1	4	1	1
++21	1	"Assassin"	26	640	0	66	74	27	0	130	33	2	0	1	7	400	2000	5	2	180	28	6	0	0	0	0	0
++22	1	"Ice Monster"	22	520	0	55	62	22	0	110	27	2	7	1	5	400	2000	5	2	170	28	6	0	0	3	0	0
++23	1	"Hommerd"	24	560	0	59	66	24	0	120	29	3	0	1	5	400	1600	5	2	170	28	6	0	0	3	0	0
++24	1	"Worm"	20	480	0	52	58	20	0	100	25	3	0	1	4	400	1600	5	2	160	28	6	0	0	2	0	0
+ 25	1	"Ice Queen"				52	4000	0	155	165	90	0	260	76	3	11	4	7	400	1400	5	2	180	28	3	0	4	5	4	4
+-26	1	"Goblin"				3	45	0	7	10	2	0	13	2	2	0	1	4	400	1800	5	2	120	20	6	0	0	0	0	0
+-27	1	"Chain Scorpion"			5	80	0	13	17	4	0	23	4	3	0	1	4	400	1800	5	2	120	20	6	0	0	0	0	0
+-28	1	"Beetle Monster"			10	165	0	26	31	10	0	44	10	3	0	1	5	400	1600	5	2	140	20	6	0	0	0	0	0
+-29	1	"Hunter"				13	220	0	36	41	13	0	56	13	3	0	4	4	400	1600	5	2	140	24	6	0	0	0	0	0
++26	1	"Goblin"	3	34	0	4	7	1	0	13	2	2	0	1	4	400	1800	5	2	120	20	6	0	0	0	0	0
++27	1	"Chain Scorpion"	5	60	0	8	11	2	0	23	4	3	0	1	4	400	1800	5	2	120	20	6	0	0	0	0	0
++28	1	"Beetle Monster"	10	125	0	17	22	7	0	44	10	3	0	1	5	400	1600	5	2	140	20	6	0	0	0	0	0
++29	1	"Hunter"	13	175	0	24	29	9	0	56	13	3	0	4	4	400	1600	5	2	140	24	6	0	0	0	0	0
+ //Index	Rate	Name					Level	MaxLife	MaxMan	DmgMin	DmgMax	Defense	MgcDef	AtkRate	DefRate	MvRange	AtkType	AtkRang	View	MvSpeed	AtkSped	Regen	Attrib	ItmRate	Money	MItmLvl	Skill	Resis1	Resis2	Resis3	Resis4
+-30	1	"Forest Monster"			15	295	0	46	51	15	0	68	15	3	0	1	4	400	1600	5	2	150	24	6	0	0	0	0	0
+-31	1	"Agon"					16	340	0	51	57	16	0	74	16	2	0	1	4	400	1400	5	2	150	24	6	0	0	0	0	0
+-32	1	"Stone Golem"				18	465	0	62	68	20	0	86	20	2	0	2	3	400	2200	5	2	160	24	6	0	0	0	0	0
+-33	1	"Elite Goblin"				8	120	0	19	23	8	0	33	8	3	0	1	5	400	1600	5	2	130	20	6	0	0	0	0	0
++30	1	"Forest Monster"	15	235	0	31	36	11	0	68	15	3	0	1	4	400	1600	5	2	150	24	6	0	0	0	0	0
++31	1	"Agon"	16	270	0	35	41	12	0	74	16	2	0	1	4	400	1400	5	2	150	24	6	0	0	0	0	0
++32	1	"Stone Golem"	18	370	0	44	50	15	0	86	20	2	0	2	3	400	2200	5	2	160	24	6	0	0	0	0	0
++33	1	"Elite Goblin"	8	90	0	12	16	5	0	33	8	3	0	1	5	400	1600	5	2	130	20	6	0	0	0	0	0
+ 34	1	"Cursed Wizard"				54	4000	0	160	170	95	0	270	80	3	2	4	7	400	2000	5	2	200	46	3	0	5	5	7	7
+ 35	1	"Death Gorgon"				64	6000	0	200	210	130	0	320	94	3	150	1	7	400	2000	5	2	180	46	3	0	6	6	6	8
+ 36	1	"Shadow"				47	2800	0	148	153	78	0	235	67	3	0	1	5	400	1400	5	2	200	28	3	0	3	3	3	5
+@@ -57,14 +57,14 @@
+ 54	1	"Golden Soldier"			46	3500	0	140	150	75	0	230	64	3	0	5	7	400	1800	5	2	200	28	3	0	3	3	3	3
+ 55	1	"Death King"				30	1800	0	105	110	37	0	150	37	2	0	2	6	400	1800	5	2	200	28	3	0	2	2	2	2
+ 56	1	"Death Bone"				24	700	0	85	90	29	0	120	29	3	0	1	5	400	1600	5	2	200	28	4	0	1	1	1	1
+-57	1	"Iron Wheel"				80	17000	0	280	330	215	0	446	150	3	0	4	7	400	1400	5	2	160	100	3	0	9	9	9	9
+-58	1	"Tantalos"				83	22000	0	335	385	250	0	500	175	3	150	2	7	400	1400	5	2	160	100	3	0	9	9	9	9
++57	1	"Iron Wheel"	80	19550	0	322	380	237	0	446	150	3	0	4	7	400	1400	5	2	160	100	3	0	9	9	9	9
++58	1	"Tantalos"	83	25300	0	385	443	275	0	500	175	3	150	2	7	400	1400	5	2	160	100	3	0	9	9	9	9
+ 59	1	"Zaikan"				90	34000	0	510	590	400	0	550	185	3	150	5	7	400	1400	5	2	160	100	3	0	13	13	13	15
+-60	1	"Bloody wolf"				76	13500	0	260	300	200	0	410	130	3	0	2	7	400	1400	5	2	170	100	3	0	8	8	8	8
++60	1	"Bloody wolf"	76	15525	0	299	345	220	0	410	130	3	0	2	7	400	1400	5	2	170	100	3	0	8	8	8	8
+ //Index	Rate	Name					Level	MaxLife	MaxMan	DmgMin	DmgMax	Defense	MgcDef	AtkRate	DefRate	MvRange	AtkType	AtkRang	View	MvSpeed	AtkSped	Regen	Attrib	ItmRate	Money	MItmLvl	Skill	Resis1	Resis2	Resis3	Resis4
+ 61	1	"Beam Knight"				84	25000	0	375	425	275	0	530	190	3	17	4	7	400	1400	5	2	160	100	3	0	10	10	10	10
+ 62	1	"Mutant"				72	10000	0	250	280	190	0	365	120	3	0	1	7	400	1400	5	2	170	100	3	0	8	8	8	8
+-63	1	"Death Beam Knight"			93	40000	0	590	650	420	0	575	220	3	150	5	7	400	1400	5	2	130	100	3	0	13	13	13	17
++63	1	"Death Beam Knight"	93	46000	0	679	748	462	0	575	220	3	150	5	7	400	1400	5	2	130	100	3	0	13	13	13	17
+ 64	1	"Ogre archer"				70	10000	0	220	250	170	0	350	115	3	0	4	7	400	1600	5	2	200	28	3	0	7	7	7	7
+ 65	1	"Elite Ogre"				74	14000	0	260	290	190	0	400	125	3	150	1	7	400	2000	5	2	180	28	3	0	8	8	8	8
+ 66	1	"Cursed king"				86	38000	0	500	570	350	0	525	200	3	150	4	7	400	1400	5	2	200	60	3	0	17	17	17	17
+@@ -72,9 +72,9 @@
+ 69	1	"Alquamos"				75	11500	0	255	290	195	0	385	125	3	17	5	5	400	1400	5	2	160	46	3	0	9	9	11	9
+ 70	1	"Queen Rainier"				82	19000	0	305	350	230	0	475	160	3	17	3	5	400	1400	5	2	160	46	3	0	9	11	12	9
+ 71	1	"Mega Crust"				78	15000	0	270	320	210	0	430	140	3	0	1	5	400	1400	5	2	160	46	3	0	9	9	12	9
+-72	1	"Phantom Knight"			96	41000	0	560	610	425	0	690	270	3	150	2	5	400	1400	5	2	150	46	3	0	14	14	16	14
++72	1	"Phantom Knight"	96	47150	0	644	702	468	0	690	270	3	150	2	5	400	1400	5	2	150	46	3	0	14	14	16	14
+ 73	1	"Drakan"				86	29000	0	425	480	305	0	570	210	3	150	5	5	400	1400	5	2	160	46	3	0	12	12	13	12
+-74	1	"Alpha Crust"				92	34500	0	489	540	360	0	620	240	3	0	1	5	400	1400	5	2	160	46	3	0	13	13	14	13
++74	1	"Alpha Crust"	92	39675	0	562	621	396	0	620	240	3	0	1	5	400	1400	5	2	160	46	3	0	13	13	14	13
+ 75	1	"Great Drakan"				100	50000	0	650	700	495	0	800	305	3	150	5	5	400	1400	5	2	140	46	3	0	15	15	17	18
+ 77	1	"Phoenix of Darkness"			108	95000	0	950	1000	600	0	900	350	1	150	6	7	400	1500	5	2	120	46	4	0	30	30	35	30
+ 78	1	"Golden Goblin"				20	3100	0	125	130	50	0	100	30	3	0	1	7	400	1400	21600	2	10	20	0	0	2	2	2	2
+@@ -121,12 +121,12 @@
+ 122	1	"Giant Ogre"				85	23000	0	340	390	300	0	520	190	3	17	5	7	400	1600	5	2	250	300	3	0	5	5	5	5
+ 123	1	"Red Skeleton Knight"			87	26000	0	370	410	400	0	650	200	3	0	1	3	400	2000	5	2	200	200	3	0	5	5	5	5
+ 124	1	"Magic Skeleton"			90	32000	0	400	460	450	0	720	260	4	150	4	6	400	1800	5	2	150	100	4	0	8	8	8	8
+-125	1	"Chief Skeleton Warrior"		76	17000	0	260	290	210	0	460	150	3	0	1	3	400	2000	5	2	300	400	3	0	6	6	6	6
++125	1	"Chief Skeleton Warrior"	76	19550	0	299	334	231	0	460	150	3	0	1	3	400	2000	5	2	300	400	3	0	6	6	6	6
+ //Index	Rate	Name					Level	MaxLife	MaxMan	DmgMin	DmgMax	Defense	MgcDef	AtkRate	DefRate	MvRange	AtkType	AtkRang	View	MvSpeed	AtkSped	Regen	Attrib	ItmRate	Money	MItmLvl	Skill	Resis1	Resis2	Resis3	Resis4
+-126	1	"Chief Skeleton Archer"			81	20000	0	320	350	270	0	520	160	3	0	5	7	400	1600	5	2	300	400	3	0	6	6	6	6
+-127	1	"Dark Skull Soldier"			86	25000	0	390	420	360	0	580	195	3	0	1	3	400	2000	5	2	250	300	3	0	6	6	6	6
++126	1	"Chief Skeleton Archer"	81	23000	0	368	403	297	0	520	160	3	0	5	7	400	1600	5	2	300	400	3	0	6	6	6	6
++127	1	"Dark Skull Soldier"	86	28750	0	449	483	396	0	580	195	3	0	1	3	400	2000	5	2	250	300	3	0	6	6	6	6
+ 128	1	"Giant Ogre"				90	32000	0	440	500	400	0	660	230	3	17	5	7	400	1600	5	2	250	300	3	0	6	6	6	6
+-129	1	"Red Skeleton Knight"			94	38000	0	480	540	450	0	720	260	3	0	1	3	400	2000	5	2	200	200	3	0	6	6	6	6
++129	1	"Red Skeleton Knight"	94	43700	0	552	621	495	0	720	260	3	0	1	3	400	2000	5	2	200	200	3	0	6	6	6	6
+ 130	1	"Magic Skeleton"			99	47000	0	530	580	500	0	840	280	4	150	4	6	400	1800	5	2	150	100	4	0	9	9	9	9
+ 131	1	"Castle Gate"				2	2000	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	100	100	100	100
+ 132	1	"Statue of Saint"			2	3000	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	100	100	100	100
+@@ -159,7 +159,7 @@
+ 249	0	"Berdysh Guard"				90	10000	0	180	195	70	20	300	100	5	0	5	5	400	1500	5	1	200	10	0	0	0	0	0	0
+ 250	0	"Merchant Peddler"			20	1000	0	15	30	70	20	100	30	0	0	0	5	400	1000	5	0	200	10	0	0	0	0	0	0
+ 251	0	"Hanzo the Blacksmith"			20	1000	0	15	30	70	20	100	30	0	0	0	5	400	1500	5	0	200	10	0	0	0	0	0	0
+-252	0	""					2	50	0	15	30	70	20	10	30	0	0	2	5	400	1000	5	0	200	10	0	0	0	0	0	0
++252	0	"Loja GM MuZeus"					2	50	0	15	30	70	20	10	30	0	0	2	5	400	1000	5	0	200	10	0	0	0	0	0	0
+ 253	0	"Potion Girl Amy"			2	50	0	15	30	70	20	10	30	0	0	0	5	400	1500	5	0	200	10	0	0	0	0	0	0
+ 254	0	"Pasi the Mage"				2	50	0	15	30	70	20	10	30	0	0	0	5	400	1500	5	0	200	10	0	0	0	0	0	0
+ 255	0	"Lumen the Barmaid"			2	50	0	15	30	70	20	10	30	0	0	0	5	400	1500	5	0	200	10	0	0	0	0	0	0
+diff --git a/MuServer/Data/Monster/MonsterSetBase.txt b/MuServer/Data/Monster/MonsterSetBase.txt
+index baab451..5075083 100644
+--- a/MuServer/Data/Monster/MonsterSetBase.txt
++++ b/MuServer/Data/Monster/MonsterSetBase.txt
+@@ -545,6 +545,11 @@ end
+ //=========================================================================================================================================
+ // Stadium
+ //=========================================================================================================================================
++0
++//Mob	MapNum	Range	PosX	PosY	Direct	Name
++252	6	0	121	120	3	// Loja GM MuZeus
++end
++
+ 1
+ //Mob	Map	Radio	CordX	CordY	CordX2	CordY2	Dir 	Quant	Name
+ 200	6	0	62	160	62	160	-1	1	// Soccer Ball
+diff --git a/MuServer/Data/Shop/001 - Liaman the Barmaid.txt b/MuServer/Data/Shop/001 - Liaman the Barmaid.txt
+index 873b9b9..48d5b48 100644
+--- a/MuServer/Data/Shop/001 - Liaman the Barmaid.txt	
++++ b/MuServer/Data/Shop/001 - Liaman the Barmaid.txt	
+@@ -63,4 +63,8 @@
+ 4 15 3 -1 0 0 0 0 7 10 // Apple
+ 4 7 3 -1 0 0 0 0 2 11 // Apple
+ 4 7 0 -1 0 0 0 0 1 11 // Apple
+-end
+\ No newline at end of file
++14 23 0 -1 0 0 0 0 0 12 // Scroll of Emperor
++14 24 0 -1 0 0 0 0 2 12 // Broken Sword
++14 25 0 -1 0 0 0 0 4 12 // Tear of Elf
++14 26 0 -1 0 0 0 0 6 12 // Soul Shard of Wizard
++end
+diff --git a/MuServer/Data/ShopManager.txt b/MuServer/Data/ShopManager.txt
+index 1e65257..020acfd 100644
+--- a/MuServer/Data/ShopManager.txt
++++ b/MuServer/Data/ShopManager.txt
+@@ -13,4 +13,5 @@
+ 11		230		//Alex the Wandering Merchant
+ 12		231		//Thompson Kenel
+ 13		239		//Stadium Guard
+-end
+\ No newline at end of file
++14		252		//Loja GM MuZeus
++end
+diff --git a/MuServer/Data/Skill/Skill.txt b/MuServer/Data/Skill/Skill.txt
+index 3b7c56d..672fac8 100644
+--- a/MuServer/Data/Skill/Skill.txt
++++ b/MuServer/Data/Skill/Skill.txt
+@@ -38,10 +38,10 @@
+ 43	"Death Stab"			70	15	12	2	2	0	5	0	0	0	0	2	0	0
+ 47	"Impale"			15	8	0	3	6	0	*	0	0	0	0	1	0	1
+ 48	"Greater Life"			0	22	24	0	5	0	*	8	0	0	0	1	0	0
+-49	"Fire Breath"			30	9	0	3	0	0	*	0	0	0	0	1	0	0
++49	"Fire Breath"			30	9	0	3	0	0	*	0	0	0	1	1	1	1
+ 50	"Monster Area Attack"		0	0	0	0	6	0	*	0	0	0	0	0	0	0
+ 51	"Ice Arrow"			105	10	12	8	0	0	0	57	0	0	0	0	2	0
+ 52	"Penetration"			70	7	9	6	6	0	5	0	0	0	0	0	1	0
+ 55	"Fire Slash"			80	15	20	2	6	0	1	58	0	0	0	0	0	1
+ 56	"Power Slash"			0	15	0	5	5	0	*	0	0	0	0	0	0	1
+-end
+\ No newline at end of file
++end
+diff --git a/MuServer/Data/Util/ExperienceTable.txt b/MuServer/Data/Util/ExperienceTable.txt
+index 67ab1f3..026fdcf 100644
+--- a/MuServer/Data/Util/ExperienceTable.txt
++++ b/MuServer/Data/Util/ExperienceTable.txt
+@@ -1,6 +1,9 @@
+ //Min	Max	Min	Max	Min	Max	Experience
+ //Level	Level	Reset	Reset	GrReset	GrReset	Rate
+-
+-
+-
+-end
+\ No newline at end of file
++1	100	-1	-1	-1	-1	250
++101	200	-1	-1	-1	-1	200
++201	250	-1	-1	-1	-1	150
++251	300	-1	-1	-1	-1	100
++301	350	-1	-1	-1	-1	80
++351	400	-1	-1	-1	-1	60
++end
+diff --git a/MuServer/Data/Util/Notice.txt b/MuServer/Data/Util/Notice.txt
+index ef073ee..fa9b2a4 100644
+--- a/MuServer/Data/Util/Notice.txt
++++ b/MuServer/Data/Util/Notice.txt
+@@ -9,6 +9,6 @@
+ //=============================================================================================================================================
+ 
+ //Message					Type	RepeatTime
+-"Welcome to MuLinux!"				0	600
+-"Enjoy your stay!"				1	600
++"Bem-vindo ao MuZeus!"				0	600
++"Divirta-se e tenha uma boa jornada!"		1	600
+ end
+diff --git a/Source/MuServer/GameServer/Attack.cpp b/Source/MuServer/GameServer/Attack.cpp
+index c06f076..e425b74 100644
+--- a/Source/MuServer/GameServer/Attack.cpp
++++ b/Source/MuServer/GameServer/Attack.cpp
+@@ -15,6 +15,17 @@
+ 
+ CAttack gAttack;
+ 
++// O cliente 0.97k transporta o ataque da montaria pelo skill 49 (Fire Breath).
++// Somente os tres itens custom abaixo recebem a formula do Fenrir; o Dinorant
++// original continua com o comportamento vanilla.
++static bool IsMuZeusFenrir(CItem* lpItem)
++{
++	return (lpItem != 0 && lpItem->IsItem() != 0 &&
++		(lpItem->m_Index == GET_ITEM(13, 37) ||
++		 lpItem->m_Index == GET_ITEM(13, 38) ||
++		 lpItem->m_Index == GET_ITEM(13, 39)));
++}
++
+ CAttack::CAttack()
+ {
+ 
+@@ -195,7 +206,11 @@ bool CAttack::Attack(LPOBJ lpObj, LPOBJ lpTarget, CSkill* lpSkill, bool send, in
+ 
+ 		int defense = this->GetTargetDefense(lpObj, lpTarget, &effect);
+ 
+-		if ((lpObj->Class == CLASS_DW || lpObj->Class == CLASS_MG) && skill != SKILL_NONE && skill != SKILL_FALLING_SLASH && skill != SKILL_LUNGE && skill != SKILL_UPPERCUT && skill != SKILL_CYCLONE && skill != SKILL_SLASH && skill != SKILL_TWISTING_SLASH && skill != SKILL_IMPALE && skill != SKILL_FIRE_SLASH && skill != SKILL_POWER_SLASH)
++		if (skill == SKILL_FIRE_BREATH && IsMuZeusFenrir(&lpObj->Inventory[8]))
++		{
++			damage = this->GetFenrirAttackDamage(lpObj, lpTarget, lpSkill, &effect, defense);
++		}
++		else if ((lpObj->Class == CLASS_DW || lpObj->Class == CLASS_MG) && skill != SKILL_NONE && skill != SKILL_FALLING_SLASH && skill != SKILL_LUNGE && skill != SKILL_UPPERCUT && skill != SKILL_CYCLONE && skill != SKILL_SLASH && skill != SKILL_TWISTING_SLASH && skill != SKILL_IMPALE && skill != SKILL_FIRE_SLASH && skill != SKILL_POWER_SLASH)
+ 		{
+ 			damage = this->GetAttackDamageWizard(lpObj, lpTarget, lpSkill, &effect, defense);
+ 		}
+@@ -245,7 +260,16 @@ bool CAttack::Attack(LPOBJ lpObj, LPOBJ lpTarget, CSkill* lpSkill, bool send, in
+ 		{
+ 			if (skill != SKILL_IMPALE || gItemManager.GetBehavior(lpObj->Inventory[8].m_Index) == GET_ITEM(13, 2) || gItemManager.GetBehavior(lpObj->Inventory[8].m_Index) == GET_ITEM(13, 3))
+ 			{
+-				damage = (damage * lpObj->DamageMultiplierRate) / 100;
++				if (skill == SKILL_FIRE_BREATH && IsMuZeusFenrir(&lpObj->Inventory[8]))
++				{
++					int FenrirRate = 200 + (((lpObj->Level - 300) > 0) ? ((lpObj->Level - 300) / 5) : 0);
++
++					damage = (damage * FenrirRate) / 100;
++				}
++				else
++				{
++					damage = (damage * lpObj->DamageMultiplierRate) / 100;
++				}
+ 			}
+ 		}
+ 	}
+@@ -584,6 +608,15 @@ void CAttack::HelperSprite(LPOBJ lpObj, LPOBJ lpTarget, int* damage)
+ 
+ 				(*damage) = ((*damage) * (100 + gServerInfo.m_SatanIncDamageConstA)) / 100;
+ 			}
++			else if (IsMuZeusFenrir(lpItem))
++			{
++				// O Fenrir preto e a variante ofensiva (+10% de dano). As variantes
++				// vermelha e azul nao consomem vida nem herdam o bonus do Dinorant.
++				if (lpItem->m_Index == GET_ITEM(13, 39))
++				{
++					(*damage) = ((*damage) * 110) / 100;
++				}
++			}
+ 			else if (gItemManager.GetBehavior(lpItem->m_Index) == GET_ITEM(13, 3)) // Dinorant
+ 			{
+ 				lpObj->Life -= 1;
+@@ -605,6 +638,14 @@ void CAttack::HelperSprite(LPOBJ lpObj, LPOBJ lpTarget, int* damage)
+ 			{
+ 				(*damage) = ((*damage) * (100 - gServerInfo.m_AngelDecDamageConstA)) / 100;
+ 			}
++			else if (IsMuZeusFenrir(lpItem))
++			{
++				// O Fenrir azul e a variante defensiva (-10% do dano recebido).
++				if (lpItem->m_Index == GET_ITEM(13, 38))
++				{
++					(*damage) = ((*damage) * 90) / 100;
++				}
++			}
+ 			else if (gItemManager.GetBehavior(lpItem->m_Index) == GET_ITEM(13, 3)) // Dinorant
+ 			{
+ 				(*damage) = ((*damage) * (100 - gServerInfo.m_DinorantDecDamageConstA - (((lpItem->m_ExceOption & 1) == 0) ? 0 : gServerInfo.m_DinorantDecDamageConstB))) / 100;
+@@ -1011,6 +1052,58 @@ int CAttack::GetTargetDefense(LPOBJ lpObj, LPOBJ lpTarget, WORD* effect)
+ 	return defense;
+ }
+ 
++int CAttack::GetFenrirAttackDamage(LPOBJ lpObj, LPOBJ lpTarget, CSkill* lpSkill, WORD* effect, int TargetDefense)
++{
++	int AttributeDamage = 0;
++
++	switch (lpObj->Class)
++	{
++		case CLASS_DW:
++		{
++			AttributeDamage = (lpObj->Strength / 5) + (lpObj->Dexterity / 5) + (lpObj->Vitality / 7) + (lpObj->Energy / 3);
++			break;
++		}
++
++		case CLASS_FE:
++		{
++			AttributeDamage = (lpObj->Strength / 5) + (lpObj->Dexterity / 3) + (lpObj->Vitality / 7) + (lpObj->Energy / 5);
++			break;
++		}
++
++		case CLASS_DK:
++		case CLASS_MG:
++		default:
++		{
++			AttributeDamage = (lpObj->Strength / 3) + (lpObj->Dexterity / 5) + (lpObj->Vitality / 5) + (lpObj->Energy / 7);
++			break;
++		}
++	}
++
++	int DamageMin = AttributeDamage + lpSkill->m_DamageMin + lpObj->SkillDamageBonus;
++	int DamageMax = AttributeDamage + lpSkill->m_DamageMax + lpObj->SkillDamageBonus;
++	int range = DamageMax - DamageMin;
++
++	range = ((range < 1) ? 1 : range);
++
++	int damage = DamageMin + (GetLargeRand() % range);
++
++	if ((GetLargeRand() % 100) < (lpObj->CriticalDamageRate - lpTarget->ResistCriticalDamageRate))
++	{
++		(*effect) = DAMAGE_TYPE_CRITICAL;
++		damage = DamageMax + lpObj->CriticalDamage + lpObj->EffectOption.AddCriticalDamage;
++	}
++
++	if ((GetLargeRand() % 100) < (lpObj->ExcellentDamageRate - lpTarget->ResistExcellentDamageRate))
++	{
++		(*effect) = DAMAGE_TYPE_EXCELLENT;
++		damage = ((DamageMax * 120) / 100) + lpObj->ExcellentDamage;
++	}
++
++	damage -= TargetDefense;
++
++	return ((damage < 0) ? 0 : damage);
++}
++
+ int CAttack::GetAttackDamage(LPOBJ lpObj, LPOBJ lpTarget, CSkill* lpSkill, WORD* effect, int TargetDefense)
+ {
+ 	CItem* Right = &lpObj->Inventory[0];
+diff --git a/Source/MuServer/GameServer/Attack.h b/Source/MuServer/GameServer/Attack.h
+index 799c832..25283d6 100644
+--- a/Source/MuServer/GameServer/Attack.h
++++ b/Source/MuServer/GameServer/Attack.h
+@@ -53,6 +53,8 @@ public:
+ 
+ 	int GetAttackDamage(LPOBJ lpObj, LPOBJ lpTarget, CSkill* lpSkill, WORD* effect, int TargetDefense);
+ 
++	int GetFenrirAttackDamage(LPOBJ lpObj, LPOBJ lpTarget, CSkill* lpSkill, WORD* effect, int TargetDefense);
++
+ 	int GetAttackDamageWizard(LPOBJ lpObj, LPOBJ lpTarget, CSkill* lpSkill, WORD* effect, int TargetDefense);
+ 
+ 	void GetPreviewDefense(LPOBJ lpObj, DWORD* defense);
+diff --git a/Source/MuServer/GameServer/NpcTalk.cpp b/Source/MuServer/GameServer/NpcTalk.cpp
+index 3413067..e64839c 100644
+--- a/Source/MuServer/GameServer/NpcTalk.cpp
++++ b/Source/MuServer/GameServer/NpcTalk.cpp
+@@ -273,6 +273,15 @@ void CNpcTalk::CGNpcTalkRecv(PMSG_NPC_TALK_RECV* lpMsg, int aIndex)
+ 		return;
+ 	}
+ 
++	// Loja GM MuZeus (classe exclusiva 252): impede jogadores comuns de
++	// comprarem boxes e asas administrativas mesmo que cheguem ate o NPC.
++	if (lpNpc->Class == 252 && (lpObj->Authority & 32) == 0)
++	{
++		gNotice.GCNoticeSend(aIndex, 1, "Esta loja e exclusiva para GM/Administrador.");
++
++		return;
++	}
++
+ 	if (SHOP_RANGE(lpNpc->ShopNumber) != 0 && (gServerInfo.m_PKLimitFree == 0 && lpObj->PKLevel >= PKLVL_OUTLAW))
+ 	{
+ 		GCChatTargetSend(lpObj, lpNpc->Index, gMessage.GetTextMessage(25, lpObj->Lang));
+@@ -345,4 +354,4 @@ void CNpcTalk::CGNpcTalkCloseRecv(int aIndex)
+ 	lpObj->Interface.use = 0;
+ 	lpObj->Interface.type = INTERFACE_NONE;
+ 	lpObj->Interface.state = 0;
+-}
+\ No newline at end of file
++}
+diff --git a/Source/MuServer/GameServer/SkillManager.cpp b/Source/MuServer/GameServer/SkillManager.cpp
+index f8a80b3..bfd1eb9 100644
+--- a/Source/MuServer/GameServer/SkillManager.cpp
++++ b/Source/MuServer/GameServer/SkillManager.cpp
+@@ -22,6 +22,30 @@
+ 
+ CSkillManager gSkillManager;
+ 
++static bool IsMuZeusFenrirSkill(LPOBJ lpObj, int skill)
++{
++	if (lpObj == 0 || skill != SKILL_FIRE_BREATH)
++	{
++		return false;
++	}
++
++	CItem* lpItem = &lpObj->Inventory[8];
++	return (lpItem->IsItem() != 0 &&
++		(lpItem->m_Index == GET_ITEM(13, 37) ||
++		 lpItem->m_Index == GET_ITEM(13, 38) ||
++		 lpItem->m_Index == GET_ITEM(13, 39)));
++}
++
++static int GetMuZeusSkillMana(LPOBJ lpObj, int skill, int defaultValue)
++{
++	return IsMuZeusFenrirSkill(lpObj, skill) ? 50 : defaultValue;
++}
++
++static int GetMuZeusSkillBP(LPOBJ lpObj, int skill, int defaultValue)
++{
++	return IsMuZeusFenrirSkill(lpObj, skill) ? 20 : defaultValue;
++}
++
+ CSkillManager::CSkillManager()
+ {
+ 	this->m_SkillInfo.clear();
+@@ -326,7 +350,9 @@ bool CSkillManager::CheckSkillMana(LPOBJ lpObj, int index)
+ 		return false;
+ 	}
+ 
+-	if (lpObj->Mana < ((SkillInfo.Mana * lpObj->MPConsumptionRate) / 100))
++	int mana = GetMuZeusSkillMana(lpObj, index, SkillInfo.Mana);
++
++	if (lpObj->Mana < ((mana * lpObj->MPConsumptionRate) / 100))
+ 	{
+ 		return false;
+ 	}
+@@ -345,7 +371,9 @@ bool CSkillManager::CheckSkillBP(LPOBJ lpObj, int index)
+ 		return false;
+ 	}
+ 
+-	if (lpObj->BP < ((SkillInfo.BP * lpObj->BPConsumptionRate) / 100))
++	int bp = GetMuZeusSkillBP(lpObj, index, SkillInfo.BP);
++
++	if (lpObj->BP < ((bp * lpObj->BPConsumptionRate) / 100))
+ 	{
+ 		return false;
+ 	}
+@@ -425,7 +453,20 @@ bool CSkillManager::CheckSkillDelay(LPOBJ lpObj, int index)
+ 		return false;
+ 	}
+ 
+-	if ((GetTickCount() - lpObj->SkillDelay[index]) < ((DWORD)SkillInfo.Delay))
++	DWORD delay = (DWORD)SkillInfo.Delay;
++
++	if (IsMuZeusFenrirSkill(lpObj, index))
++	{
++		// Plasma Storm: 10 s with no agility, decreasing linearly to 4 s at
++		// the 0.97k stat cap.  Enforced by the server, so packet spam cannot
++		// bypass the cooldown.
++		int dexterity = lpObj->Dexterity;
++		if (dexterity < 0) dexterity = 0;
++		if (dexterity > 32767) dexterity = 32767;
++		delay = (DWORD)(10000 - ((dexterity * 6000) / 32767));
++	}
++
++	if ((GetTickCount() - lpObj->SkillDelay[index]) < delay)
+ 	{
+ 		return false;
+ 	}
+@@ -491,6 +532,12 @@ bool CSkillManager::CheckSkillTarget(LPOBJ lpObj, int aIndex, int bIndex, int ty
+ 
+ bool CSkillManager::CheckSkillRequireLevel(LPOBJ lpObj, int index)
+ {
++	// Separate the mounted skill requirement from the horn's equip level.
++	if (IsMuZeusFenrirSkill(lpObj, index))
++	{
++		return lpObj->Level >= 50;
++	}
++
+ 	SKILL_INFO SkillInfo;
+ 
+ 	if (!this->GetInfo(index, &SkillInfo))
+@@ -728,9 +775,9 @@ void CSkillManager::UseAttackSkill(int aIndex, int bIndex, CSkill* lpSkill)
+ 	{
+ 		if (this->RunningSkill(aIndex, bIndex, lpSkill, (BYTE)lpObj->X, (BYTE)lpObj->Y, 0) && lpObj->Type == OBJECT_USER)
+ 		{
+-			lpObj->Mana -= ((this->GetSkillMana(lpSkill->m_index) * lpObj->MPConsumptionRate) / 100);
++			lpObj->Mana -= ((GetMuZeusSkillMana(lpObj, lpSkill->m_index, this->GetSkillMana(lpSkill->m_index)) * lpObj->MPConsumptionRate) / 100);
+ 
+-			lpObj->BP -= ((this->GetSkillBP(lpSkill->m_index) * lpObj->BPConsumptionRate) / 100);
++			lpObj->BP -= ((GetMuZeusSkillBP(lpObj, lpSkill->m_index, this->GetSkillBP(lpSkill->m_index)) * lpObj->BPConsumptionRate) / 100);
+ 
+ 			GCManaSend(aIndex, 0xFF, (int)lpObj->Mana, lpObj->BP);
+ 		}
+@@ -757,9 +804,9 @@ void CSkillManager::UseDurationSkillAttack(int aIndex, int bIndex, CSkill* lpSki
+ 	{
+ 		if (this->RunningSkill(aIndex, bIndex, lpSkill, x, y, angle) && lpObj->Type == OBJECT_USER)
+ 		{
+-			lpObj->Mana -= ((this->GetSkillMana(lpSkill->m_index) * lpObj->MPConsumptionRate) / 100);
++			lpObj->Mana -= ((GetMuZeusSkillMana(lpObj, lpSkill->m_index, this->GetSkillMana(lpSkill->m_index)) * lpObj->MPConsumptionRate) / 100);
+ 
+-			lpObj->BP -= ((this->GetSkillBP(lpSkill->m_index) * lpObj->BPConsumptionRate) / 100);
++			lpObj->BP -= ((GetMuZeusSkillBP(lpObj, lpSkill->m_index, this->GetSkillBP(lpSkill->m_index)) * lpObj->BPConsumptionRate) / 100);
+ 
+ 			GCManaSend(aIndex, 0xFF, (int)lpObj->Mana, lpObj->BP);
+ 		}
+@@ -772,6 +819,11 @@ bool CSkillManager::RunningSkill(int aIndex, int bIndex, CSkill* lpSkill, BYTE x
+ 
+ 	lpObj->ShieldDamageReductionTime = 0;
+ 
++	if (IsMuZeusFenrirSkill(lpObj, lpSkill->m_skill))
++	{
++		return this->SkillFenrirPlasmaStorm(aIndex, bIndex, lpSkill);
++	}
++
+ 	switch (lpSkill->m_skill)
+ 	{
+ 		case SKILL_FLAME:
+@@ -1495,6 +1547,65 @@ bool CSkillManager::SkillTwistingSlash(int aIndex, int bIndex, CSkill* lpSkill)
+ 	return true;
+ }
+ 
++bool CSkillManager::SkillFenrirPlasmaStorm(int aIndex, int bIndex, CSkill* lpSkill)
++{
++	LPOBJ lpObj = &gObj[aIndex];
++
++	if (OBJECT_RANGE(bIndex) == 0)
++	{
++		return false;
++	}
++
++	LPOBJ lpTarget = &gObj[bIndex];
++
++	if (!this->CheckSkillRange(lpSkill->m_index, lpObj->X, lpObj->Y, lpTarget->X, lpTarget->Y))
++	{
++		return false;
++	}
++
++	// O 0.97k nao possui o ID 76 do Plasma Storm. Mantemos o ID 49 no
++	// protocolo, mas aplicamos o comportamento do Fenrir somente quando uma
++	// das montarias MuZeus esta equipada.
++	this->GCSkillAttackSend(lpObj, lpSkill->m_index, bIndex, 1);
++
++	int count = 0;
++
++	for (int n = 0; n < MAX_VIEWPORT; n++)
++	{
++		if (lpObj->VpPlayer2[n].state == VIEWPORT_NONE)
++		{
++			continue;
++		}
++
++		int index = lpObj->VpPlayer2[n].index;
++
++		if (!this->CheckSkillTarget(lpObj, index, bIndex, lpObj->VpPlayer2[n].type))
++		{
++			continue;
++		}
++
++		// A Plasma Storm original procura os inimigos ao redor do Fenrir e
++		// encadeia o raio em ate dez alvos visiveis. O alvo clicado continua
++		// sujeito ao alcance do skill acima; a explosao usa raio de seis tiles.
++		int dx = gObj[index].X - lpObj->X;
++		int dy = gObj[index].Y - lpObj->Y;
++
++		if ((int)sqrt((float)((dx * dx) + (dy * dy))) > 6)
++		{
++			continue;
++		}
++
++		gAttack.Attack(lpObj, &gObj[index], lpSkill, false, 0, 0);
++
++		if (CHECK_SKILL_ATTACK_COUNT(count) == false)
++		{
++			break;
++		}
++	}
++
++	return true;
++}
++
+ bool CSkillManager::SkillRagefulBlow(int aIndex, int bIndex, CSkill* lpSkill)
+ {
+ 	LPOBJ lpObj = &gObj[aIndex];
+@@ -1832,7 +1943,8 @@ void CSkillManager::CGMultiSkillAttackRecv(PMSG_MULTI_SKILL_ATTACK_RECV* lpMsg,
+ 			return;
+ 		}
+ 
+-		if (!this->CheckSkillRequireClass(lpObj, lpSkill->m_index))
++		if (!IsMuZeusFenrirSkill(lpObj, lpSkill->m_index) &&
++			!this->CheckSkillRequireClass(lpObj, lpSkill->m_index))
+ 		{
+ 			return;
+ 		}
+@@ -1966,7 +2078,8 @@ void CSkillManager::CGSkillAttackRecv(PMSG_SKILL_ATTACK_RECV* lpMsg, int aIndex)
+ 			return;
+ 		}
+ 
+-		if (!this->CheckSkillRequireClass(lpObj, lpSkill->m_index))
++		if (!IsMuZeusFenrirSkill(lpObj, lpSkill->m_index) &&
++			!this->CheckSkillRequireClass(lpObj, lpSkill->m_index))
+ 		{
+ 			return;
+ 		}
+@@ -2025,7 +2138,8 @@ void CSkillManager::CGDurationSkillAttackRecv(PMSG_DURATION_SKILL_ATTACK_RECV* l
+ 			return;
+ 		}
+ 
+-		if (!this->CheckSkillRequireClass(lpObj, lpSkill->m_index))
++		if (!IsMuZeusFenrirSkill(lpObj, lpSkill->m_index) &&
++			!this->CheckSkillRequireClass(lpObj, lpSkill->m_index))
+ 		{
+ 			return;
+ 		}
+diff --git a/Source/MuServer/GameServer/SkillManager.h b/Source/MuServer/GameServer/SkillManager.h
+index 52f7cd9..ef9365d 100644
+--- a/Source/MuServer/GameServer/SkillManager.h
++++ b/Source/MuServer/GameServer/SkillManager.h
+@@ -280,6 +280,8 @@ public:
+ 
+ 	bool SkillTwistingSlash(int aIndex, int bIndex, CSkill* lpSkill);
+ 
++	bool SkillFenrirPlasmaStorm(int aIndex, int bIndex, CSkill* lpSkill);
++
+ 	bool SkillRagefulBlow(int aIndex, int bIndex, CSkill* lpSkill);
+ 
+ 	bool SkillDeathStab(int aIndex, int bIndex, CSkill* lpSkill);
+diff --git a/docker/entrypoint.sh b/docker/entrypoint.sh
+index dadbc62..2c4049d 100644
+--- a/docker/entrypoint.sh
++++ b/docker/entrypoint.sh
+@@ -29,12 +29,10 @@ if [ -n "$PUBLIC_IP" ] && [ -f /opt/mu/ConnectServer/ServerList.dat ]; then
+   sed -i -E "s/\"([0-9]{1,3}\.){3}[0-9]{1,3}\"/\"${PUBLIC_IP}\"/g" /opt/mu/ConnectServer/ServerList.dat
+ fi
+ 
+-if command -v nc >/dev/null 2>&1; then
+-  echo "Waiting for MySQL at ${DB_HOST}:${DB_PORT}..."
+-  until nc -z "$DB_HOST" "$DB_PORT"; do
+-    sleep 1
+-  done
+-fi
++echo "Waiting for MySQL at ${DB_HOST}:${DB_PORT}..."
++until (echo > "/dev/tcp/${DB_HOST}/${DB_PORT}") 2>/dev/null; do
++  sleep 1
++done
+ 
+ export MU_DATA_PATH
+ 

@@ -1,0 +1,43 @@
+# 01-Dungeon (mapa 1): monstruos y NPCs.
+#
+# npc    fijo en `at` = [x, y]
+# area   `count` monstruos repartidos en `box` = [x, y, tx, ty]
+# spot   uno, a 3 tiles o menos de `at`
+# event  como npc, para los eventos del mapa (Blood Castle, Devil Square)
+#
+# Los puntos de las invasiones no van acá: cruzan mapas y viven en
+# Events/Invasions/Spawns.toml.
+#
+# dir: 0 a 7, o -1 (o sin dir) para una al azar. dis: distancia que se
+# mueve el monstruo desde su lugar (0 si no se mueve).
+
+npc = [
+
+]
+
+area = [
+  { monster = 12, box = [99, 215, 99, 215], count = 10, dis = 1 },
+  { monster = 14, box = [119, 232, 119, 232], count = 20, dis = 1 },
+  { monster = 17, box = [93, 221, 93, 221], count = 10, dis = 1 },
+  { monster = 11, box = [83, 221, 83, 221], count = 10, dis = 1 },
+  { monster = 15, box = [83, 237, 83, 237], count = 10, dis = 1 },
+  { monster = 15, box = [97, 237, 97, 237], count = 10, dis = 1 },
+  { monster = 11, box = [229, 117, 229, 117], count = 20, dis = 1 },
+  { monster = 5, box = [229, 107, 229, 107], count = 20, dis = 1 },
+  { monster = 13, box = [177, 119, 177, 119], count = 20, dis = 1 },
+  { monster = 14, box = [67, 119, 67, 119], count = 12, dis = 1 },
+  { monster = 15, box = [69, 108, 69, 108], count = 12, dis = 1 },
+  { monster = 14, box = [9, 85, 9, 85], count = 16, dis = 1 },
+  { monster = 14, box = [7, 66, 7, 66], count = 17, dis = 1 },
+  { monster = 16, box = [10, 102, 10, 102], count = 17, dis = 1 },
+  { monster = 16, box = [10, 116, 10, 116], count = 17, dis = 1 },
+  { monster = 8, box = [29, 55, 29, 55], count = 16, dis = 1 },
+  { monster = 8, box = [42, 56, 42, 56], count = 17, dis = 1 },
+  { monster = 9, box = [43, 72, 43, 72], count = 17, dis = 1 },
+  { monster = 10, box = [43, 89, 43, 89], count = 13, dis = 1 },
+  { monster = 18, box = [42, 119, 42, 119], count = 13, dis = 1 },
+]
+
+spot = [
+
+]

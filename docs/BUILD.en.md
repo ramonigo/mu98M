@@ -91,7 +91,7 @@ docker compose -f docker-compose.yml -f docker-compose.editor.yml up -d
 
 ## 9. Tests and maintenance
 
-Test on isolated copies before production. Preserve Fenrir, Dark Raven, items, shop, maps, spawns, reset and /play. Back up Data/Keys, launcher keys and Data/Custom/RavenPets: Raven level/XP belongs to each item serial there, not only in SQL. Dark Raven occupies the secondary hand, cannot be combined with two-handed weapons, scales damage with Energy/level and cadence with Agility. Armor appearance changes at levels 20/40. Recipe: 1 Spirit, 2 Bless, 2 Soul, 1 Chaos, 1 Creation, 1,000,000 Zen; 60%. Spirit monster drops were not configured in the snapshot: define your rules before enabling the recipe.
+Test on isolated copies before production. Preserve Fenrir, Dark Raven, items, shop, maps, spawns, reset and /play. Back up Data/Keys, launcher keys and Data/Custom/RavenPets: Raven level/XP belongs to each item serial there, not only in SQL. Dark Raven occupies the secondary hand, cannot be combined with two-handed weapons, scales damage with Energy/level and cadence with Agility. Armor appearance changes at levels 20/40. Recipe: 1 Spirit, 2 Bless, 2 Soul, 1 Chaos, 1 Creation, 1,000,000 Zen; 60%. Raven Spirit13:42 drops from normal Tarkan monsters with base rates5% to10%; see DARK-RAVEN.md.
 
 ~~~
 python scripts/check-public-export.py

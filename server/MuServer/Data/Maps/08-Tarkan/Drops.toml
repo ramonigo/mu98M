@@ -1,0 +1,12 @@
+# Espirito do Corvo13:42: somente Tarkan, taxa base por monstro.
+# rate em1.000.000:50000=5%,100000=10%.
+# Progressao pelo nivel dos monstros comuns, sem incluir invasoes douradas.
+drop = [
+  { item = [13, 42], monster = 62, rate = 50000 }, # Mutant, nivel72: 5%
+  { item = [13, 42], monster = 60, rate = 60000 }, # Bloody Wolf, nivel76: 6%
+  { item = [13, 42], monster = 57, rate = 70000 }, # Iron Wheel, nivel80: 7%
+  { item = [13, 42], monster = 58, rate = 80000 }, # Tantalos, nivel83: 8%
+  { item = [13, 42], monster = 61, rate = 85000 }, # Beam Knight, nivel84: 8.5%
+  { item = [13, 42], monster = 59, rate = 90000 }, # Zaikan, nivel90: 9%
+  { item = [13, 42], monster = 63, rate = 100000 }, # Death Beam Knight, nivel93: 10%
+]

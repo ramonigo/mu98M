@@ -4,7 +4,7 @@ Product name only: wire protocol unchanged. / Apenas identificacao: protocolo ma
 
 Dark Raven receives 5x the previous kill XP (monster level clamped1..200 times100, previously20). Existing item XP and level thresholds remain unchanged; cap50. / XP futuro5x, sem alterar XP salvo, curva ou nivel50.
 
-Raven Spirit13:42 has no configured monster/event drop in this snapshot (0%). Recipe remains60%, NPC122110. / Espirito sem drop configurado; mistura60% no NPC122110.
+Raven Spirit13:42 drops only from the seven normal Tarkan monster types, base rates5% to10%; see DARK-RAVEN.md. Recipe remains60%, NPC122110. / Espirito com drop em Tarkan5% a10%; mistura60% no NPC122110.
 
 Includes selected compatible0.97.58 fixes: guild DataServer buffer, catalog disconnect hang, screenshot row packing, inventory glow/set preservation, website security dependencies. No monster/protocol upgrade.
 

@@ -7,7 +7,12 @@ constexpr int PreviewItemLevel(int level) { return Stage(level)==2?11:Stage(leve
 constexpr int FromPreviewItemLevel(int level) { return level>=11?40:level>=7?20:1; }
 constexpr int Mesh(int level) { return 2-Stage(level); }
 struct Point { float x,y,z; };
-inline Point Anchor(Point owner,Point hand,float scale,bool mountedPreview) {
+inline Point Anchor(Point owner,Point hand,float scale,bool mountedPreview,float facingDegrees=0) {
+    if(mountedPreview) {
+        const float radians=facingDegrees*0.01745329252f;
+        return {hand.x+std::sin(radians)*110.0f*scale,
+                hand.y-std::cos(radians)*110.0f*scale,hand.z+75.0f*scale};
+    }
     float dx=hand.x-owner.x,dy=hand.y-owner.y;
     const float length=std::sqrt(dx*dx+dy*dy);
     if(length>0.001f) { dx/=length;dy/=length; } else { dx=1;dy=0; }

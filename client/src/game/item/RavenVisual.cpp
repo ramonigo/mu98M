@@ -141,7 +141,7 @@ void Render(std::intptr_t address) {
     }
     RavenMotion::Vec owner{c->Object.Position[0],c->Object.Position[1],c->Object.Position[2]};
     const auto anchor=RavenAppearance::Anchor({owner.x,owner.y,owner.z},
-        {pos[0],pos[1],pos[2]},c->Object.Scale,mountedPreview);
+        {pos[0],pos[1],pos[2]},c->Object.Scale,mountedPreview,c->Object.Angle[2]);
     RavenMotion::Vec handPosition{anchor.x,anchor.y,anchor.z};
     const float dt=flight.updated?std::clamp((now-flight.updated)*.001f,0.0f,.1f):.016f;
     flight.updated=now;

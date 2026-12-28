@@ -182,7 +182,7 @@ void Control(LPOBJ owner,int mode,int target) {
 void GainExperience(LPOBJ owner,int monsterLevel) {
     if(!Equipped(owner)) return;
     State& state=Get(owner);if(!RavenLedger::ValidSerial(state.petSerial)) return;
-    auto next=state.progress;const int before=next.Level();next.Gain(unsigned(std::clamp(monsterLevel,1,200))*100u);
+    auto next=state.progress;const int before=next.Level();next.Gain(unsigned(std::clamp(monsterLevel,1,200))*200u);
     if(next.experience==state.progress.experience) return;
     if(!RavenLedger::Save(ProgressFolder(),state.petSerial,next)) {
         gLog.Output(LOG_GENERAL,"[RavenMG][Progress] save failed serial=%u",state.petSerial);return;

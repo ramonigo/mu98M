@@ -19,8 +19,14 @@ struct PetProgress {
 struct ControlState {
     int mode=0;unsigned automaticStep=0;
     void Select(int next) {if(mode!=next) automaticStep=0;mode=next;}
-    int NextAttack() {static const int skills[]={57,59,58};return skills[(automaticStep++)%3];}
+    int NextAttack(unsigned randomValue) {static const int skills[]={57,59,58};++automaticStep;return skills[randomValue%3];}
 };
+constexpr int LightRays=6;
+inline int LightRayDamage(int base,int ray) {
+    constexpr int percent[LightRays]={35,37,39,41,43,45};
+    if(ray<0 || ray>=LightRays || base<=0) return 0;
+    return int(std::clamp<std::int64_t>(std::int64_t(base)*percent[ray]/100,1,1000000));
+}
 constexpr unsigned CooldownMs = 1080;
 constexpr int MixMoney = 1000000;
 constexpr int MixChance = 60;

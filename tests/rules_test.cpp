@@ -20,9 +20,13 @@ int main(){
  pet.experience=ExperienceForLevel(20);assert(RavenLedger::Save(folder,1234,pet));
  assert(RavenLedger::Load(folder,1234).Level()==20);
  std::filesystem::remove(RavenLedger::File(folder,1234));
- ControlState mode;mode.Select(1);assert(mode.NextAttack()==57);
- mode.Select(1);assert(mode.NextAttack()==59);mode.Select(1);assert(mode.NextAttack()==58);
- mode.Select(0);mode.Select(1);assert(mode.NextAttack()==57);
+ ControlState mode;mode.Select(1);assert(mode.NextAttack(0)==57);
+ mode.Select(1);assert(mode.NextAttack(0)==57);assert(mode.automaticStep==2);
+ assert(mode.NextAttack(1)==59&&mode.NextAttack(2)==58);
+ mode.Select(0);mode.Select(1);assert(mode.automaticStep==0&&mode.NextAttack(2)==58);
+ int total=0;for(int ray=0;ray<6;++ray){const int value=LightRayDamage(1000,ray);total+=value;if(ray)assert(value>LightRayDamage(1000,ray-1));}
+ assert(total==2400&&LightRayDamage(1000,-1)==0&&LightRayDamage(1000,6)==0);
+ assert(LightRayDamage(INT_MAX,5)==1000000&&LightRayDamage(0,0)==0);
  for(int skill: {57,58,59}) {unsigned previous=Cooldown(0,skill);
   for(int agility=0;agility<=33000;agility+=31) {auto next=Cooldown(agility,skill);assert(next<=previous && next>=675);previous=next;}}
  assert(Cooldown(-1,57)==1080 && Cooldown(INT_MAX,59)==2700);

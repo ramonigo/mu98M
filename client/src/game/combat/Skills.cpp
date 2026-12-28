@@ -427,6 +427,7 @@ void PacketHandler_0x19(BYTE* pkt)
     BYTE* caster = ENTITY(caster_idx);
     if (wire_skill_type>=61 && wire_skill_type<=64) { RavenVisual::ReceiveMode(caster_idx,wire_skill_type-61); return; }
     if (wire_skill_type>=57 && wire_skill_type<=59) { RavenVisual::Attack(caster_idx,target_idx,wire_skill_type); return; }
+    if (wire_skill_type==60) { RavenVisual::LightRay(caster_idx,target_idx); return; }
 
     // IDA 0x42BCA0 L115: `AttackPlayer = Index` (el slot del CASTER), justo
     // tras resolver el target.  Lo lee ReceiveAttackDamage para orientar el

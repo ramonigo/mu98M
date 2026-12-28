@@ -230,10 +230,9 @@ bool CAttack::Attack(LPOBJ lpObj, LPOBJ lpTarget, CSkill* lpSkill, bool send, in
 		}
 
 		int defense = this->GetTargetDefense(lpObj, lpTarget, &effect);
-
 		if (RavenMG::IsSkill(skill) && RavenMG::Equipped(lpObj))
 		{
-			damage = RavenMG::Damage(lpObj, defense);
+			damage = RavenMG::Damage(lpObj, defense, skill);
 		}
 		else if (skill == SKILL_FENRIR_PLASMA_STORM && IsMuZeusFenrir(&lpObj->Inventory[8]))
 		{

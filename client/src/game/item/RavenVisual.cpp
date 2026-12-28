@@ -30,6 +30,7 @@ namespace {
 struct Flight {
     WORD owner=0,targetKey=0;
     DWORD attacked=0,chargeAt=0;
+    int rayTargets[6]{},rayCount=0;WORD rayKeys[6]{};
     int target=-1,skill=57,petLevel=1;DWORD petExperience=0,nextExperience=1000;
     float position[3]{},launch[3]{},aim[3]{};
     RavenMotion::Motion motion;
@@ -99,7 +100,7 @@ void Attack(int casterSlot,int targetSlot,int skill) {
     if (flight.owner!=c->Key) { flight=Flight{};flight.owner=c->Key; }
     flight.attacked=Platform::GetTimer().Ticks();flight.target=targetSlot;
     flight.chargeAt=0;flight.released=false;flight.raysSpawned=false;flight.trailTick=0;
-    flight.skill=skill;
+    flight.skill=skill;flight.rayCount=0;
     flight.targetKey=AsCharacter((const char*)(uintptr_t)CharactersClient+targetSlot*CHARACTER_STRIDE)->Key;
     const auto* target=AsCharacter((const char*)(uintptr_t)CharactersClient+targetSlot*CHARACTER_STRIDE);
     if (!flight.motion.initialized) {
@@ -109,6 +110,13 @@ void Attack(int casterSlot,int targetSlot,int skill) {
     for (int axis=0;axis<3;axis++) flight.aim[axis]=target->Object.Position[axis]+(axis==2?65.0f:0.0f);
     flight.launch[0]=flight.motion.position.x;flight.launch[1]=flight.motion.position.y;flight.launch[2]=flight.motion.position.z;
     flight.motion.Attack({flight.aim[0],flight.aim[1],flight.aim[2]},skill);
+}
+void LightRay(int casterSlot,int targetSlot) {
+    if(casterSlot<0 || casterSlot>=400 || targetSlot<0 || targetSlot>=400) return;
+    auto& flight=flights[casterSlot];
+    if(flight.skill!=58 || flight.rayCount>=6 || !flight.attacked) return;
+    const auto* target=AsCharacter((const char*)(uintptr_t)CharactersClient+targetSlot*CHARACTER_STRIDE);
+    flight.rayTargets[flight.rayCount]=targetSlot;flight.rayKeys[flight.rayCount++]=target->Key;
 }
 void Render(std::intptr_t address) {
     auto* c=AsCharacter(address);
@@ -227,7 +235,7 @@ void Render(std::intptr_t address) {
         b->NumMeshs=originalCount;b->Meshs=(std::uint8_t*)originalMeshes;
     } else Equipment_AddMesh(model,&object,light,c->Object.Alpha,0,0,2,1);
     const DWORD elapsed=flight.skill==58?now-flight.chargeAt:now-flight.attacked;
-    if (flying && flight.attacked && flight.skill==58 && flight.chargeAt && elapsed<950) {
+    if (flying && flight.attacked && flight.skill==58 && flight.chargeAt && elapsed<1400) {
         float glow[3]={1.0f,.6f,.4f};
         if (elapsed<400) {
             for (int i=0;i<6;i++) {
@@ -235,12 +243,14 @@ void Render(std::intptr_t address) {
                 float point[3]={pos[0]+std::cos(phase)*30,pos[1]+std::sin(phase)*30,pos[2]+i*5};
                 Equipment_AddSprite(1150,point,1.1f,glow,address,0,0);
             }
-        } else if (!flight.raysSpawned) {
+        } else if (!flight.raysSpawned && flight.rayCount>0 && (flight.rayCount==6 || elapsed>=650)) {
             flight.raysSpawned=true;
-            const auto* target=AsCharacter((const char*)(uintptr_t)CharactersClient+flight.target*CHARACTER_STRIDE);
-            if (target->Key==flight.targetKey) for (int i=0;i<6;i++) {
+            for (int i=0;i<flight.rayCount;i++) {
+                const auto* target=AsCharacter((const char*)(uintptr_t)CharactersClient+flight.rayTargets[i]*CHARACTER_STRIDE);
+                if(target->Key!=flight.rayKeys[i] || !target->Object.Live || target->Dead) continue;
                 float start[3]={pos[0],pos[1],pos[2]+i*3};
-                void* raw=CreateJoint(BITMAP_JOINT_SPIRIT,start,flight.aim,angles,13,(intptr_t)&target->Object,20,0,0);
+                float destination[3]={target->Object.Position[0],target->Object.Position[1],target->Object.Position[2]+65};
+                void* raw=CreateJoint(BITMAP_JOINT_SPIRIT,start,destination,angles,13,(intptr_t)&target->Object,20,0,0);
                 if (!raw) continue;
                 auto* ray=AsJoint(raw);ray->SubType=13;ray->LifeTime=20;ray->Velocity=40;
                 ray->Target=(OBJECT*)&target->Object;ray->Scale=20;ray->MaxTails=10;ray->NumTails=0;

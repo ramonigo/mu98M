@@ -20,6 +20,8 @@ struct State : RavenRules::ControlState {
     char name[11]{}; unsigned next=0,chainNext=0; 
     int chain[4]{},chainCount=0,chainCursor=0;
     bool pending=false;unsigned castAt=0;int castTarget=-1;
+    int rays[6]{},rayClasses[6]{},rayCount=0,rayCursor=0,currentRay=-1;
+    DWORD raySpawn[6]{};unsigned rayNext=0;
     int ownerTarget=-1,selectedTarget=-1;unsigned ownerAttackAt=0;
     DWORD petSerial=0;RavenRules::PetProgress progress;unsigned infoAt=0;
 };
@@ -102,9 +104,10 @@ bool Equipped(LPOBJ owner) {
         owner->Inventory[1].m_Durability>0 &&
         (!owner->Inventory[0].IsItem() || owner->Inventory[0].m_TwoHand==0);
 }
-int Damage(LPOBJ owner,int defense) {
-    return RavenRules::Damage(owner->Energy,owner->Level,
-        Get(owner).progress.Level(),defense);
+int Damage(LPOBJ owner,int defense,int skill) {
+    auto& state=Get(owner);
+    const int base=RavenRules::Damage(owner->Energy,owner->Level,state.progress.Level(),defense);
+    return skill==LightSkill?RavenRules::LightRayDamage(base,state.currentRay):base;
 }
 void Request(LPOBJ owner,int target,int skill) {
     if (!IsSkill(skill) || !Target(owner,target)) return;
@@ -129,11 +132,19 @@ void Release(LPOBJ owner,int target) {
     if (!state.pending || state.castTarget!=target || now-state.castAt<350 || now-state.castAt>5000) return;
     state.pending=false;state.next=now+RavenRules::Cooldown(owner->Dexterity,LightSkill);
     gLog.Output(LOG_GENERAL,"[RavenMG][Release][%s] skill=58 target=%d preparation=%u",owner->Name,target,now-state.castAt);
-    gObjAddAttackProcMsgSendDelay(owner,50,target,250,LightSkill,0);
+    int targets[6]={target},count=1;
+    while(count<6) {const int next=Nearest(owner,targets,count);if(next<0) break;targets[count++]=next;}
+    state.rayCount=6;state.rayCursor=0;state.rayNext=now+250;
+    for(int i=0;i<6;++i) {
+        const int recipient=targets[i%count];state.rays[i]=recipient;
+        state.rayClasses[i]=gObj[recipient].Class;state.raySpawn[i]=gObj[recipient].RegenTime;
+        // Existing skill60 message announces each authoritative projectile recipient.
+        gSkillManager.GCSkillAttackSend(owner,ReleaseSkill,recipient,1);
+    }
 }
 void Impact(LPOBJ owner,int target,int attackSkill) {
     // Equipment, owner life, map, distance, walls and safe zones are checked again.
-    if (!IsSkill(attackSkill) || !Target(owner,target,true)) return;
+    if (!IsSkill(attackSkill) || !Target(owner,target,true) || (attackSkill==LightSkill && Get(owner).currentRay<0)) return;
     CSkill skill;
     if (skill.Set(attackSkill,0)) {
         float before=gObj[target].Life;
@@ -145,6 +156,12 @@ void Tick(LPOBJ owner) {
     if (!owner || !OBJECT_RANGE(owner->Index)) return;
     if (!Equipped(owner)) { states[owner->Index]=State{}; return; }
     State& state=Get(owner);
+    while(state.rayCursor<state.rayCount && RavenRules::Ready(GetTickCount(),state.rayNext)) {
+        const int ray=state.rayCursor++,recipient=state.rays[ray];state.rayNext+=75;
+        if(Target(owner,recipient,true) && gObj[recipient].Class==state.rayClasses[ray] && gObj[recipient].RegenTime==state.raySpawn[ray]) {
+            state.currentRay=ray;Impact(owner,recipient,LightSkill);state.currentRay=-1;
+        }
+    }
     if (!state.infoAt || GetTickCount()-state.infoAt>=2000) SendProgress(owner,state);
     if (state.pending && (GetTickCount()-state.castAt>5000 || !Target(owner,state.castTarget,true))) {
         state.pending=false;state.next=GetTickCount()+300;
@@ -167,7 +184,7 @@ void Tick(LPOBJ owner) {
         if (GetLargeRand()%++candidates==0) chosen=target;
     }
     if (chosen>=0) {
-        if (!state.pending) Request(owner,chosen,state.NextAttack());
+        if (!state.pending) Request(owner,chosen,state.NextAttack(GetLargeRand()));
     }
 }
 void Control(LPOBJ owner,int mode,int target) {

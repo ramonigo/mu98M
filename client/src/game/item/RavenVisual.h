@@ -13,5 +13,6 @@ void ReceiveMode(int casterSlot,int mode);
 bool Perched(const void* character);
 void ApplyPerchPose(void* character,void* model,float* bones);
 void Render(std::intptr_t character);
+void LightRay(int casterSlot,int targetSlot);
 void Attack(int casterSlot,int targetSlot,int skill=57);
 }

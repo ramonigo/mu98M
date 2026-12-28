@@ -140,8 +140,9 @@ void Render(std::intptr_t address) {
         pos[axis]=c->Object.Position[axis]+local*c->Object.Scale;
     }
     RavenMotion::Vec owner{c->Object.Position[0],c->Object.Position[1],c->Object.Position[2]};
-    const auto anchor=RavenAppearance::Anchor({owner.x,owner.y,owner.z},
+    auto anchor=RavenAppearance::Anchor({owner.x,owner.y,owner.z},
         {pos[0],pos[1],pos[2]},c->Object.Scale,mountedPreview,c->Object.Angle[2]);
+    if(mountedPreview) anchor=RavenAppearance::PreviewOrbit(anchor,flight.motion.animationTime,c->Object.Scale);
     RavenMotion::Vec handPosition{anchor.x,anchor.y,anchor.z};
     const float dt=flight.updated?std::clamp((now-flight.updated)*.001f,0.0f,.1f):.016f;
     flight.updated=now;
@@ -178,7 +179,7 @@ void Render(std::intptr_t address) {
     float desiredYaw=flight.yaw,desiredPitch=0,desiredBank=0;
     const float horizontal=std::sqrt(velocity.x*velocity.x+velocity.y*velocity.y);
     if (flight.motion.phase==RavenMotion::Phase::Perch) {
-        flight.yaw=c->Object.Angle[2]-120.0f;
+        flight.yaw=mountedPreview?std::remainder(180.0f+flight.motion.animationTime*45.0f,360.0f):c->Object.Angle[2]-120.0f;
     } else {
         if (flight.motion.phase==RavenMotion::Phase::Charge)
             desiredYaw=std::atan2(flight.aim[0]-pos[0],pos[1]-flight.aim[1])*57.2957795f;

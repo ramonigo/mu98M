@@ -11,7 +11,7 @@ inline Point Anchor(Point owner,Point hand,float scale,bool mountedPreview,float
     if(mountedPreview) {
         const float radians=facingDegrees*0.01745329252f;
         return {hand.x+std::sin(radians)*110.0f*scale,
-                hand.y-std::cos(radians)*110.0f*scale,hand.z+75.0f*scale};
+                hand.y-std::cos(radians)*110.0f*scale,hand.z+115.0f*scale};
     }
     float dx=hand.x-owner.x,dy=hand.y-owner.y;
     const float length=std::sqrt(dx*dx+dy*dy);
@@ -19,5 +19,11 @@ inline Point Anchor(Point owner,Point hand,float scale,bool mountedPreview,float
     const float clearance=(mountedPreview?52.0f:18.0f)*scale;
     return {hand.x+dx*clearance,hand.y+dy*clearance,
             hand.z+(mountedPreview?58.0f:12.0f)*scale};
+}
+inline Point PreviewOrbit(Point center,float seconds,float scale) {
+    const float angle=seconds*0.7853981634f; // One small circle every eight seconds.
+    return {center.x+std::cos(angle)*18.0f*scale,
+            center.y+std::sin(angle)*18.0f*scale,
+            center.z+std::sin(angle*2)*3.0f*scale};
 }
 }

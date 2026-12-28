@@ -21,3 +21,5 @@ Criacao / Creation: NPC Lorencia122110,1 Spirit+2 Bless+2 Soul+1 Chaos+1 Creatio
 ## Aparencia / Appearance
 
 Perched anchor has outward/upward clearance for armor. A Fenrir-mounted character preview keeps the riding arms and displays the raven hovering in front and above the riding hand. Character selection gets the equipped item's armor tier from its real serial and saved XP, through existing appearance fields. No packet layout/version or stored item-level change. / Apoio afastado da armadura; preview montado preserva os bracos de montaria e mostra o corvo a frente e acima da mao. Evolucao20/40 vem do XP real do item, sem modificar item salvo nem protocolo.
+
+Mounted selection preview: raised40 units, bounded18-unit orbit with an8-second period and3-unit vertical bob. In-world flight and normal arm perch unchanged. / Selecao montada:40 unidades mais alto, orbita curta de raio18 a cada8 segundos; braco e voo no jogo preservados.

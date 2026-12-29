@@ -41,15 +41,15 @@ inline bool InRange(int dx, int dy) { return dx*dx + dy*dy <= Range*Range; }
 inline bool Ready(std::uint32_t now, std::uint32_t next) {
     return next == 0 || static_cast<std::int32_t>(now-next) >= 0;
 }
-inline int Damage(int energy, int level, int petLevel, int defense) {
-    // Energy drives damage; pet progression multiplies it instead of adding a large flat floor.
-    const std::int64_t power=6+std::clamp(level,1,400)/40+std::max(0,energy)/3;
+inline int Damage(int energy, int level, int petLevel, int defense, int strength=0) {
+    // Strength and Energy have equal weight; pet progression keeps a low flat floor.
+    const std::int64_t power=6+std::clamp(level,1,400)/40+(std::int64_t(std::max(0,energy))+std::max(0,strength))/3;
     const int growth=100+2*(std::clamp(petLevel,1,PetMaxLevel)-1);
     return static_cast<int>(std::clamp<std::int64_t>(power*growth/100-std::max(0,defense)/2,1LL,1000000LL));
 }
-// Independent of the owner's physical accuracy and Strength.
-inline int HitRate(int energy,int level,int petLevel,int agility) {
-    const std::int64_t rate=std::clamp(level,1,400)*5LL+std::max(0,energy)/5+
+// Pet accuracy supports both MG builds without inheriting physical-weapon accuracy.
+inline int HitRate(int energy,int level,int petLevel,int agility,int strength=0) {
+    const std::int64_t rate=std::clamp(level,1,400)*5LL+(std::int64_t(std::max(0,energy))+std::max(0,strength))/5+
         std::clamp(petLevel,1,PetMaxLevel)*10+std::max(0,agility)/5;
     return int(std::clamp<std::int64_t>(rate,1,1000000));
 }

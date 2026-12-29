@@ -30,7 +30,7 @@ Light releases six server-assigned rays across up to six nearby valid monsters, 
 
 ## Balanceamento / Balance 2026-12-29
 
-Dano base / base damage: `(6 + floor(characterLevel/40) + floor(Energy/3)) * (100 + 2*(petLevel-1))/100`, character level capped400, pet1..50. Then the equipped valid right-hand scepter adds its pet percentage, followed by half monster defense and ordinary combat modifiers. Strength is excluded from pet damage and accuracy; Agility controls cadence and contributes to pet accuracy. Existing six light-ray weights remain unchanged. Saved XP/items are preserved.
+Dano base / base damage: `(6 + floor(characterLevel/40) + floor((Strength+Energy)/3)) * (100 + 2*(petLevel-1))/100`, character level capped400, pet1..50. Then the equipped valid right-hand scepter adds its pet percentage, followed by half monster defense and ordinary combat modifiers. Strength and Energy contribute equally to pet damage and accuracy; Agility controls cadence and also contributes to accuracy. Existing six light-ray weights remain unchanged. Saved XP/items are preserved.
 
 |Scepter|Pet +0|Magic +0|
 |---|---:|---:|
@@ -42,3 +42,5 @@ Dano base / base damage: `(6 + floor(characterLevel/40) + floor(Energy/3)) * (10
 |Archangel Scepter|40%|18%|
 
 Pet bonus adds2 percentage points/item level; magic adds1. Broken/invalid weapons give no bonus; wear reduces it. Magic uses the best hand, not additive stacking. Native physical weapon damage is retained. Names follow the other English equipment names; interface remains Portuguese.
+
+Hybrid MG correction: physical and magic builds with equal total Strength+Energy produce the same Raven damage and accuracy. No pet XP, weapon bonus, ray weight or protocol changes. / MG fisico e magico com a mesma soma Forca+Energia tem o mesmo dano e precisao do corvo.

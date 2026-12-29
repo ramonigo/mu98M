@@ -40,6 +40,12 @@ int main(){
  assert(Damage(26,1,1,0)==14 && Damage(26,1,50,0)==27);
  assert(Damage(32000,400,50,0)==21150);
  assert(HitRate(26,1,1,26)==25);
+ assert(Damage(26,1,1,0,26)==23 && Damage(26,1,50,0,26)==45);
+ for(int stat=0;stat<=32000;stat+=113) {
+   assert(Damage(stat,400,50,200,26)==Damage(26,400,50,200,stat));
+   assert(HitRate(stat,400,50,1000,26)==HitRate(26,400,50,1000,stat));
+ }
+ assert(Damage(32000,400,50,200,32000)>Damage(32000,400,50,200,26));
  assert(HitRate(32000,400,50,32000)>HitRate(26,1,1,26));
  for(int sub=9;sub<=14;++sub) {
    assert(ScepterRules::PetBonus(sub,0)>=15 && ScepterRules::PetBonus(sub,13)>ScepterRules::PetBonus(sub,0));

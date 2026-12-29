@@ -107,7 +107,7 @@ bool Equipped(LPOBJ owner) {
 }
 int Damage(LPOBJ owner,int defense,int skill) {
     auto& state=Get(owner);
-    int base=RavenRules::Damage(owner->Energy,owner->Level,state.progress.Level(),0);
+    int base=RavenRules::Damage(owner->Energy,owner->Level,state.progress.Level(),0,owner->Strength);
     auto& weapon=owner->Inventory[0];
     if(weapon.IsItem() && weapon.m_IsValidItem && weapon.m_Durability>0 && GET_ITEM_SECTION(weapon.m_Index)==2) {
         const int bonus=int(ScepterRules::PetBonus(GET_ITEM_SUB(weapon.m_Index),weapon.m_Level)*weapon.m_CurrentDurabilityState);
@@ -117,7 +117,7 @@ int Damage(LPOBJ owner,int defense,int skill) {
     return skill==LightSkill?RavenRules::LightRayDamage(base,state.currentRay):base;
 }
 int HitRate(LPOBJ owner) {
-    return RavenRules::HitRate(owner->Energy,owner->Level,Get(owner).progress.Level(),owner->Dexterity);
+    return RavenRules::HitRate(owner->Energy,owner->Level,Get(owner).progress.Level(),owner->Dexterity,owner->Strength);
 }
 void Request(LPOBJ owner,int target,int skill) {
     if (!IsSkill(skill) || !Target(owner,target)) return;

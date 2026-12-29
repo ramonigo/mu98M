@@ -25,10 +25,12 @@ $arguments = @(
     ('/resource:' + $logoFile + ',MuZeus.Launcher.Logo.png'),
     '/reference:System.dll',
     '/reference:System.Drawing.dll',
+    '/reference:System.Security.dll',
     '/reference:System.Web.Extensions.dll',
     '/reference:System.Windows.Forms.dll',
     ('/out:' + $outputFile),
-    $sourceFile
+    $sourceFile,
+    (Join-Path $projectRoot 'LauncherFileCache.cs')
 )
 
 & $compiler $arguments

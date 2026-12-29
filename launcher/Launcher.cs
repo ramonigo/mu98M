@@ -31,10 +31,10 @@ namespace MuZeus.Launcher
             if (args.Length >= 1 && string.Equals(args[0], "--self-test", StringComparison.OrdinalIgnoreCase))
                 return RunSelfTest();
 
-            if (args.Length >= 1 && string.Equals(args[0], "--check-updates-only", StringComparison.OrdinalIgnoreCase))
+            if (args.Length >= 1 && (string.Equals(args[0], "--check-updates-only", StringComparison.OrdinalIgnoreCase) || string.Equals(args[0], "--diagnose-updates", StringComparison.OrdinalIgnoreCase)))
             {
                 using (LauncherForm launcher = new LauncherForm())
-                    return launcher.RunUpdateCheckOnly();
+                    return launcher.RunUpdateCheckOnly(string.Equals(args[0], "--diagnose-updates", StringComparison.OrdinalIgnoreCase));
             }
 
             if (args.Length >= 2 && string.Equals(args[0], "--render-preview", StringComparison.OrdinalIgnoreCase))
@@ -253,7 +253,7 @@ namespace MuZeus.Launcher
             updateProgress.Visible = false;
             Controls.Add(updateProgress);
 
-            Label footer = NewLabel("MUZEUS  •  LAUNCHER 1.2", 20, new Font("Segoe UI", 8, FontStyle.Regular), Color.FromArgb(185, 193, 204));
+            Label footer = NewLabel("MUZEUS  •  LAUNCHER 1.3", 20, new Font("Segoe UI", 8, FontStyle.Regular), Color.FromArgb(185, 193, 204));
             footer.Location = new Point(445, 583);
             footer.AutoSize = true;
             Controls.Add(footer);
@@ -406,6 +406,7 @@ namespace MuZeus.Launcher
 
                 if (e.Error != null)
                 {
+                    LauncherFileCache.Log(baseDirectory, "failed=" + e.Error.GetType().Name);
                     updateStatus.Text = "Atualizacao indisponivel. Voce ainda pode jogar.";
                     updateStatus.ForeColor = Color.FromArgb(248, 210, 112);
                     updateStatus.Visible = true;
@@ -427,31 +428,37 @@ namespace MuZeus.Launcher
             worker.RunWorkerAsync();
         }
 
-        internal int RunUpdateCheckOnly()
+        internal int RunUpdateCheckOnly(bool readOnly = false)
         {
             try
             {
                 string launcherIni = Path.Combine(baseDirectory, "Launcher.ini");
                 string manifestUrl = IniFile.ReadString("Update", "ManifestUrl", string.Empty, launcherIni).Trim();
                 if (manifestUrl.Length == 0) return 30;
-                CheckAndApplyUpdates(manifestUrl, null);
+                CheckAndApplyUpdates(manifestUrl, null, !readOnly);
                 return 0;
             }
-            catch
+            catch (Exception ex)
             {
+                LauncherFileCache.Log(baseDirectory, "failed=" + ex.GetType().Name);
                 return 31;
             }
         }
 
-        private UpdateResult CheckAndApplyUpdates(string manifestUrl, BackgroundWorker worker)
+        private UpdateResult CheckAndApplyUpdates(string manifestUrl, BackgroundWorker worker, bool applyUpdates = true)
         {
+            Stopwatch elapsed = Stopwatch.StartNew();
+            LauncherFileCache.Log(baseDirectory, "begin apply=" + applyUpdates);
             byte[] envelopeBytes;
+            ReportUpdateProgress(worker, 0, "Consultando atualizacoes...");
             using (WebClient web = CreateWebClient())
             {
                 string separator = manifestUrl.IndexOf('?') >= 0 ? "&" : "?";
                 envelopeBytes = web.DownloadData(manifestUrl + separator + "t=" + DateTime.UtcNow.Ticks);
             }
 
+            LauncherFileCache.Log(baseDirectory, "manifest_ms=" + elapsed.ElapsedMilliseconds);
+            long verifyStart = elapsed.ElapsedMilliseconds;
             JavaScriptSerializer serializer = new JavaScriptSerializer();
             serializer.MaxJsonLength = 16 * 1024 * 1024;
             SignedUpdateEnvelope envelope = serializer.Deserialize<SignedUpdateEnvelope>(Encoding.UTF8.GetString(envelopeBytes));
@@ -467,6 +474,11 @@ namespace MuZeus.Launcher
             if (manifest == null || manifest.format != 1 || manifest.files == null)
                 throw new InvalidDataException("Formato de atualizacao nao suportado.");
 
+            LauncherFileCache.Log(baseDirectory, "signature_ms=" + (elapsed.ElapsedMilliseconds - verifyStart));
+            LauncherFileCache cache = new LauncherFileCache(baseDirectory);
+            bool force = IniFile.ReadInt("Update", "FullVerification", 0, Path.Combine(baseDirectory, "Launcher.ini")) != 0;
+            int scanned = 0, cached = 0, hashed = 0;
+            long scanStart = elapsed.ElapsedMilliseconds;
             List<UpdateFile> pending = new List<UpdateFile>();
             foreach (UpdateFile item in manifest.files)
             {
@@ -474,13 +486,35 @@ namespace MuZeus.Launcher
                 if (string.IsNullOrEmpty(item.sha256) || string.IsNullOrEmpty(item.url))
                     throw new InvalidDataException("Arquivo invalido no manifesto.");
                 string destination = GetClientPath(relative);
-                if (!File.Exists(destination) || !string.Equals(ComputeSha256(destination), item.sha256, StringComparison.OrdinalIgnoreCase))
-                    pending.Add(item);
+                bool verified = false;
+                if (File.Exists(destination))
+                {
+                    string before;
+                    bool known = cache.Matches(relative, destination, item.sha256, out before);
+                    if (!force && known) { verified = true; cached++; }
+                    else
+                    {
+                        hashed++;
+                        verified = string.Equals(ComputeSha256(destination), item.sha256, StringComparison.OrdinalIgnoreCase);
+                        if (verified) cache.Remember(relative, destination, item.sha256, before);
+                    }
+                }
+                if (!verified) pending.Add(item);
+                scanned++;
+                if (scanned % 50 == 0 || scanned == manifest.files.Count)
+                    ReportUpdateProgress(worker, scanned * 20 / Math.Max(1, manifest.files.Count), "Conferindo arquivos " + scanned + " de " + manifest.files.Count + "...");
             }
 
-            List<string> deletions = manifest.delete ?? new List<string>();
-            if (pending.Count == 0 && deletions.Count == 0)
+            cache.Save();
+            LauncherFileCache.Log(baseDirectory, "scan_ms=" + (elapsed.ElapsedMilliseconds - scanStart) + " files=" + scanned + " cached=" + cached + " hashed=" + hashed + " pending=" + pending.Count);
+            List<string> deletions = new List<string>();
+            foreach (string candidate in manifest.delete ?? new List<string>())
+                if (File.Exists(GetClientPath(ValidateRelativePath(candidate)))) deletions.Add(candidate);
+            if (!applyUpdates || (pending.Count == 0 && deletions.Count == 0))
+            {
+                LauncherFileCache.Log(baseDirectory, "total_ms=" + elapsed.ElapsedMilliseconds + " read_only=" + !applyUpdates);
                 return new UpdateResult { Updated = false, FileCount = 0 };
+            }
 
             string stageRoot = Path.Combine(baseDirectory, ".muzeus-update");
             string backupRoot = Path.Combine(baseDirectory, ".muzeus-backup");
@@ -507,7 +541,7 @@ namespace MuZeus.Launcher
                         throw new InvalidDataException("Falha ao validar " + relative + ".");
 
                     current++;
-                    ReportUpdateProgress(worker, (current * 80) / Math.Max(1, pending.Count),
+                    ReportUpdateProgress(worker, 20 + (current * 60) / Math.Max(1, pending.Count),
                         "Baixando atualizacao " + current + " de " + pending.Count + "...");
                 }
 
@@ -548,6 +582,7 @@ namespace MuZeus.Launcher
                 DeleteDirectoryIfPresent(backupRoot);
             }
 
+            LauncherFileCache.Log(baseDirectory, "total_ms=" + elapsed.ElapsedMilliseconds + " installed=" + pending.Count);
             ReportUpdateProgress(worker, 100, "Atualizacao concluida.");
             return new UpdateResult { Updated = true, FileCount = pending.Count + deletions.Count };
         }
@@ -615,8 +650,9 @@ namespace MuZeus.Launcher
 
         private static WebClient CreateWebClient()
         {
-            WebClient web = new WebClient();
-            web.Headers[HttpRequestHeader.UserAgent] = "MuZeus-Launcher/1.2";
+            WebClient web = new LauncherWebClient();
+            if (IniFile.ReadInt("Update", "UseSystemProxy", 0, Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Launcher.ini")) == 0) web.Proxy = null;
+            web.Headers[HttpRequestHeader.UserAgent] = "MuZeus-Launcher/1.3";
             return web;
         }
 

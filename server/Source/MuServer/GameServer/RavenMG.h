@@ -22,5 +22,6 @@ void Request(LPOBJ owner, int target, int skill=AttackSkill);
 void Impact(LPOBJ owner, int target, int skill=AttackSkill);
 void Release(LPOBJ owner, int target);
 int Damage(LPOBJ owner, int defense, int skill=AttackSkill);
+int HitRate(LPOBJ owner);
 bool Mix(LPOBJ owner);
 }

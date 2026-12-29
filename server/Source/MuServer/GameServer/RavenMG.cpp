@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "RavenMG.h"
 #include "RavenRules.h"
+#include "ScepterRules.h"
 #include "RavenLedger.h"
 #include "Attack.h"
 #include "ChaosBox.h"
@@ -106,8 +107,17 @@ bool Equipped(LPOBJ owner) {
 }
 int Damage(LPOBJ owner,int defense,int skill) {
     auto& state=Get(owner);
-    const int base=RavenRules::Damage(owner->Energy,owner->Level,state.progress.Level(),defense);
+    int base=RavenRules::Damage(owner->Energy,owner->Level,state.progress.Level(),0);
+    auto& weapon=owner->Inventory[0];
+    if(weapon.IsItem() && weapon.m_IsValidItem && weapon.m_Durability>0 && GET_ITEM_SECTION(weapon.m_Index)==2) {
+        const int bonus=int(ScepterRules::PetBonus(GET_ITEM_SUB(weapon.m_Index),weapon.m_Level)*weapon.m_CurrentDurabilityState);
+        base=ScepterRules::Apply(base,bonus);
+    }
+    base=std::max(1,base-std::max(0,defense)/2);
     return skill==LightSkill?RavenRules::LightRayDamage(base,state.currentRay):base;
+}
+int HitRate(LPOBJ owner) {
+    return RavenRules::HitRate(owner->Energy,owner->Level,Get(owner).progress.Level(),owner->Dexterity);
 }
 void Request(LPOBJ owner,int target,int skill) {
     if (!IsSkill(skill) || !Target(owner,target)) return;

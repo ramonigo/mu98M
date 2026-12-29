@@ -27,3 +27,18 @@ Mounted selection preview: raised40 units, bounded18-unit orbit with an8-second 
 ## Light rays and automatic attack update
 
 Light releases six server-assigned rays across up to six nearby valid monsters, repeating recipients if fewer exist. Each ray independently hits for35/37/39/41/43/45 percent of normal Raven damage, total240 percent on one surviving valid target before normal combat modifiers. Server rechecks equipment, walls, range, safe zones and spawn identity before each hit. Existing skill60 messages carry recipients without changing packet layout/version. Automatic attack now uses random draws and may repeat skills. Palm clearance reduced; mounted selection center moved30 units higher/farther while retaining the small orbit.
+
+## Balanceamento / Balance 2026-12-29
+
+Dano base / base damage: `(6 + floor(characterLevel/40) + floor(Energy/3)) * (100 + 2*(petLevel-1))/100`, character level capped400, pet1..50. Then the equipped valid right-hand scepter adds its pet percentage, followed by half monster defense and ordinary combat modifiers. Strength is excluded from pet damage and accuracy; Agility controls cadence and contributes to pet accuracy. Existing six light-ray weights remain unchanged. Saved XP/items are preserved.
+
+|Scepter|Pet +0|Magic +0|
+|---|---:|---:|
+|Battle Scepter|15%|5%|
+|Master Scepter|20%|7%|
+|Great Scepter|25%|10%|
+|Lord Scepter|30%|12%|
+|Great Lord Scepter|35%|15%|
+|Archangel Scepter|40%|18%|
+
+Pet bonus adds2 percentage points/item level; magic adds1. Broken/invalid weapons give no bonus; wear reduces it. Magic uses the best hand, not additive stacking. Native physical weapon damage is retained. Names follow the other English equipment names; interface remains Portuguese.

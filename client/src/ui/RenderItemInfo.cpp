@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "game/item/RavenVisual.h"
+#include "game/item/ScepterRules.h"
 #include "game/item/ItemGlow.h"
 #include "platform/GuardedOperation.h"
 #include "platform/IFileSystem.h"
@@ -503,6 +504,11 @@ static void RenderItemInfo_IDA(int sx, int sy, ITEM* ip, bool Sell)
             if (type >= 160 && type <= 192) { dmin /= 2; dmax /= 2; }
             RII_ADD(exc, 0, "%s: %d ~ %d", GlobalText[p->TwoHand + 40], dmin, dmax);
         }
+    }
+    if(type>=GetItemIndex(2,9) && type<=GetItemIndex(2,14)) {
+        const int sub=type-GetItemIndex(2,0);
+        RII_ADD(3,0,"Dano do Dark Raven: +%d%%",ScepterRules::PetBonus(sub,Level));
+        RII_ADD(3,0,"Dano magico: +%d%%",ScepterRules::MagicBonus(sub,Level));
     }
     if (ip->Defense)
         RII_ADD((type >= 224 && type < 384 && exc) ? 1 : 0, 0, GlobalText[65], ip->Defense);

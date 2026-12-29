@@ -42,9 +42,16 @@ inline bool Ready(std::uint32_t now, std::uint32_t next) {
     return next == 0 || static_cast<std::int32_t>(now-next) >= 0;
 }
 inline int Damage(int energy, int level, int petLevel, int defense) {
-    const std::int64_t power = 40 + std::max(0,level)*2LL +
-        std::max(0,energy)/6 + std::clamp(petLevel,1,PetMaxLevel)*20;
-    return static_cast<int>(std::clamp<std::int64_t>(power*120/100-std::max(0,defense)/2, 1LL, 1000000LL));
+    // Energy drives damage; pet progression multiplies it instead of adding a large flat floor.
+    const std::int64_t power=6+std::clamp(level,1,400)/40+std::max(0,energy)/3;
+    const int growth=100+2*(std::clamp(petLevel,1,PetMaxLevel)-1);
+    return static_cast<int>(std::clamp<std::int64_t>(power*growth/100-std::max(0,defense)/2,1LL,1000000LL));
+}
+// Independent of the owner's physical accuracy and Strength.
+inline int HitRate(int energy,int level,int petLevel,int agility) {
+    const std::int64_t rate=std::clamp(level,1,400)*5LL+std::max(0,energy)/5+
+        std::clamp(petLevel,1,PetMaxLevel)*10+std::max(0,agility)/5;
+    return int(std::clamp<std::int64_t>(rate,1,1000000));
 }
 inline bool Recipe(int spirit, int bless, int soul, int chaos, int creation, int other) {
     return spirit==1 && bless==2 && soul==2 && chaos==1 && creation==1 && other==0;

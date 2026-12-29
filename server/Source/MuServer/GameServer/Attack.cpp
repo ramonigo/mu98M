@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "RavenMG.h"
+#include "ScepterRules.h"
 #include "Attack.h"
 #include "MinotaurEvent.h"
 #include "Duel.h"
@@ -958,11 +959,11 @@ void CAttack::MissSend(LPOBJ lpObj, LPOBJ lpTarget, CSkill* lpSkill, int send, i
 
 bool CAttack::MissCheck(LPOBJ lpObj, LPOBJ lpTarget, CSkill* lpSkill, int send, int count, BYTE* miss)
 {
-	int AttackSuccessRate = lpObj->AttackSuccessRate;
+	int AttackSuccessRate = (lpSkill && RavenMG::IsSkill(lpSkill->m_index) && RavenMG::Equipped(lpObj))
+        ? RavenMG::HitRate(lpObj) : lpObj->AttackSuccessRate;
 
 	AttackSuccessRate = ((AttackSuccessRate < 0) ? 0 : AttackSuccessRate);
-
-	int DefenseSuccessRate = lpTarget->DefenseSuccessRate;
+int DefenseSuccessRate = lpTarget->DefenseSuccessRate;
 
 	DefenseSuccessRate = ((DefenseSuccessRate < 0) ? 0 : DefenseSuccessRate);
 
@@ -1342,6 +1343,11 @@ int CAttack::GetAttackDamageWizard(LPOBJ lpObj, LPOBJ lpTarget, CSkill* lpSkill,
 		}
 	}
 
+    for(CItem* weapon : {Right,Left}) {
+        if(weapon->IsItem() && weapon->m_IsValidItem && weapon->m_Durability>0 && GET_ITEM_SECTION(weapon->m_Index)==2)
+            rise=std::max(rise,int(ScepterRules::MagicBonus(GET_ITEM_SUB(weapon->m_Index),weapon->m_Level)*weapon->m_CurrentDurabilityState));
+    }
+
 	if (rise > 0)
 	{
 		DamageMin += (DamageMin * rise) / 100;
@@ -1476,6 +1482,11 @@ void CAttack::GetPreviewMagicDamage(LPOBJ lpObj, DWORD* DamageMin, DWORD* Damage
 			rise = leftRise;
 		}
 	}
+
+    for(CItem* weapon : {Right,Left}) {
+        if(weapon->IsItem() && weapon->m_IsValidItem && weapon->m_Durability>0 && GET_ITEM_SECTION(weapon->m_Index)==2)
+            rise=std::max(rise,int(ScepterRules::MagicBonus(GET_ITEM_SUB(weapon->m_Index),weapon->m_Level)*weapon->m_CurrentDurabilityState));
+    }
 
 	(*DamageRate) = rise;
 }

@@ -1,4 +1,5 @@
 #include "RavenRules.h"
+#include "ScepterRules.h"
 #include "RavenLedger.h"
 #include <filesystem>
 #include <fstream>
@@ -35,7 +36,17 @@ int main(){
  assert(Recipe(1,2,2,1,1,0));assert(!Recipe(0,2,2,1,1,0));assert(!Recipe(1,2,2,1,1,1));assert(!Recipe(2,2,2,1,1,0));
  assert(!Recipe(1,1,2,1,1,0));assert(!Recipe(1,2,1,1,1,0));assert(!Recipe(1,2,2,0,1,0));assert(!Recipe(1,2,2,1,0,0));
  for(int energy=0;energy<65000;energy+=11){assert(Damage(energy+11,400,0,200)>=Damage(energy,400,0,200));assert(Damage(energy,400,0,200)<=Damage(energy,400,1,200));}
- assert(Damage(1500,400,1,0)==1332);
+ assert(Damage(1500,400,1,0)==516);
+ assert(Damage(26,1,1,0)==14 && Damage(26,1,50,0)==27);
+ assert(Damage(32000,400,50,0)==21150);
+ assert(HitRate(26,1,1,26)==25);
+ assert(HitRate(32000,400,50,32000)>HitRate(26,1,1,26));
+ for(int sub=9;sub<=14;++sub) {
+   assert(ScepterRules::PetBonus(sub,0)>=15 && ScepterRules::PetBonus(sub,13)>ScepterRules::PetBonus(sub,0));
+   assert(ScepterRules::MagicBonus(sub,13)<ScepterRules::PetBonus(sub,13));
+ }
+ assert(ScepterRules::PetBonus(8,15)==0 && ScepterRules::MagicBonus(15,15)==0);
+ assert(ScepterRules::Apply(1000,15)==1150);
  assert(Damage(INT_MAX,INT_MAX,INT_MAX,0)==1000000);assert(Damage(-1,-1,-1,10000)==1);
  std::cout<<"PASS: range, cooldown including wrap, complete/invalid recipes, energy scaling, level scaling and damage limits.\n";
 }

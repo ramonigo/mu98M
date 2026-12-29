@@ -1,4 +1,5 @@
 #include "RavenRules.h"
+#include "SpeedReportRules.h"
 #include "ScepterRules.h"
 #include "RavenLedger.h"
 #include <filesystem>
@@ -8,6 +9,15 @@
 #include <iostream>
 int main(){
  using namespace RavenRules;
+ SpeedReportRules::History speeds;
+ assert(!speeds.Matches(56,56,10));speeds.Record(56,56,100);
+ assert(speeds.Matches(56,56,101) && speeds.Matches(56,56,2100));
+ assert(!speeds.Matches(56,56,2101) && !speeds.Matches(57,56,101) && !speeds.Matches(56,9,101));
+ speeds.Record(9,9,200);speeds.Record(49,49,300);assert(speeds.Matches(56,56,301));
+ speeds.Record(56,56,1000);assert(speeds.Matches(56,56,2900));
+ speeds=SpeedReportRules::History{};assert(!speeds.Matches(56,56,2900));
+ speeds.Record(56,56,0xfffffff0u);assert(speeds.Matches(56,56,20));
+ assert(!speeds.Matches(56,56,3000));speeds.Record(-1,-1,20);assert(!speeds.Matches(-1,-1,20));
  PetProgress pet;assert(pet.Level()==1);pet.Gain(1000);assert(pet.Level()==2);
  pet.experience=ExperienceForLevel(20);assert(pet.Level()==20);
  pet.experience=ExperienceForLevel(40);assert(pet.Level()==40);

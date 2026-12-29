@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Effect.h"
+#include "SpeedReportRules.h"
 #include "Item.h"
 #include "Skill.h"
 #include "GoldenArcher.h"
@@ -483,6 +484,7 @@ struct OBJECTSTRUCT
 	int MagicSpeed;
 	// Velocidades que vieron por última vez los demás jugadores (F3:FA); -1 =
 	// todavía no se mandaron.
+	SpeedReportRules::History SpeedReports;
 	int SentPhysiSpeed;
 	int SentMagicSpeed;
 	// % de vida que vieron por última vez los demás (F3:E2); -1 = ninguno.

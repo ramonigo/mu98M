@@ -2033,6 +2033,7 @@ void CSkillManager::CGMultiSkillAttackRecv(PMSG_MULTI_SKILL_ATTACK_RECV* lpMsg, 
 	if (lpObj->Type == OBJECT_USER && (lpObj->MultiSkillIndex == 0 || lpObj->MultiSkillIndex != lpSkill->m_index || lpObj->MultiSkillCount == 0 || (GetTickCount() - lpObj->MultiSkillTime) > MULTI_SKILL_HIT_WINDOW))
 	{
 		TRACE_REJECT(aIndex, 0x1D, -1, "skill %d: sin 0x1E previo, sin cupo o fuera de ventana (MultiSkillIndex=%d esperado=%d cupo=%d hace=%lu ms)", lpSkill->m_skill, lpObj->MultiSkillIndex, lpSkill->m_index, lpObj->MultiSkillCount, (unsigned long)(GetTickCount() - lpObj->MultiSkillTime));
+		gLog.Output(LOG_GENERAL,"[SkillReject][%s] requested=%d expected=%d remaining=%d age=%u",lpObj->Name,lpSkill->m_skill,lpObj->MultiSkillIndex,lpObj->MultiSkillCount,GetTickCount()-lpObj->MultiSkillTime);
 		GCRejectSend(aIndex, 0x1D, REJECT_SKILL_SEQUENCE);
 		return;
 	}

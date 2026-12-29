@@ -429,6 +429,7 @@ void gObjCharZeroSet(int aIndex)
 
 	lpObj->DrinkSpeed = 0;
 
+	lpObj->SpeedReports = SpeedReportRules::History{};
 	lpObj->SentPhysiSpeed = -1;
 
 	lpObj->SentMagicSpeed = -1;

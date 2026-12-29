@@ -906,7 +906,10 @@ void CGLiveClientRecv(PMSG_LIVE_CLIENT_RECV* lpMsg, int aIndex)
 		return;
 	}
 
-	if (lpObj->Connected == OBJECT_ONLINE && gServerInfo.m_CheckSpeedHack != 0 && lpObj->PhysiSpeed > 0 && lpMsg->PhysiSpeed > lpObj->PhysiSpeed && abs((int)(lpObj->PhysiSpeed - lpMsg->PhysiSpeed)) > gServerInfo.m_CheckSpeedHackTolerance)
+    const bool previousSpeedReport=lpObj->SpeedReports.Matches(lpMsg->PhysiSpeed,lpMsg->MagicSpeed,GetTickCount());
+    if(previousSpeedReport && (lpMsg->PhysiSpeed!=lpObj->PhysiSpeed || lpMsg->MagicSpeed!=lpObj->MagicSpeed))
+        gLog.Output(LOG_GENERAL,"[SpeedSync][%s] in-flight report [%u,%u], current [%d,%d]",lpObj->Name,lpMsg->PhysiSpeed,lpMsg->MagicSpeed,lpObj->PhysiSpeed,lpObj->MagicSpeed);
+	if (!previousSpeedReport && lpObj->Connected == OBJECT_ONLINE && gServerInfo.m_CheckSpeedHack != 0 && lpObj->PhysiSpeed > 0 && lpMsg->PhysiSpeed > lpObj->PhysiSpeed && abs((int)(lpObj->PhysiSpeed - lpMsg->PhysiSpeed)) > gServerInfo.m_CheckSpeedHackTolerance)
 	{
 		gLog.Output(LOG_HACK, "[%s][%s] Client Speed Hack Detected [%d][%d]", lpObj->Account, lpObj->Name, lpObj->PhysiSpeed, lpMsg->PhysiSpeed);
 
@@ -915,7 +918,7 @@ void CGLiveClientRecv(PMSG_LIVE_CLIENT_RECV* lpMsg, int aIndex)
 		return;
 	}
 
-	if (lpObj->Connected == OBJECT_ONLINE && gServerInfo.m_CheckSpeedHack != 0 && lpObj->MagicSpeed > 0 && lpMsg->MagicSpeed > lpObj->MagicSpeed && abs((int)(lpObj->MagicSpeed - lpMsg->MagicSpeed)) > gServerInfo.m_CheckSpeedHackTolerance)
+	if (!previousSpeedReport && lpObj->Connected == OBJECT_ONLINE && gServerInfo.m_CheckSpeedHack != 0 && lpObj->MagicSpeed > 0 && lpMsg->MagicSpeed > lpObj->MagicSpeed && abs((int)(lpObj->MagicSpeed - lpMsg->MagicSpeed)) > gServerInfo.m_CheckSpeedHackTolerance)
 	{
 		gLog.Output(LOG_HACK, "[%s][%s] Client Speed Hack Detected [%d][%d]", lpObj->Account, lpObj->Name, lpObj->MagicSpeed, lpMsg->MagicSpeed);
 
@@ -2694,6 +2697,8 @@ void GCPlayerSpeedSend(LPOBJ lpObj)
 		return;
 	}
 
+	// Keep only exact server-issued previous pairs while attribute packets are in flight.
+	lpObj->SpeedReports.Record(lpObj->SentPhysiSpeed,lpObj->SentMagicSpeed,GetTickCount());
 	lpObj->SentPhysiSpeed = lpObj->PhysiSpeed;
 
 	lpObj->SentMagicSpeed = lpObj->MagicSpeed;
@@ -2720,6 +2725,12 @@ void GCRejectSend(int aIndex, BYTE head, BYTE reason)
 		return;
 	}
 
+    static DWORD lastSkillReject[MAX_OBJECT]{};
+    const DWORD now=GetTickCount();
+    if(reason>=REJECT_SKILL_STATE && reason<=REJECT_SKILL_NO_ARROWS && (!lastSkillReject[aIndex] || now-lastSkillReject[aIndex]>=1000)) {
+        lastSkillReject[aIndex]=now;
+        gLog.Output(LOG_GENERAL,"[SkillReject][%s] opcode=%02X reason=%u multi=%d slots=%d weapons=%d,%d",gObj[aIndex].Name,head,reason,gObj[aIndex].MultiSkillIndex,gObj[aIndex].MultiSkillCount,gObj[aIndex].Inventory[0].m_Index,gObj[aIndex].Inventory[1].m_Index);
+    }
 	PMSG_REJECT_SEND pMsg;
 
 	pMsg.header.set(0xF3, 0xFB, sizeof(pMsg));

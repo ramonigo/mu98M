@@ -20,3 +20,5 @@ Servidor C++ x64, main Windows/Linux/web, launcher C#, site, loja e painel. / C+
 Áudio não redistribuído; importe sua cópia autorizada se necessário. / Audio is not redistributed; import your own authorized copy if needed.
 
 [Contribuir / Contribute](CONTRIBUTING.md) · [Origem / Upstream](UPSTREAM.md) · [Licença](LICENSE)
+
+**Pacotes prontos / Ready downloads:** [Releases](https://github.com/ramonigo/mu98M/releases) - [PT-BR](docs/READY.pt-BR.md) | [EN](docs/READY.en.md). Linux AMD64, Windows x64 e web; sem ARM64.

@@ -226,11 +226,11 @@ done
 
 # Hard: PvP ativo, mais XP e monstros mais resistentes/perigosos.
 set_config_value "$HARD_COMMON" NonPK 0
-set_config_value "$HARD_COMMON" MonsterLifeRate 180
-set_config_value "$HARD_COMMON" MonsterDamageRate 150
-set_config_value "$HARD_COMMON" MonsterDefenseRate 150
+set_config_value "$HARD_COMMON" MonsterLifeRate 300
+set_config_value "$HARD_COMMON" MonsterDamageRate 250
+set_config_value "$HARD_COMMON" MonsterDefenseRate 225
 for level in 0 1 2 3; do
-  set_config_value "$HARD_COMMON" "AddExperienceRate_AL${level}" 500
+  set_config_value "$HARD_COMMON" "AddExperienceRate_AL${level}" 550
   set_config_value "$HARD_COMMON" "AddEventExperienceRate_AL${level}" 500
 done
 

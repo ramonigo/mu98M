@@ -19,7 +19,6 @@ end
 
 2
 //Index	DropRate
-0	10000
 end
 
 3

@@ -12,6 +12,8 @@
 #include "render/InventoryPoseTable.h"
 #include "platform/ITimer.h"
 #include <array>
+#include <unordered_map>
+#include <limits>
 #include "assets/data/ContentCatalog.h"
 #include "globals.h"
 #include "functions.h"
@@ -148,8 +150,8 @@ void __cdecl BMD__RenderMeshTranslate(void *model, char a, int b, float frame, i
 // Dibuja un item 3D en las grillas: inventario, equipo, tienda, baúl, trade y
 // Chaos. Fija los ángulos compartidos, arma un OBJECT en la pila y llama a
 // BMD_Animation + RenderPartObject.
-void __cdecl RenderObjectScreen(int Type, unsigned int ItemLevel, unsigned char Option1,
-                          unsigned char ExtOption, float* Target, int Select, char PickUp)
+void __cdecl RenderObjectScreenFitted(int Type, unsigned int ItemLevel, unsigned char Option1,
+                          unsigned char ExtOption, float* Target, int Select, char PickUp, float fitWidth, float fitHeight)
 {
     // 0.97.20: un modelo dinámico del catálogo (agregado >= 512) toma la pose,
     // escala y altura del vanilla que imita; se dibuja con su propio modelo.
@@ -201,6 +203,7 @@ void __cdecl RenderObjectScreen(int Type, unsigned int ItemLevel, unsigned char 
         angle[2] = 0.0f;
     }
 
+    const bool fittedArmorPreview = fitWidth > 0.0f && fitHeight > 0.0f;
     if (Select == 1)
         angle[1] = (float)WorldTime * 0.45f;
 
@@ -211,7 +214,8 @@ void __cdecl RenderObjectScreen(int Type, unsigned int ItemLevel, unsigned char 
     _DAT_07ea9534 = angle[2];
 
     short modelType = (short)drawType;
-    if (drawType == Type && modelType >= MODEL_HELM && modelType < MODEL_WING_ELF) {
+    if ((!fittedArmorPreview || GetItemSection(gContentCatalog.GetModelItemType(drawType)) != 8) &&
+        drawType == Type && modelType >= MODEL_HELM && modelType < MODEL_WING_ELF) {
         modelType = 390;
     } else if (modelType == 860) {
         if (level == 0) modelType = 947;
@@ -234,6 +238,69 @@ void __cdecl RenderObjectScreen(int Type, unsigned int ItemLevel, unsigned char 
     BMD_Animation(model, reinterpret_cast<float*>(&DAT_06970a9c), 0.0f, 0, 0,
                  (unsigned int*)renderAngle, headAngle, '\0', '\0');
 
+    // Fit only the imported armor previews; worn/world geometry is untouched.
+    if (fittedArmorPreview) {
+        // Keep one scale for the whole turn, but center the current silhouette.
+        // Fitting each frame separately made the preview pulse on hover.
+        static std::unordered_map<int, std::array<float, 2>> turnSizeCache;
+        auto measure = [&]() {
+            std::array<float, 4> bounds = {1.0e20f, 1.0e20f, -1.0e20f, -1.0e20f};
+            const BMD* drawn = AsModel(Models + drawType * BMD_STRIDE);
+            const auto* meshes = reinterpret_cast<const ClothModelMesh*>(drawn->Meshs);
+            const float* matrices = reinterpret_cast<const float*>(&DAT_06970a9c);
+            for (int mesh = 0; mesh < drawn->NumMeshs; ++mesh) {
+                const int texture = drawn->IndexTexture[meshes[mesh].TextureIndex];
+                const char* name = reinterpret_cast<const char*>(drawn->Textures) + mesh * 32;
+                if (texture == 300 || texture == 301 ||
+                    std::strncmp(name, "hide", 4) == 0 || std::strncmp(name, "level_man", 9) == 0) continue;
+                const auto* vertices = reinterpret_cast<const ModelRuntimeVertex*>(meshes[mesh].Vertices);
+                for (int v = 0; v < meshes[mesh].VertexCount; ++v) {
+                    const auto& vertex = vertices[v];
+                    if (vertex.Bone < 0 || vertex.Bone >= AsModel(model)->NumBones) continue;
+                    const float* m = matrices + vertex.Bone * 12;
+                    const float x = m[0]*vertex.Position[0]+m[1]*vertex.Position[1]+m[2]*vertex.Position[2]+m[3];
+                    const float y = m[4]*vertex.Position[0]+m[5]*vertex.Position[1]+m[6]*vertex.Position[2]+m[7];
+                    bounds[0] = (std::min)(bounds[0], x); bounds[1] = (std::min)(bounds[1], y);
+                    bounds[2] = (std::max)(bounds[2], x); bounds[3] = (std::max)(bounds[3], y);
+                }
+            }
+            return bounds;
+        };
+        auto cached = turnSizeCache.find(drawType);
+        if (cached == turnSizeCache.end()) {
+            std::array<float, 2> size = {0.0f, 0.0f};
+            const float currentYaw = renderAngle[1];
+            for (int yaw = 0; yaw < 360; yaw += 10) {
+                renderAngle[1] = static_cast<float>(yaw);
+                BMD_Animation(model, reinterpret_cast<float*>(&DAT_06970a9c), 0.0f, 0, 0,
+                              (unsigned int*)renderAngle, headAngle, '\0', '\0');
+                const auto b = measure();
+                size[0] = (std::max)(size[0], b[2] - b[0]);
+                size[1] = (std::max)(size[1], b[3] - b[1]);
+            }
+            renderAngle[1] = currentYaw;
+            BMD_Animation(model, reinterpret_cast<float*>(&DAT_06970a9c), 0.0f, 0, 0,
+                          (unsigned int*)renderAngle, headAngle, '\0', '\0');
+            cached = turnSizeCache.emplace(drawType, size).first;
+        }
+        const auto bounds = measure();
+        if (bounds[2] > bounds[0] && bounds[3] > bounds[1]) {
+            const auto& size = cached->second;
+            const int item = gContentCatalog.GetModelItemType(drawType);
+            const int section = GetItemSection(item), index = GetItemSub(item);
+            // Keep the other pieces at their previous size. Only Sylphid's
+            // oversized helmet shrinks; breastplates fill their own rectangle.
+            float fill = section == 7 && index == 38 ? 0.52f :
+                section == 8 ? 0.98f : 0.90f;
+            if (section == 8 && (index == 29 || index == 32)) fill = 1.18f;
+            if ((index == 30 || index == 35) && section != 10) fill = 1.08f;
+            scale = fill * (std::min)(fitWidth/size[0], fitHeight/size[1]);
+            position[0] -= (bounds[0]+bounds[2])*0.5f*scale;
+            position[1] -= (bounds[1]+bounds[3])*0.5f*scale;
+            if (section == 8 && (index == 30 || index == 35)) position[1] -= fitHeight * 0.08f;
+        }
+    }
+
     char object[0x200] = {};
     *(short*)(object + 2) = (short)drawType;
     ItemObjectAttributeForRender(AsObject(object));
@@ -255,4 +322,11 @@ void __cdecl RenderObjectScreen(int Type, unsigned int ItemLevel, unsigned char 
                  '\x01', 1, '\x01', 0, 2);
     // DESVIACION: efectos del catálogo con on = "inventory".
     gContentCatalog.RunInventoryEffects(drawType, (void*)(Models + (int)drawType * BMD_STRIDE), scale);
+}
+
+// Preserve the existing renderer entry point for callers without a cell rectangle.
+void __cdecl RenderObjectScreen(int Type, unsigned int level, unsigned char option,
+    unsigned char ext, float* target, int selected, char pickup)
+{
+    RenderObjectScreenFitted(Type, level, option, ext, target, selected, pickup, 0.0f, 0.0f);
 }

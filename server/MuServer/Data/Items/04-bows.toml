@@ -105,3 +105,17 @@ glow = [127, 127, 204]
 [018]
 glow = [191, 165, 127]
 
+[033]
+model = { folder = "Item/04-bows/020/", name = "Bow20" }
+bow = "bow"
+glow = [180, 160, 110]
+
+[034]
+model = { folder = "Item/04-bows/021/", name = "HDK_Bow" }
+bow = "bow"
+glow = [180, 160, 110]
+
+[035]
+model = { folder = "Item/04-bows/022/", name = "CW_Bow" }
+bow = "bow"
+glow = [180, 160, 110]

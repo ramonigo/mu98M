@@ -94,3 +94,8 @@ blendMesh = 0
 movement = { height = 20, period = 4000, radius = 50, type = "orbit" }
 scale = 1
 
+[052]
+model = { name = "condolstone" }
+
+[053]
+model = { name = "condolwing" }

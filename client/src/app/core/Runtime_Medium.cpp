@@ -12,6 +12,7 @@
 //   - IAT thunk landing pads
 
 #include "stdafx.h"
+#include "ui/DevinQuestUI.h"
 #include "game/item/RavenVisual.h"
 #include "ui/BuffBar.h"
 #include "assets/model/SmdImport.h"
@@ -259,6 +260,7 @@ void __fastcall CSQuest__ShowQuestNpcWindow(void *This, int /*edx*/, int index) 
     InventoryOpened = 0;
     CharacterOpened = 0;
     *(quest + 0x1c87f) = 1;
+    if (DevinQuestUI::Is(This)) { DevinQuestUI::Open(This); return; }
     CSQuest__CheckQuestState(This, 0xff);
     CSQuest__ShowDialogText((int)*(short *)(quest + 0x1c880), 0);
 }

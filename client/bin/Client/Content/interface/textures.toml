@@ -27,7 +27,7 @@
 233 = ["Interface/Menu04.tga", "nearest", "clamp"]
 # DESVIACION (Fase 4, pantalla ancha; DLL CWideScreen WDecorOld): cabezas de dragón
 # que reemplazan a las de Menu04 en las esquinas de la barra.
-1520 = ["Interface/WDecorOld.tga", "nearest", "clamp"]
+1359 = ["Interface/WDecorOld.tga", "nearest", "clamp"]
 234 = ["Interface/Menu_Red.jpg", "nearest", "clamp"]
 235 = ["Interface/Menu_Blue.jpg", "nearest", "clamp"]
 236 = ["Interface/Menu_Party.jpg", "nearest", "clamp"]

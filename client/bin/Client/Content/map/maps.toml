@@ -410,3 +410,13 @@ texture = [185, "Object12/"]
 
 [[map.11.load]]   # Blood Castle 1
 jpg = ["Effect/clouds.jpg", 1268, "clamp"]
+
+[map.26]
+name="Barracas de Balgass"
+object_folder=27
+auto_attack=true
+
+[map.27]
+name="Refugio de Balgass"
+object_folder=28
+auto_attack=true

@@ -51,6 +51,8 @@ void __cdecl CheckGate(void)
     const WORD& level = *(WORD*)((BYTE*)CharacterAttribute + 14);
 
     for (int gateIndex = 0; gateIndex < 100; ++gateIndex) {
+        // Barracks/Refuge door is activated by clicking its mesh.
+        if (gMapManager.GetCurrentMap() == 26 && gateIndex == 83) continue;
         const BYTE* const gate = gates + gateIndex * 9; // IDA: GateAttribute + 9*i
         if (gate[0] != 1 || gate[1] != (BYTE)gMapManager.GetCurrentMap())
             continue;

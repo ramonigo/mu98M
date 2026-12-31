@@ -1987,6 +1987,15 @@ BOOL gObjMoveGate(int aIndex, int gate)
 		goto ERROR_JUMP;
 	}
 
+    // Refuge is reached through the Barracks door, after accepting Devin's final stage.
+    if (map == 27) {
+        const int questState = gQuest.GetQuestState(lpObj, 6);
+        if (lpObj->Map != 26 || lpObj->Level < 380 || (questState != QUEST_ACCEPT && questState != QUEST_FINISH)) {
+            gNotice.GCNoticeSend(aIndex, 1, u8"[Devin] Aceite a etapa final da miss\u00e3o para atravessar esta porta.");
+            goto ERROR_JUMP;
+        }
+    }
+
 	// Gate travel follows the same rule as /move: only the two vanilla mounts
 	// are forbidden. Fenrir reuses Dinorant behavior but keeps its own index.
 	if (map == MAP_ATLANS &&

@@ -12,6 +12,7 @@
 # mueve el monstruo desde su lugar (0 si no se mueve).
 
 area = [
+ {monster=136, box=[170,195,170,195], count=1, dis=2},
   { monster = 57, box = [132, 154, 132, 154], count = 1, dis = 5 },
   { monster = 61, box = [101, 217, 101, 217], count = 1, dis = 5 },
   { monster = 60, box = [161, 130, 161, 130], count = 1, dis = 5 },

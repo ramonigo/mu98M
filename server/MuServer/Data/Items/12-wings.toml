@@ -21,3 +21,22 @@ value = [
 	{ buy = 810000 },
 ]
 
+# Asa da Tempestade - classes atuais do MuZeus
+[036]
+model = { name = "wing08" }
+wing = { defense = 3, inc_damage = [139, 2], dec_damage = [61, -2] }
+
+# Asa do Eterno - classes atuais do MuZeus
+[037]
+model = { name = "wing09" }
+wing = { defense = 3, inc_damage = [139, 2], dec_damage = [61, -2] }
+
+# Asa da Ilusao - classes atuais do MuZeus
+[038]
+model = { name = "wing10" }
+wing = { defense = 3, inc_damage = [139, 2], dec_damage = [61, -2] }
+
+# Asa da Ruina - classes atuais do MuZeus
+[039]
+model = { name = "wing11" }
+wing = { defense = 3, inc_damage = [139, 2], dec_damage = [61, -2] }

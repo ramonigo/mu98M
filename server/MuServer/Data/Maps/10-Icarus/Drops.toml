@@ -14,4 +14,6 @@
 
 drop = [
   { item = [13, 14], options = { level = 1, skill = 3, luck = 5, add = 1, exc = 0 }, monster_level = [25, 150], rate = 1000 }, # Loch's Feather
+
+  { item = [13, 53], monster_level = [80, 150], rate = 10000 }, # Condor: asa 3
 ]

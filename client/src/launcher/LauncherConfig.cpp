@@ -15,10 +15,10 @@
 #define MU_LAUNCHER_TITLE "Mu Linux"
 #endif
 #ifndef MU_BASE_REPO
-#define MU_BASE_REPO "ramonigo/mu98M"
+#define MU_BASE_REPO "EmanuelCatania/Mu-Linux"
 #endif
 #ifndef MU_BASE_TAG
-#define MU_BASE_TAG "v0.98M"
+#define MU_BASE_TAG MU_RELEASE
 #endif
 #ifndef MU_BASE_KEY
 // Clave pública con la que el workflow "Client channels" firma la base, la

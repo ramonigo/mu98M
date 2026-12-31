@@ -166,3 +166,14 @@ value = [
 	{ buy = 9000 },
 ]
 
+[065]
+model = { name = "deathbeamstone" }
+inventory = { position = [0, 0.05], rotation = [270, 0, 0], scale = 0.003 }
+
+[066]
+model = { name = "hellhorn" }
+inventory = { position = [0, 0.11], rotation = [270, 0, 0], scale = 0.0035 }
+
+[067]
+model = { name = "phoenixfeather" }
+inventory = { position = [0, 0.11], rotation = [270, 0, 0], scale = 0.0035 }

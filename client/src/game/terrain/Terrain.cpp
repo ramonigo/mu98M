@@ -390,6 +390,9 @@
 //   Game_RenderTick        @ 0x00525A00  (llama Terrain_Render)
 
 #include "stdafx.h"
+#include "game/terrain/TerrainHeight24.h"
+extern "C" void DbgLogPublic(const char*);
+#include <vector>
 #include "render/BufferedDraw.h"
 #include "render/Texture/ImageCodec.h"
 #include "platform/IWindow.h"
@@ -530,6 +533,22 @@ uint __cdecl OpenTerrainHeight(char *filename)
     if (DAT_0055a7c4 != '\0') {
         fseek(fp, 4, SEEK_SET);  // skip 4-byte ozb header
     }
+    const long bmpStart=ftell(fp);
+    unsigned char probe[54]{};
+    const size_t probeSize=fread(probe,1,sizeof(probe),fp);
+    if(probeSize==sizeof(probe) && TerrainHeight24::U16(probe+28)==24) {
+        fseek(fp,0,SEEK_END);const long length=ftell(fp)-bmpStart;
+        if(length>=54 && length<=1024*1024) {
+            std::vector<unsigned char> bmp(static_cast<size_t>(length));
+            fseek(fp,bmpStart,SEEK_SET);
+            const bool ok=fread(bmp.data(),1,bmp.size(),fp)==bmp.size() && TerrainHeight24::Decode(bmp.data(),bmp.size(),BackTerrainHeight);
+            fclose(fp);
+            if(!ok)DbgLogPublic("TerrainHeight24: invalid extended BMP");
+            return ok?1:0;
+        }
+        fclose(fp);return 0;
+    }
+    fseek(fp,bmpStart,SEEK_SET); // legacy 8-bit loader stays byte-for-byte unchanged
     unsigned char *Buffer = (unsigned char*)operator_new(66616);
     // Un archivo corto deja el resto en cero en vez de memoria sin inicializar.
     const size_t got = fread(Buffer, 1, 66616, fp);

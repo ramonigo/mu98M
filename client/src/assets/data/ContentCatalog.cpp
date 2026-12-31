@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "game/entity/ClassEvolution.h"
 #include "platform/UserPath.h"
 #include "platform/ContentLayers.h"
 #include "assets/model/ModelTypes.h"
@@ -34,6 +35,7 @@ extern "C" void DbgLogPublic(const char* msg);
 CContentCatalog gContentCatalog;
 
 namespace {
+int s_ThirdBodyModels[4][5] = {};
 constexpr int MAX_CATALOG_MONSTER = 512;
 constexpr int MAX_CATALOG_MAP = 64;
 
@@ -1247,6 +1249,18 @@ void CContentCatalog::Publish()
         }
     }
 
+    // Load bare third-class parts before rendering can retain model pointers.
+    static const char* thirdParts[5] = {"Helm", "Armor", "Pant", "Glove", "Boot"};
+    static const int thirdFile[4] = {1, 2, 3, 4}; // SM, BK, elf, MG
+    for (int klass = 0; klass < 4; ++klass) for (int part = 0; part < 5; ++part) {
+        char name[40]; Platform::TextFormat(name, "%sClass3%02d", thirdParts[part], thirdFile[klass]);
+        s_ThirdBodyModels[klass][part] = LoadModel("Player\\ThirdClass\\", name, -1);
+        if (part == 0 && s_ThirdBodyModels[klass][part] > 0) {
+            const BMD* head = AsModel(Models) + s_ThirdBodyModels[klass][part];
+            Log("ThirdBody: class=%d head=%d texture=%d name=%s", klass, s_ThirdBodyModels[klass][part], head->IndexTexture[0], (const char*)head->Textures);
+        }
+    }
+
     memset(s_Fog, 0, sizeof(s_Fog));
     const int fogSize = s_PendingFog.recordSize;
     for (size_t off = 0; fogSize > 0 && off + fogSize <= s_PendingFog.records.size(); off += fogSize) {
@@ -1456,7 +1470,8 @@ int CContentCatalog::LoadModel(const char* folder, const char* name, int fixedSl
     if (m_NextTexture + 32 <= BITMAP_CATALOG_LIMIT) {
         TextureBegin = BITMAP_MAX_VANILLA;
         TextureCurrent = m_NextTexture;
-        OpenTexture(slot, sub, 0x2600, '\x01');
+        const int filter = std::strstr(sub, "ThirdClass") ? 0x2601 : 0x2600;
+        OpenTexture(slot, sub, filter, '\x01');
         m_NextTexture = (int)TextureCurrent;
     } else {
         Log("ContentCatalog: sin espacio de texturas para %s%s", sub, name);
@@ -1856,4 +1871,12 @@ const Proto::CATALOG_TOOLTIP* CContentCatalog::GetTooltipLine(int itemType, int 
     std::map<int, std::vector<Proto::CATALOG_TOOLTIP>>::const_iterator it = s_Tooltips.find(itemType);
     if (it == s_Tooltips.end() || index < 0 || index >= (int)it->second.size()) return nullptr;
     return &it->second[index];
+}
+
+int CContentCatalog::ThirdBodyModel(int klass, int fallbackModel) const {
+    if (!ClassEvolution::Third(klass) || (klass & 7) >= 4) return fallbackModel;
+    const int offset = fallbackModel - 912 - ClassEvolution::ModelIndex(klass);
+    if (offset < 0 || offset > 28 || offset % 7 != 0) return fallbackModel;
+    const int model = s_ThirdBodyModels[klass & 7][offset / 7];
+    return model > 0 ? model : fallbackModel;
 }

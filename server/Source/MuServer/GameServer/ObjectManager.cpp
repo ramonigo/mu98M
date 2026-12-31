@@ -2718,7 +2718,7 @@ bool CObjectManager::CharacterInfoSet(BYTE* aRecv, int aIndex)
 		return 0;
 	}
 
-	if (lpMsg->Class != DB_CLASS_DW && lpMsg->Class != DB_CLASS_SM && lpMsg->Class != DB_CLASS_DK && lpMsg->Class != DB_CLASS_BK && lpMsg->Class != DB_CLASS_FE && lpMsg->Class != DB_CLASS_ME && lpMsg->Class != DB_CLASS_MG)
+	if (lpMsg->Class != DB_CLASS_DW && lpMsg->Class != DB_CLASS_SM && lpMsg->Class != DB_CLASS_DK && lpMsg->Class != DB_CLASS_BK && lpMsg->Class != DB_CLASS_FE && lpMsg->Class != DB_CLASS_ME && lpMsg->Class != DB_CLASS_MG && lpMsg->Class != DB_CLASS_GM && lpMsg->Class != DB_CLASS_BM && lpMsg->Class != DB_CLASS_HE && lpMsg->Class != DB_CLASS_DM)
 	{
 		return 0;
 	}

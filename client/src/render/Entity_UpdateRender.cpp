@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "game/entity/ClassEvolution.h"
 #include "render/Gfx.h"
 #include "platform/ITimer.h"
 #include "assets/data/ContentCatalog.h"
@@ -517,9 +518,10 @@ void* __cdecl RenderCharacter(void *param_1_, void *param_2_, void *param_3)
                 // login demo characters render as DW (class=0). Fixed to 0x1bc.
                 // 0.97.20: modelo propio de la pieza (catálogo).
                 iVar9 = gContentCatalog.EntityDrawModel(param_1, iVar9);
+                iVar9 = gContentCatalog.ThirdBodyModel(AsCharacter(param_1)->Class, iVar9);
                 BYTE bClassByte = *(BYTE *)&((CHARACTER*)(uintptr_t)(param_1))->Class;
                 *(BYTE *)(Models + iVar9 * BMD_STRIDE + 0x98 + BMD_FIELD_SHIFT) =
-                    (BYTE)(((bClassByte & 7) << 1) | (bClassByte >> 3));
+                    (BYTE)(((bClassByte & 7) << 1) | ClassEvolution::VisualTier(bClassByte));
                 {
                     BYTE rawLvl = piVar16->Level;
                     BYTE rawOpt = piVar16->Option1;

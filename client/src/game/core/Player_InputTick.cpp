@@ -2,6 +2,7 @@
 #include "stdafx.h"
 #include "game/item/RavenVisual.h"
 #include "ui/SkinWindow.h"
+#include "ui/ChatListBox.h"
 #include "ui/EmojiPicker.h"
 #include "ui/EmoteMenu.h"
 #include "game/entity/EntityName.h"
@@ -1550,6 +1551,23 @@ void __cdecl Player_ProcessInput(void)
             const int nOper = (int)(sizeof(DAT_083a2370) / 0xc);
             const intptr_t tgtEntityPtr = (iSrc >= 0 && iSrc < nOper)
                                    ? g_OperateObjects[iSrc] : 0;
+
+            if (gMapManager.GetCurrentMap() == 26 && tgtEntityPtr != 0
+                && AsObject(tgtEntityPtr)->Type == 21) {
+                if (bClickEdge && !Teleport && LoadingWorld == 0 && !DAT_07e11dc4) {
+                    const int dx = AsCharacter(ent)->PositionX - 120;
+                    const int dy = AsCharacter(ent)->PositionY - 167;
+                    if (dx * dx + dy * dy <= 64) {
+                        const BYTE packet[6] = {0xC1, 0x06, 0x1C, 83, 0, 0};
+                        g_TeleportRequestTick = Platform::GetTimer().Ticks();
+                        gNetwork.Send(packet, sizeof(packet));
+                        DAT_07e11dc4 = 1;
+                    } else {
+                        UIChatLogWindow_AddText("", "Aproxime-se da porta para entrar no Refugio.", 2);
+                    }
+                }
+                goto end_tick_inc;
+            }
 
             if (mountOk && tgtEntityPtr != 0) {
                 // TargetX/TargetY salen de la POSICION DEL OBJETO, no del tile bajo el

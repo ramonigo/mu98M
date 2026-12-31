@@ -586,3 +586,63 @@ rate = 60
 money = 1000000
 ingredients = [{ item = [13, 42] }, { item = [14, 13], count = 2 }, { item = [14, 14], count = 2 }, { item = [12, 15] }, { item = [14, 22] }]
 result = { item = [13, 41], level = 0 }
+
+[[recipe]]
+id = 60
+name = { Eng = "Asa da Tempestade", Spn = "Asa da Tempestade", Por = "Asa da Tempestade" }
+help = ["Asa 2 +9, Pena e Chama de Condor", "3 Bless + 3 Soul", "Chaos, Creation e 100.000.000 Zen"]
+rate = 40
+money = 100000000
+ingredients = [
+ { item = [12, 5], level = [9, 15] },
+ { item = [13, 53] }, { item = [13, 52] },
+ { item = [14, 13], count = 3 },
+ { item = [14, 14], count = 3 },
+ { item = [12, 15] }, { item = [14, 22] },
+]
+result = { item = [12, 36], level = 0 }
+
+[[recipe]]
+id = 61
+name = { Eng = "Asa do Eterno", Spn = "Asa do Eterno", Por = "Asa do Eterno" }
+help = ["Asa 2 +9, Pena e Chama de Condor", "3 Bless + 3 Soul", "Chaos, Creation e 100.000.000 Zen"]
+rate = 40
+money = 100000000
+ingredients = [
+ { item = [12, 4], level = [9, 15] },
+ { item = [13, 53] }, { item = [13, 52] },
+ { item = [14, 13], count = 3 },
+ { item = [14, 14], count = 3 },
+ { item = [12, 15] }, { item = [14, 22] },
+]
+result = { item = [12, 37], level = 0 }
+
+[[recipe]]
+id = 62
+name = { Eng = "Asa da Ilusao", Spn = "Asa da Ilusao", Por = "Asa da Ilusao" }
+help = ["Asa 2 +9, Pena e Chama de Condor", "3 Bless + 3 Soul", "Chaos, Creation e 100.000.000 Zen"]
+rate = 40
+money = 100000000
+ingredients = [
+ { item = [12, 3], level = [9, 15] },
+ { item = [13, 53] }, { item = [13, 52] },
+ { item = [14, 13], count = 3 },
+ { item = [14, 14], count = 3 },
+ { item = [12, 15] }, { item = [14, 22] },
+]
+result = { item = [12, 38], level = 0 }
+
+[[recipe]]
+id = 63
+name = { Eng = "Asa da Ruina", Spn = "Asa da Ruina", Por = "Asa da Ruina" }
+help = ["Asa 2 +9, Pena e Chama de Condor", "3 Bless + 3 Soul", "Chaos, Creation e 100.000.000 Zen"]
+rate = 40
+money = 100000000
+ingredients = [
+ { item = [12, 6], level = [9, 15] },
+ { item = [13, 53] }, { item = [13, 52] },
+ { item = [14, 13], count = 3 },
+ { item = [14, 14], count = 3 },
+ { item = [12, 15] }, { item = [14, 22] },
+]
+result = { item = [12, 39], level = 0 }

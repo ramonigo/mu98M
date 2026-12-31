@@ -19,6 +19,10 @@ enum eDBClassNumber
 	DB_CLASS_FE = 32,
 	DB_CLASS_ME = 33,
 	DB_CLASS_MG = 48,
+	DB_CLASS_GM = 2,
+	DB_CLASS_BM = 18,
+	DB_CLASS_HE = 34,
+	DB_CLASS_DM = 50,
 };
 
 struct DEFAULT_CLASS_INFO

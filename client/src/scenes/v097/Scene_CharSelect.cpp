@@ -178,6 +178,7 @@
 //   GL_SetBlendAdditive   → Frame_UpdateTimer()
 
 #include "stdafx.h"
+#include "game/entity/ClassEvolution.h"
 #include "game/entity/EntityName.h"
 #include "render/Gfx.h"
 #include "app/config/UserSettings.h"
@@ -415,7 +416,8 @@ int Scene_CharSelect(void)
                             /* 7 */ "",
                             /* 8.. */ "", "", "", "", "", "", "", ""
                         };
-                        const char* cn = kClassNames[cidx & 0xF];
+                        const char* cn = ClassEvolution::ThirdName(klass);
+                        if (!cn) cn = kClassNames[cidx & 0xF];
                         crt_sprintf(aCStack_50, "%s %d", cn, (int)lvl);
                     }
                     iVar4 = Platform::TextLength(aCStack_50);

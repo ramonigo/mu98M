@@ -12,6 +12,7 @@
 // Manejan el scroll del panel de char-select / lista de clases y la elección de slot.
 
 #include "stdafx.h"
+#include "game/entity/ClassEvolution.h"
 #include "game/item/Skins.h"
 #include "render/Gfx.h"
 #include "assets/model/ModelTypes.h"
@@ -432,7 +433,7 @@ void __cdecl Character_UpdateEquipSlotAnimations(CHARACTER* param_1)
     }
 
     int v3 = AsCharacter(param_1)->Class & 7;
-    int v4 = AsCharacter(param_1)->Class >> 3;
+    int v4 = ClassEvolution::VisualTier(AsCharacter(param_1)->Class);
     if (AsCharacter(param_1)->BodyPart[1].Type == v3 + 912) {
         AsCharacter(param_1)->BodyPart[1].Level = 0;
         *(WORD *)&AsCharacter(param_1)->BodyPart[1].Type = (WORD)(v3 + 4 * v4 + 912);
@@ -1931,7 +1932,7 @@ void __cdecl ChangeCharacterExt(int Key, BYTE *Equipment) {
         short v7 = Equipment[2] >> 4;
         if ((BYTE)v7 + 16 * (Equipment[8] >> 7) == 31) {
             BYTE v8 = AsCharacter(c)->Class;
-            v7 = v8 >> 3;
+            v7 = ClassEvolution::VisualTier(v8);
             *(WORD *)&AsCharacter(c)->BodyPart[1].Type = (WORD)((v8 & 7) + 4 * (BYTE)v7 + 912);
         } else {
             v7 = (BYTE)v7 + 16 * (Equipment[8] >> 7);
@@ -1942,7 +1943,7 @@ void __cdecl ChangeCharacterExt(int Key, BYTE *Equipment) {
         short v9 = Equipment[2] & 0xF;
         if ((BYTE)v9 + 16 * ((Equipment[8] & 0x40) != 0) == 31) {
             BYTE b = AsCharacter(c)->Class;
-            *(WORD *)&AsCharacter(c)->BodyPart[2].Type = (WORD)((b & 7) + 4 * (b >> 3) + 919);
+            *(WORD *)&AsCharacter(c)->BodyPart[2].Type = (WORD)((b & 7) + 4 * ClassEvolution::VisualTier(b) + 919);
         } else {
             v9 = (BYTE)v9 + 16 * ((Equipment[8] & 0x40) != 0);
             *(WORD *)&AsCharacter(c)->BodyPart[2].Type = (WORD)((BYTE)v9 + 656);
@@ -1952,7 +1953,7 @@ void __cdecl ChangeCharacterExt(int Key, BYTE *Equipment) {
         char v10 = Equipment[3] >> 4;
         if (v10 + 16 * ((Equipment[8] & 0x20) != 0) == 31) {
             BYTE b = AsCharacter(c)->Class;
-            *(WORD *)&AsCharacter(c)->BodyPart[3].Type = (WORD)((b & 7) + 4 * (b >> 3) + 926);
+            *(WORD *)&AsCharacter(c)->BodyPart[3].Type = (WORD)((b & 7) + 4 * ClassEvolution::VisualTier(b) + 926);
         } else {
             *(WORD *)&AsCharacter(c)->BodyPart[3].Type = (WORD)((BYTE)(v10 + 16 * ((Equipment[8] & 0x20) != 0)) + 688);
         }
@@ -1961,7 +1962,7 @@ void __cdecl ChangeCharacterExt(int Key, BYTE *Equipment) {
         char v11 = Equipment[3] & 0xF;
         if (v11 + 16 * ((Equipment[8] & 0x10) != 0) == 31) {
             BYTE b = AsCharacter(c)->Class;
-            *(WORD *)&AsCharacter(c)->BodyPart[4].Type = (WORD)((b & 7) + 4 * (b >> 3) + 933);
+            *(WORD *)&AsCharacter(c)->BodyPart[4].Type = (WORD)((b & 7) + 4 * ClassEvolution::VisualTier(b) + 933);
         } else {
             *(WORD *)&AsCharacter(c)->BodyPart[4].Type = (WORD)((BYTE)(v11 + 16 * ((Equipment[8] & 0x10) != 0)) + 720);
         }
@@ -1970,7 +1971,7 @@ void __cdecl ChangeCharacterExt(int Key, BYTE *Equipment) {
         char v12 = Equipment[4] >> 4;
         if (v12 + 16 * ((Equipment[8] & 8) != 0) == 31) {
             BYTE b = AsCharacter(c)->Class;
-            *(WORD *)&AsCharacter(c)->BodyPart[5].Type = (WORD)((b & 7) + 4 * (b >> 3) + 940);
+            *(WORD *)&AsCharacter(c)->BodyPart[5].Type = (WORD)((b & 7) + 4 * ClassEvolution::VisualTier(b) + 940);
         } else {
             *(WORD *)&AsCharacter(c)->BodyPart[5].Type = (WORD)((BYTE)(v12 + 16 * ((Equipment[8] & 8) != 0)) + 752);
         }

@@ -1,5 +1,5 @@
 <%- include('partials/site_head', { pageTitle, page }) %>
-<section class="page-hero-small"><div class="container"><span class="eyebrow">Notícia</span><h1><%= item.hide_title ? 'MU98M' : item.title %></h1></div></section>
+<section class="page-hero-small"><div class="container"><span class="eyebrow">Notícia</span><h1><%= item.hide_title ? 'MuZeus' : item.title %></h1></div></section>
 <main class="site-section flex-grow-1"><div class="container"><article class="mu-panel">
   <div class="news-meta mb-4"><span>Notícia</span><time><%= new Date(item.created_at).toLocaleDateString('pt-BR') %></time></div>
   <div class="news-content"><%- item.body %></div><a href="/news" class="btn-ghost mt-4">Voltar às notícias</a>

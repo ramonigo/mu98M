@@ -393,6 +393,7 @@ const CLASS_NAMES = {
   34: 'High Elf',
   48: 'Magic Gladiator',
   49: 'Duel Master',
+  50: 'Duel Master',
   64: 'Dark Lord',
   65: 'Lord Emperor',
   80: 'Summoner',
@@ -416,7 +417,7 @@ const CLASS_ICONS = {
   49: 'mg'
 };
 
-const ACTIVE_CLASSES = [0, 1, 16, 17, 32, 33, 48];
+const ACTIVE_CLASSES = [0, 1, 2, 16, 17, 18, 32, 33, 34, 48, 50];
 
 const MAP_NAMES = {
   0: 'Lorencia',
@@ -1113,7 +1114,7 @@ app.use((req, res, next) => {
   // "play": el login o el registro se abrieron desde Jugar y vuelven al juego.
   const nextPage = (req.body && req.body.next) || req.query.next;
   res.locals.next = nextPage === 'play' && playFiles ? 'play' : '';
-  res.locals.appName = 'MU98M';
+  res.locals.appName = 'MuZeus';
   res.locals.year = new Date().getFullYear();
   res.locals.timeZone = resolvedTimeZone;
   res.locals.assetsVersion = resolvedAssetVersion;

@@ -104,3 +104,18 @@ glow = [191, 165, 127]
 [031]
 glow = [191, 165, 127]
 
+[022]
+model = { name = "HDK_Sword" }
+glow = [180, 160, 110]
+
+[023]
+model = { name = "HDK_Sword2" }
+glow = [180, 160, 110]
+
+[024]
+model = { name = "CW_Sword" }
+glow = [180, 160, 110]
+
+[025]
+model = { name = "CW_Sword2" }
+glow = [180, 160, 110]

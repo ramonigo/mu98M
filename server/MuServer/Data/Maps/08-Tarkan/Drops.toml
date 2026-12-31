@@ -9,4 +9,6 @@ drop = [
   { item = [13, 42], monster = 61, rate = 85000 }, # Beam Knight, nivel84: 8.5%
   { item = [13, 42], monster = 59, rate = 90000 }, # Zaikan, nivel90: 9%
   { item = [13, 42], monster = 63, rate = 100000 }, # Death Beam Knight, nivel93: 10%
+
+  { item = [13, 52], monster_level = [80, 150], rate = 5000 }, # Condor: asa 3
 ]

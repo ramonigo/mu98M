@@ -100,9 +100,9 @@ void __cdecl OpenTexture(int id, void* path, int flags, bool param) {
 // Camera_BuildMouseRay is CreateScreenVector.  RenderObjectScreen lives in
 // BMD_LegacyDraw.cpp and owns the native BMD animation/draw path.
 extern void __cdecl Camera_BuildMouseRay(int sx, int sy, float* out);
-extern void __cdecl RenderObjectScreen(int param_1, unsigned int param_2,
+extern void __cdecl RenderObjectScreenFitted(int param_1, unsigned int param_2,
                                    unsigned char param_3, unsigned char param_4,
-                                   float* param_5, int param_6, char param_7);
+                                   float* param_5, int param_6, char param_7, float fitWidth, float fitHeight);
 
 // RenderItem3D @ 0x004E1BE0 — port FIEL del binario original.
 //
@@ -349,6 +349,11 @@ static void RenderItem3DBody(float sx, float sy, float Width, float Height,
         ofsXmul = 0.50f; ofsYmul = 0.60f;
     }
 
+    const int section = GetItemSection(itemType);
+    const int index = GetItemSub(itemType);
+    const bool fitImportedArmor = section >= 7 && section <= 11 &&
+        ((index >= 29 && index <= 32) || (index >= 34 && index <= 38));
+    if (fitImportedArmor) { ofsXmul = 0.5f; ofsYmul = 0.5f; }
     float _sx = sx + Width  * ofsXmul;
     float _sy = sy + Height * ofsYmul;
 
@@ -376,8 +381,16 @@ static void RenderItem3DBody(float sx, float sy, float Width, float Height,
 
     // IDA 0x004E1BE0 calls RenderObjectScreen(Type+400, Level, Option1, Position, Success, PickUp).
     // The original path does not forward ExtOption here.
-    RenderObjectScreen(modelId, (unsigned int)levelArg, (unsigned char)Option1,
-                 0, Position, Success ? 1 : 0, PickUp ? 1 : 0);
+    float fitWidth = 0.0f, fitHeight = 0.0f;
+    if (fitImportedArmor) {
+        float edge[3];
+        Camera_BuildMouseRay((int)(_sx + Width * 0.44f), (int)(_sy + Height * 0.44f), edge);
+        const float plane = PickUp ? 0.07f : 0.1f;
+        fitWidth = fabsf(edge[0] - Position[0]) * plane * 2.0f;
+        fitHeight = fabsf(edge[1] - Position[1]) * plane * 2.0f;
+    }
+    RenderObjectScreenFitted(modelId, (unsigned int)levelArg, (unsigned char)Option1,
+                 0, Position, Success ? 1 : 0, PickUp ? 1 : 0, fitWidth, fitHeight);
 }
 
 // MoveObject_Special (IDA-activated)

@@ -4,6 +4,7 @@
 // GlobalText[120..159]; 3 es la tabla de valores del item DAT_07e11d24.
 
 #include "stdafx.h"
+#include "game/entity/ClassEvolution.h"
 #include "render/Gfx.h"
 #include "platform/Text.h"
 #include "globals.h"
@@ -484,7 +485,7 @@ void __cdecl ItemHelp_RequireClass(const BYTE* pItem)
     const BYTE heroSkin  = AsCharacter(hero)->Class;
     const int  heroClass = heroSkin & 7;
     const int  heroStep  = heroSkin >> 3;
-    auto className = [](int cls, int req) { return GlobalText[4 * req + 16 + cls]; };
+    auto className = [](int cls, int req) -> const char* { return req >= 3 ? ClassEvolution::ThirdName(16 | cls) : GlobalText[4 * req + 16 + cls]; };
     auto line      = [](int i) { return TextList + i * 100; };
 
     // v6: 2 si la clase del heroe figura en la tabla, 5 si no.
@@ -507,13 +508,13 @@ void __cdecl ItemHelp_RequireClass(const BYTE* pItem)
         ++TextNum; ++DAT_07eaa158;
         const BYTE mgReq = pItem[59];
         if (mgReq && heroStep >= mgReq - 1) {
-            crt_sprintf(line(TextNum), GlobalText[61], GlobalText[23]);
+            crt_sprintf(line(TextNum), GlobalText[61], className(3, mgReq));
             TextListColor[TextNum] = 0;
             TextBold[TextNum] = 0;
             ++TextNum;
             return;
         }
-        crt_sprintf(line(TextNum), GlobalText[60], GlobalText[23]);
+        crt_sprintf(line(TextNum), GlobalText[60], className(3, mgReq ? mgReq : 1));
         TextListColor[TextNum] = notMetColor;
         TextBold[TextNum] = 0;
         ++TextNum;

@@ -12,6 +12,8 @@
 # mueve el monstruo desde su lugar (0 si no se mueve).
 
 npc = [
+ {monster=141, at=[113,132], dir=3},
+ {monster=135, at=[113,135], dir=3},
   { monster = 227, at = [122, 114], dir = 3 },
   { monster = 226, at = [122, 110], dir = 3 },
   { monster = 230, at = [62, 130], dir = 3 },

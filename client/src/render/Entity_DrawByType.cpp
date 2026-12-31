@@ -234,6 +234,17 @@ static void MoltSilhouette_Render(unsigned char *, unsigned char *o) {
 void __cdecl Draw_RenderObject(void *param_1_v, int param_2, int param_3, char param_4)
 {
     unsigned char *param_1 = (unsigned char *)param_1_v;
+    // Imported Balgass maps: these meshes are source effect/debug markers.
+    // Keep their models loaded for animation safety, but never draw the proxies.
+    const int map = gMapManager.GetCurrentMap();
+    if (map == 26 || map == 27) {
+        switch (AsObject(param_1)->Type) {
+        case 2: case 3: case 5: case 58: case 59: case 60:
+        case 85: case 86: case 87: case 88: case 89: case 90: case 91: case 92: case 93:
+            return;
+        }
+    }
+
 
     // No login, a nova marca e um bitmap 2D; nao renderizar a malha antiga
     // que recorta qualquer textura no formato das letras "MU".

@@ -3,6 +3,7 @@
 // caminar y muerte, clase y equipo del héroe, MoveCharacter y MoveCharacterVisual.
 #include <cstdint>
 #include "stdafx.h"
+#include "game/entity/ClassEvolution.h"
 #include "game/item/RavenVisual.h"
 #include "app/core/ResourceLimits.h"
 #include "game/item/Skins.h"
@@ -674,7 +675,7 @@ void __cdecl SetCharacterClass(CHARACTER* character) {
     // Cuando el CharData slot vale -1, fallback a `(skin&7)+4*(skin>>3)+base`.
     unsigned char skin = AsCharacter(c)->Class;
     unsigned char skinLo = skin & 7;
-    unsigned char skinHi = skin >> 3;
+    unsigned char skinHi = static_cast<unsigned char>(ClassEvolution::VisualTier(skin));
 
     short v17 = *(short*)(v7 + 136);
     AsCharacter(c)->BodyPart[1].Type = (v17 == -1)

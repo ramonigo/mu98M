@@ -391,8 +391,8 @@ void RenderMainFrameWindow_(void)
         // El DLL las ubica respecto de la barra central, no de la ventana.
         const float barX = (float)gWindow.PanelOrigin({Ui::Anchor::Centro, 640});
         EnableAlphaTest(true);
-        GL_DrawTexture(0x5F0, barX - 61.0f, 411.0f, 144.0f, 69.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1, 1);
-        GL_DrawTexture(0x5F0, barX + 556.0f, 411.0f, 144.0f, 69.0f, 1.0f, 0.0f, -1.0f, 1.0f, 1, 1);
+        GL_DrawTexture(1359, barX - 61.0f, 411.0f, 144.0f, 69.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1, 1);
+        GL_DrawTexture(1359, barX + 556.0f, 411.0f, 144.0f, 69.0f, 1.0f, 0.0f, -1.0f, 1.0f, 1, 1);
         GL_ResetState();
     }
 }

@@ -3,6 +3,8 @@
 // Ver Net/Recv/NetRecv.h.
 
 #include "stdafx.h"
+#include "ui/DevinQuestUI.h"
+#include "game/entity/ClassEvolution.h"
 #include "net/Recv/NetRecv.h"
 
 // ── 0xA0..0xA3 — sistema de quests ──────────────────────────────
@@ -50,7 +52,7 @@ void NetRecv_A1(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
     if (Size < 5 || g_csQuest == 0) return;
     NetLog("NET:  → 0xA1 QuestState index=%d result=%d", Msg[3], Msg[4]);
     CSQuest__setQuestList(reinterpret_cast<BYTE*>(g_csQuest), 0, Msg[3], Msg[4]);
-    CSQuest__ShowQuestNpcWindow((void*)(uintptr_t)g_csQuest, 0, -1);
+    CSQuest__ShowQuestNpcWindow((void*)(uintptr_t)g_csQuest, 0, (Msg[3]>=4 && Msg[3]<=6)?Msg[3]:-1);
 }
 
 // 0xA2
@@ -60,9 +62,10 @@ void NetRecv_A2(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
     if (Size < 6 || g_csQuest == 0) return;
     NetLog("NET:  → 0xA2 QuestResult index=%d err=%d state=%d",
            Msg[3], Msg[4], Msg[5]);
+    if (Msg[3]>=4 && Msg[3]<=6) DevinQuestUI::Result(Msg[4]==0);
     if (Msg[4] == 0) {          // IDA: sólo si el byte 4 es 0
         CSQuest__setQuestList(reinterpret_cast<BYTE*>(g_csQuest), 0, Msg[3], Msg[5]);
-        CSQuest__ShowQuestNpcWindow((void*)(uintptr_t)g_csQuest, 0, -1);
+        CSQuest__ShowQuestNpcWindow((void*)(uintptr_t)g_csQuest, 0, (Msg[3]>=4 && Msg[3]<=6)?Msg[3]:-1);
     }
 }
 
@@ -90,7 +93,7 @@ void NetRecv_A3(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
     BYTE *attr = (BYTE*)(uintptr_t)CharacterAttribute;
     // Clase codificada igual que en la lista de personajes:
     //   ((b >> 4) | (b & 0x10)) >> 1
-    BYTE klass = (BYTE)((((Msg[6] >> 4) | (Msg[6] & 0x10))) >> 1);
+    BYTE klass = ClassEvolution::DecodePacked(Msg[6]);
 
     if (Msg[5] == 0xC8) {
         if (c == hero && attr) {
@@ -113,7 +116,7 @@ void NetRecv_A3(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
         return;
     }
 
-    if (Msg[5] == 0xC9 || Msg[5] == 0xCA || Msg[5] == 0xCB) {
+    if (Msg[5] == 0xC9 || Msg[5] == 0xCA || Msg[5] == 0xCB || Msg[5] == 0xCC) {
         AsCharacter(c)->Class = klass;
         if (c == hero && attr) {
             *(BYTE*)(attr + 11) = klass;

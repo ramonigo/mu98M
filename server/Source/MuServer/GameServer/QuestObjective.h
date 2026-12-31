@@ -10,6 +10,7 @@ enum eQuestObjectiveType
 	QUEST_OBJECTIVE_NONE = 0,
 	QUEST_OBJECTIVE_ITEM = 1,
 	QUEST_OBJECTIVE_MONEY = 2,
+	QUEST_OBJECTIVE_KILL = 4,
 };
 
 struct QUEST_OBJECTIVE_INFO
@@ -58,6 +59,7 @@ public:
 	void RemoveQuestObjective(LPOBJ lpObj, int QuestIndex);
 
 	bool MonsterItemDrop(LPOBJ lpMonster);
+	void MonsterKill(LPOBJ lpMonster, LPOBJ lpOwner);
 
 private:
 

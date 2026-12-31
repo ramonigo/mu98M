@@ -48,6 +48,8 @@ void gObjMonsterDieGiveItem(LPOBJ lpObj, LPOBJ lpTarget)
 		return;
 	}
 
+	gQuestObjective.MonsterKill(lpObj, lpTarget);
+
 	if (gItemBagManager.DropItemByMonsterClass(lpObj->Class, lpTarget, lpObj->Map, lpObj->X, lpObj->Y) != 0)
 	{
 		return;

@@ -33,4 +33,25 @@
 
 226 0 0 1.0 "Npc\RavenTrainer\" "RavenTrainer"
 227 0 0 1.0 "Npc\RavenTrainer\" "RavenTrainer"
+
+135 0 0 1.0 "Npc\DevinQuest\406\" "devin"
+
+136 1 0 1.0 "Monster\DevinQuest\309\" "monster106"
+
+137 1 0 1.0 "Monster\DevinQuest\409\" "Monster93"
+
+138 1 0 1.0 "Monster\DevinQuest\410\" "Monster94"
+
+139 1 0 1.0 "Monster\DevinQuest\411\" "Monster95"
+
+140 1 0 1.0 "Monster\DevinQuest\412\" "Monster92"
+
+
+
+
+
+
+141 	0		0		0.7		"Npc\\CelestialWarden\\"	"CelestialWarden"
+
+142 	0		0		0.7		"Npc\\CelestialWarden\\"	"CelestialWarden"
 end

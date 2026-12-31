@@ -1,6 +1,9 @@
 // Quest_Legacy.cpp
 
 #include "stdafx.h"
+#include "ui/DevinQuestUI.h"
+#include "net/Net.h"
+#include "platform/Text.h"
 #include "render/Gfx.h"
 #include "render/MaterialVisuals.h"
 #include "game/item/ItemDefines.h"
@@ -149,6 +152,7 @@ char __fastcall Quest_RenderRequiredItems(void *pThis, int /*edx*/, char a2, cha
 // decide el color del boton).
 // IDA: sub_403320 (0x00403320); Ghidra: FUN_00403320
 void __fastcall Quest_RenderNpcWindow(void* param_1) {
+    if (DevinQuestUI::Is(param_1)) { DevinQuestUI::Render(param_1); return; }
     char Buffer[100];
     const BYTE* This = static_cast<const BYTE*>(param_1);
 
@@ -295,4 +299,75 @@ void ItemMaterials_PrepareQuestUi() {
         if (entry[4+self[4]]==1 && entry[-1]==1)
             MaterialVisuals_PrepareUiItem(entry[1]+32*entry[0]);
     }
+}
+
+void __fastcall CSQuest_clearQuest(void*);
+
+namespace DevinQuestUI {
+namespace {
+bool rejected = false;
+int Index(const void* p) { return static_cast<const BYTE*>(p)[0x1c87a]; }
+int State(const void* p) { const BYTE* q = static_cast<const BYTE*>(p); const int n=Index(p); return (q[0x1c848+n/4] >> ((n%4)*2)) & 3; }
+int Kills(const void* p,int slot) { const BYTE* q=static_cast<const BYTE*>(p)+0x1c848; const unsigned bits=unsigned(q[48])|(unsigned(q[49])<<8); return (bits>>(slot*5))&(slot==3?1:31); }
+int Material(int index) { return 512+14*480+index-32; }
+void Line(int y,const char* text) { RenderText(QuestX(14),y,text,165*(int)gWindow.GetWidth()/640,1,nullptr); }
+}
+bool Is(const void* p) { return p && Index(p)>=4 && Index(p)<=6; }
+void Open(void* p) { BYTE* q=static_cast<BYTE*>(p); q[0x1c87f]=1;q[0x1c882]=1;rejected=false; }
+void Result(bool success) { rejected=!success; }
+void Render(void* p) {
+    const int index=Index(p),state=State(p);
+    EnableAlphaTest(true);Gfx::Color3f(1,1,1);
+    RenderInventoryInterface(gWindow.PanelOrigin(Ui::Quest),0,1);
+    m_dwBackColor=0;m_dwTextColor=0xfff0ff96;
+    Line(14,u8"Ap\u00f3stolo Devin");
+    const char* titles[3]={u8"Provas de coragem",u8"Soldados de Balgass",u8"A prova final"};
+    Line(36,titles[index-4]);m_dwTextColor=0xffd2e6ff;
+    Line(62,u8"Terceira evolu\u00e7\u00e3o - n\u00edvel 380");
+    const char* prices[3]={"5.000.000 Zen","7.000.000 Zen","10.000.000 Zen"};
+    Line(84,state==1?u8"Miss\u00e3o em andamento":state==2?u8"Etapa conclu\u00edda":"Custo para iniciar:");
+    if(state!=1&&state!=2)Line(102,prices[index-4]);
+    char text[160];
+    if(state==2 && index==6) {
+        Line(150,u8"Parab\u00e9ns! Sua terceira");
+        Line(178,u8"evolu\u00e7\u00e3o foi conclu\u00edda.");
+        Line(230,"A recompensa foi entregue.");
+    } else if(index==4) {
+        const char* names[3]={"Chama do Cavaleiro", "Chifre de Hell Maine",u8"Pena da F\u00eanix"};
+        for(int i=0;i<3;i++) {
+            const int missing=CSQuest_FindQuestItemsInInven(Material(65+i),1,0xffffffffu);
+            Platform::TextFormat(text,"%s: %d/1",names[i],missing==0?1:0);Line(142+i*27,text);
+        }
+        Line(238,"Busque os itens nos bosses:");
+        Line(256,"Death Beam Knight, Hell Maine");Line(274,"e Phoenix of Darkness.");
+    } else if(index==5) {
+        const char* names[3]={"Balram","Death Spirit","Soram"};
+        for(int i=0;i<3;i++){Platform::TextFormat(text,"%s: %d/20",names[i],state==1?Kills(p,i):state==2?20:0);Line(142+i*27,text);}
+        Line(238,"Derrote os soldados nas");Line(256,"Barracas de Balgass.");
+    } else {
+        Platform::TextFormat(text,"Dark Elf: %d/1",state==1?Kills(p,3):state==2?1:0);Line(150,text);
+        Line(204,u8"Derrote a Dark Elf no ref\u00fagio.");
+        Line(240,u8"A recompensa inclui sua");Line(258,u8"nova evolu\u00e7\u00e3o de classe.");
+    }
+    if(rejected){m_dwTextColor=0xff8080ff;Line(309,"Requisitos ainda pendentes.");}
+    if(state==2 && index!=6){Line(310,"Fale novamente com Devin.");}
+    const auto b=Ui::QuestProceed(gWindow.GetRightShift());
+    GL_DrawTexture(240,float(b.x),float(b.y),float(b.width),float(b.height),0,0,0.83203125f,1,1,1);
+    char button[16];Platform::TextFormat(button,"%s",state==2?"Fechar":state==1?"Concluir":"Aceitar");
+    m_dwTextColor=0xffd2e6ff;RenderCenterText(QuestX(95),360,button);
+    const auto close=Ui::QuestClose(gWindow.GetRightShift());
+    GL_DrawTexture(280,float(close.x),float(close.y),float(close.width),float(close.height),0,0,.75f,.75f,1,1);
+    Gfx::Color3f(1,1,1);
+}
+int Process(void* p) {
+    if(Ui::QuestBounds(gWindow.GetRightShift()).Contains(int(MouseX),int(MouseY)))MouseOnWindow=1;
+    const bool proceed=Ui::QuestProceed(gWindow.GetRightShift()).Contains(int(MouseX),int(MouseY));
+    const bool close=Ui::QuestClose(gWindow.GetRightShift()).Contains(int(MouseX),int(MouseY));
+    if(MouseLButtonPush && (proceed||close)) {
+        MouseLButtonPush=0;MouseLButton=0;MouseLButtonPop=0;
+        if(close||State(p)==2)CSQuest_clearQuest(p);
+        else {BYTE pkt[5]={0xc1,5,0xa2,static_cast<BYTE>(Index(p)),1};gNetwork.Send(pkt,5);}
+    }
+    return 1;
+}
 }

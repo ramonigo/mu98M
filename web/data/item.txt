@@ -24,7 +24,15 @@
 18	0	23	2	3	1	1	1	"Thunder Blade"					105	140	168	40	86	0	0	0	180	50	0	0	1	0	0	0	1
 19	0	22	1	4	1	1	0	"Divine Sword of Archangel"					86	120	130	35	168	0	0	0	140	50	0	0	0	0	1	0	1
 20	0	22	1	4	1	1	0	"Knight Blade"					140	107	115	35	90	0	0	0	116	38	0	0	0	0	2	0	0
+21	0	56	2	4	1	1	0	"Black Reign Blade"	140	115	142	40	100	0	115	0	116	53	9	0	1	0	0	0	1
 31	0	56	2	4	1	1	1	"Rune Blade"					100	104	130	35	93	0	104	0	135	62	9	0	3	0	0	0	1
+// Ejemplo de agregado (0.97.20): sub-indice >= 32 -> indice extendido >= 512.
+// Columnas opcionales: Behavior(sec,sub) "Carpeta" "Modelo" GlowR GlowG GlowB ("*" = vanilla).
+32	0	22	1	4	1	1	0	"Crimson Knight Blade"					140	107	115	35	90	0	0	0	116	38	0	0	0	0	2	0	0	00,020	"Item\00-swords\020\"	"Sword21"	255	40	40
+22 0 22 1 4 1 1 1 "Bone Blade" 147 122 135 40 95 0 0 380 100 35 0 0 0 0 2 0 0
+23 0 56 1 4 1 1 1 "Explosion Blade" 147 127 155 45 110 0 134 380 98 48 7 0 0 0 0 0 1
+24 0 22 1 4 1 1 1 "Daybreak" 115 182 218 40 90 0 0 0 192 30 0 0 0 0 2 0 0
+25 0 56 1 4 1 1 1 "Sword Dancer" 115 109 136 40 90 0 108 0 136 57 9 0 0 0 0 0 1
 end
 
 //=====================================
@@ -57,6 +65,12 @@ end
 6	0	23	2	4	1	1	0	"Chaos Dragon Axe"					75	102	130	35	80	0	0	0	140	50	0	0	0	0	1	0	1
 7	0	0	1	3	1	1	1	"Elemental Mace"					90	62	80	50	50	0	0	0	15	42	0	0	1	0	0	2	0
 8	0	19	1	3	1	1	1	"Mace of the King"					40	40	51	20	40	0	0	0	120	0	0	0	1	1	1	1	1
+9 0 19 1 3 1 1 1 "Battle Scepter" 54 41 52 45 40 0 3 0 80 17 0 0 1 0 0 0 1 2 1 "Item\MuZeusScepters\" "Mace09"
+10 0 19 1 3 1 1 1 "Master Scepter" 72 57 68 45 45 0 20 0 87 18 0 0 1 0 0 0 1 2 1 "Item\MuZeusScepters\" "Mace10"
+11 0 19 1 4 1 1 1 "Great Scepter" 82 74 85 45 65 0 35 0 100 21 0 0 1 0 0 0 1 2 1 "Item\MuZeusScepters\" "Mace11"
+12 0 19 1 4 1 1 1 "Lord Scepter" 98 91 102 40 72 0 52 0 105 23 0 0 1 0 0 0 1 2 1 "Item\MuZeusScepters\" "Mace12"
+13 0 19 1 4 1 1 1 "Great Lord Scepter" 140 108 120 40 84 0 67 0 90 20 0 0 1 0 0 0 1 2 1 "Item\MuZeusScepters\" "Mace13"
+14 0 19 1 4 1 1 0 "Archangel Scepter" 150 120 143 40 90 0 78 0 75 16 0 0 1 0 0 0 1 2 1 "Item\MuZeusScepters\" "Mace14"
 end
 
 //=====================================
@@ -101,6 +115,10 @@ end
 16	0	24	2	4	1	1	1	"Saint Crossbow"					84	102	127	35	72	0	0	0	50	160	0	0	2	0	0	1	0
 17	1	24	2	4	1	1	1	"Celestial Bow"					92	127	155	35	76	0	0	0	54	198	0	0	2	0	0	2	0
 18	0	24	2	3	1	1	1	"Divine Crossbow of Archangel"					100	144	166	35	200	0	0	0	40	110	0	0	0	0	0	1	0
+32	0	24	2	3	1	1	0	"Great Reign Crossbow"	100	150	172	40	80	0	0	0	61	285	0	0	2	0	0	2	0	4	16	"Item\04-bows\032\"	"CrossBow20"
+33 1 24 2 4 1 1 1 "Viper Bow" 135 166 190 45 86 0 0 0 52 245 0 0 2 0 0 2 0 4 17
+34 1 24 2 4 1 1 1 "Sylph Wind Bow" 147 177 200 45 93 0 0 380 46 210 0 0 0 0 0 2 0 4 17
+35 1 24 2 4 1 1 1 "Albatross Bow" 110 155 177 45 70 0 0 0 60 265 0 0 0 0 0 2 0 4 17
 end
 
 //=====================================
@@ -119,6 +137,9 @@ end
 8	0	0	2	4	1	1	1	"Staff of Destruction"					90	50	54	30	0	85	101	0	60	10	0	0	3	1	0	0	1
 9	0	0	1	4	1	1	1	"Dragon Soul Staff"					100	46	48	30	0	91	92	0	52	16	0	0	3	2	0	0	0
 10	0	0	1	4	1	1	1	"Divine Staff of Archangel"					104	53	55	20	0	182	106	0	36	4	0	0	0	1	0	0	1
+11	0	0	1	4	1	1	0	"Kundun Staff"	140	55	61	30	0	95	110	0	45	16	0	0	0	2	0	0	1
+12 0 0 1 4 1 1 1 "Grand Viper Staff" 147 66 74 30 0 100 130 380 39 13 0 0 0 2 0 0 0
+13 0 0 1 4 1 1 1 "Platina Staff" 110 51 53 30 0 78 120 0 50 16 0 0 0 2 0 0 0
 end
 
 //=====================================
@@ -170,6 +191,14 @@ end
 18	2	0	2	2	1	1	1	"Grand Soul Helm"					81	27	0	67	0	59	20	0	0	4	2	0	0	0
 19	2	0	2	2	1	1	1	"Divine Helm"					85	37	0	74	0	50	110	0	0	4	0	0	2	0
 21	2	0	2	2	1	1	0	"Great Dragon Helm"					104	53	0	86	0	200	58	0	0	4	0	2	0	0
+22	2	0	2	2	1	1	0	"Dark Soul Helm"	110	36	0	75	0	55	18	0	0	4	2	0	0	0
+24	2	0	2	2	1	1	0	"Red Spirit Helm"	93	46	0	80	0	52	115	0	0	4	0	0	2	0
+29 2 0 2 2 1 1 1 "Dragon Knight Helm" 130 66 0 90 380 170 60 0 0 0 0 3 0 0 7 1
+30 2 0 2 2 1 1 1 "Venom Mist Helm" 126 48 0 86 380 44 15 0 0 0 3 0 0 0 7 1
+34 2 0 2 2 1 1 1 "Ashcrow Helm" 67 27 0 72 0 160 50 0 0 0 0 2 0 0 7 1
+35 2 0 2 2 1 1 1 "Eclipse Helm" 67 22 0 54 0 53 12 0 0 0 2 0 0 0 7 1
+36 2 0 2 2 1 1 1 "Iris Helm" 67 30 0 59 0 50 70 0 0 0 0 0 2 0 7 1
+38 2 0 2 2 1 1 1 "Sylphid Ray Helm" 126 57 0 86 380 38 80 0 0 0 0 0 3 0 7 1
 end
 
 //=====================================
@@ -199,6 +228,17 @@ end
 19	3	0	2	2	1	1	1	"Divine Armor"					92	44	0	74	0	50	110	0	0	4	0	0	2	0
 20	3	0	2	3	1	1	1	"Thunder Hawk Armor"					107	60	0	82	0	170	70	0	0	4	0	0	0	1
 21	3	0	2	3	1	1	0	"Great Dragon Armor"					126	75	0	86	0	200	58	0	0	4	0	2	0	0
+22	3	0	2	3	1	1	0	"Dark Soul Armor"	122	43	0	75	0	55	18	0	0	4	2	0	0	0
+23	3	0	2	3	1	1	0	"Hurricane Armor"	128	73	0	90	0	162	66	0	0	4	0	0	0	1
+24	3	0	2	2	1	1	0	"Red Spirit Armor"	109	55	0	80	0	52	115	0	0	4	0	0	2	0
+29 3 0 2 3 1 1 1 "Dragon Knight Armor" 140 88 0 90 380 170 60 0 0 0 0 3 0 0 8 0
+30 3 0 2 3 1 1 1 "Venom Mist Armor" 146 57 0 86 380 44 15 0 0 0 3 0 0 0 8 0
+32 3 0 2 3 1 1 1 "Volcano Armor" 147 86 0 95 380 145 60 0 0 0 0 0 0 3 8 0
+34 3 0 2 3 1 1 1 "Ashcrow Armor" 75 42 0 72 0 160 50 0 0 0 0 2 0 0 8 0
+35 3 0 2 3 1 1 1 "Eclipse Armor" 75 27 0 54 0 53 12 0 0 0 2 0 0 0 8 0
+36 3 0 2 3 1 1 1 "Iris Armor" 75 36 0 59 0 50 70 0 0 0 0 0 2 0 8 0
+37 3 0 2 3 1 1 1 "Valiant Armor" 105 52 0 81 0 155 50 0 0 0 0 0 0 1 8 0
+38 3 0 2 3 1 1 1 "Sylphid Ray Armor" 146 68 0 86 380 38 80 0 0 0 0 0 3 0 8 0
 end
 
 //=====================================
@@ -228,6 +268,17 @@ end
 19	4	0	2	2	1	1	1	"Divine Pants"					88	39	0	74	0	50	110	0	0	4	0	0	2	0
 20	4	0	2	2	1	1	1	"Thunder Hawk Pants"					99	49	0	82	0	150	70	0	0	4	0	0	0	1
 21	4	0	2	2	1	1	0	"Great Dragon Pants"					113	65	0	86	0	200	58	0	0	4	0	2	0	0
+22	4	0	2	2	1	1	0	"Dark Soul Pants"	117	39	0	75	0	55	18	0	0	4	2	0	0	0
+23	4	0	2	2	1	1	0	"Hurricane Pants"	122	61	0	90	0	162	66	0	0	4	0	0	0	1
+24	4	0	2	2	1	1	0	"Red Spirit Pants"	100	48	0	80	0	52	115	0	0	4	0	0	2	0
+29 4 0 2 2 1 1 1 "Dragon Knight Pants" 134 78 0 90 380 170 60 0 0 0 0 3 0 0 9 0
+30 4 0 2 2 1 1 1 "Venom Mist Pants" 135 55 0 86 380 44 15 0 0 0 3 0 0 0 9 0
+32 4 0 2 2 1 1 1 "Volcano Pants" 135 74 0 95 380 145 60 0 0 0 0 0 0 3 9 0
+34 4 0 2 2 1 1 1 "Ashcrow Pants" 69 33 0 72 0 160 50 0 0 0 0 2 0 0 9 0
+35 4 0 2 2 1 1 1 "Eclipse Pants" 69 25 0 54 0 53 12 0 0 0 2 0 0 0 9 0
+36 4 0 2 2 1 1 1 "Iris Pants" 69 32 0 59 0 50 70 0 0 0 0 0 2 0 9 0
+37 4 0 2 2 1 1 1 "Valiant Pants" 101 41 0 81 0 155 50 0 0 0 0 0 0 1 9 0
+38 4 0 2 2 1 1 1 "Sylphid Ray Pants" 135 61 0 86 380 38 80 0 0 0 0 0 3 0 9 0
 end
 
 //=====================================
@@ -257,6 +308,17 @@ end
 19	5	0	2	2	1	1	1	"Divine Gloves"					72	29	0	74	0	50	110	0	0	4	0	0	2	0
 20	5	0	2	2	1	1	1	"Thunder Hawk Gloves"					88	34	0	82	0	150	70	0	0	4	0	0	0	1
 21	5	0	2	2	1	1	0	"Great Dragon Gloves"					94	48	0	86	0	200	58	0	0	4	0	2	0	0
+22	5	0	2	2	1	1	0	"Dark Soul Gloves"	87	30	6	75	0	55	18	0	0	4	2	0	0	0
+23	5	0	2	2	1	1	0	"Hurricane Gloves"	102	45	7	90	0	162	66	0	0	4	0	0	0	1
+24	5	0	2	2	1	1	0	"Red Spirit Gloves"	84	38	6	80	0	52	115	0	0	4	0	0	2	0
+29 5 0 2 2 1 1 1 "Dragon Knight Gloves" 114 60 7 90 380 170 60 0 0 0 0 3 0 0 10 0
+30 5 0 2 2 1 1 1 "Venom Mist Gloves" 111 44 7 86 380 44 15 0 0 0 3 0 0 0 10 0
+32 5 0 2 2 1 1 1 "Volcano Gloves" 127 55 7 95 380 145 60 0 0 0 0 0 0 3 10 0
+34 5 0 2 2 1 1 1 "Ashcrow Gloves" 61 18 6 72 0 160 50 0 0 0 0 2 0 0 10 0
+35 5 0 2 2 1 1 1 "Eclipse Gloves" 61 15 6 54 0 53 12 0 0 0 2 0 0 0 10 0
+36 5 0 2 2 1 1 1 "Iris Gloves" 61 22 6 59 0 50 70 0 0 0 0 0 2 0 10 0
+37 5 0 2 2 1 1 1 "Valiant Gloves" 91 27 7 81 0 155 50 0 0 0 0 0 0 1 10 0
+38 5 0 2 2 1 1 1 "Sylphid Ray Gloves" 111 50 7 86 380 38 80 0 0 0 0 0 3 0 10 0
 end
 
 //=====================================
@@ -286,6 +348,17 @@ end
 19	6	0	2	2	1	1	1	"Divine Boots"					81	30	0	74	0	50	110	0	0	4	0	0	2	0
 20	6	0	2	2	1	1	1	"Thunder Hawk Boots"					92	37	0	82	0	150	70	0	0	4	0	0	0	1
 21	6	0	2	2	1	1	0	"Great Dragon Boots"					98	50	0	86	0	200	58	0	0	4	0	2	0	0
+22	6	0	2	2	1	1	0	"Dark Soul Boots"	95	31	0	75	0	55	18	0	0	4	2	0	0	0
+23	6	0	2	2	1	1	0	"Hurricane Boots"	110	50	0	90	0	162	66	0	0	4	0	0	0	1
+24	6	0	2	2	1	1	0	"Red Spirit Boots"	87	40	0	80	0	52	115	0	0	4	0	0	2	0
+29 6 0 2 2 1 1 1 "Dragon Knight Boots" 119 63 0 90 380 170 60 0 0 0 0 3 0 0 11 0
+30 6 0 2 2 1 1 1 "Venom Mist Boots" 119 47 0 86 380 44 15 0 0 0 3 0 0 0 11 0
+32 6 0 2 2 1 1 1 "Volcano Boots" 131 61 0 95 380 145 60 0 0 0 0 0 0 3 11 0
+34 6 0 2 2 1 1 1 "Ashcrow Boots" 68 19 0 72 0 160 50 0 0 0 0 2 0 0 11 0
+35 6 0 2 2 1 1 1 "Eclipse Boots" 68 17 0 54 0 53 12 0 0 0 2 0 0 0 11 0
+36 6 0 2 2 1 1 1 "Iris Boots" 68 23 0 59 0 50 70 0 0 0 0 0 2 0 11 0
+37 6 0 2 2 1 1 1 "Valiant Boots" 98 29 0 81 0 155 50 0 0 0 0 0 0 1 11 0
+38 6 0 2 2 1 1 1 "Sylphid Ray Boots" 119 53 0 86 380 38 80 0 0 0 0 0 3 0 11 0
 end
 
 //=====================================
@@ -313,6 +386,11 @@ end
 17	-1	0	1	1	1	1	1	"Orb of Penetration"					64	0	0	130	0	0	0	72000	0	0	1	0
 18	-1	0	1	1	1	1	1	"Orb of Ice Arrow"					81	0	0	0	0	0	258	195000	0	0	2	0
 19	-1	0	1	1	1	1	1	"Orb of Death Stab"					72	0	0	160	0	0	0	85000	0	2	0	0
+// Asas 3 adaptadas - laboratorio, sem evolucao de classe nova
+36 7 0 4 3 1 1 0 "Asa da Tempestade" 150 60 220 250 0 0 0 0 0 3 0 0 12 5
+37 7 0 4 3 1 1 0 "Asa do Eterno" 150 45 220 250 0 0 0 0 3 0 0 0 12 4
+38 7 0 4 3 1 1 0 "Asa da Ilusao" 150 45 220 250 0 0 0 0 0 0 3 0 12 3
+39 7 0 4 3 1 1 0 "Asa da Ruina" 150 55 220 250 0 0 0 0 0 0 0 3 12 6
 end
 
 //=====================================
@@ -324,6 +402,16 @@ end
 1	8	0	1	1	1	1	1	"Imp"					28	-1	0	0	0	0	0	1	1	1	1
 2	8	0	1	1	1	1	1	"Horn of Uniria"					25	-1	0	0	0	0	0	1	1	1	1
 3	8	49	1	1	1	1	0	"Horn of Dinorant"					110	-1	0	0	0	0	0	1	1	1	1
+32	-1	0	1	1	1	1	0	"Fragmento de Armadura"					0	20	0	0	0	0	0	1	1	1	1	13	3	"Item\Custom\Fenrir\"	"fr_1"	255	255	255	"Item\Custom\Fenrir\"	"fenril01"	*
+33	-1	0	1	1	1	1	0	"Bencao do Guardiao"					0	20	0	0	0	0	0	1	1	1	1	13	3	"Item\Custom\Fenrir\"	"fr_2"	255	255	255	"Item\Custom\Fenrir\"	"fenril02"	*
+34	-1	0	1	1	1	1	0	"Garra da Fera"					0	10	0	0	0	0	0	1	1	1	1	13	3	"Item\Custom\Fenrir\"	"fr_3"	255	255	255	"Item\Custom\Fenrir\"	"fenril03"	*
+35	-1	0	1	1	1	1	0	"Pedaco de Chifre"					0	5	0	0	0	0	0	1	1	1	1	13	3	"Item\Custom\Fenrir\"	"fr_4"	255	255	255	"Item\Custom\Fenrir\"	"fenril04"	*
+36	-1	0	2	2	1	1	0	"Chifre Quebrado"					0	1	0	0	0	0	0	1	1	1	1	13	3	"Item\Custom\Fenrir\"	"fr_5"	255	255	255	"Item\Custom\Fenrir\"	"fenril05"	*
+37	8	49	2	2	1	1	0	"Fenrir Vermelho"					300	255	0	0	0	0	0	1	1	1	1	13	3	"Item\Custom\Fenrir\"	"fr_6"	255	96	48	"Item\Custom\Fenrir\"	"fenril_red"	*
+38	8	49	2	2	1	1	0	"Fenrir Azul"					300	255	0	0	0	0	0	1	1	1	1	13	3	"Item\Custom\Fenrir\"	"fr_6"	64	128	255	"Item\Custom\Fenrir\"	"fenril_blue"	*
+39	8	49	2	2	1	1	0	"Fenrir Preto"					300	255	0	0	0	0	0	1	1	1	1	13	3	"Item\Custom\Fenrir\"	"fr_6"	220	160	48	"Item\Custom\Fenrir\"	"fenril_black"	*
+40	8	49	2	2	1	1	0	"Fenrir Dourado"					300	255	0	0	0	0	0	1	1	1	1	13	3	"Item\Custom\Fenrir\"	"fr_6"	255	210	64	"Item\Custom\Fenrir\"	"fenril_red"	*
+400	8	0	1	1	1	1	0	"Pet Rudolph"					28	255	0	0	0	0	0	1	1	1	1	*	"Item\13-helpers\400\"	"xmas_deer"	*
 8	10	0	1	1	1	1	1	"Ring of Ice"					20	50	1	0	0	0	2	1	1	1	1
 9	10	0	1	1	1	1	1	"Ring of Poison"					17	50	0	1	0	0	4	1	1	1	1
 10	10	0	1	1	1	1	1	"Transformation Ring"					0	200	0	0	0	0	0	1	1	1	1
@@ -335,6 +423,11 @@ end
 17	-1	0	1	2	1	1	0	"Blood Bone"					0	128	0	0	0	0	0	1	1	1	1
 18	-1	0	2	2	1	1	0	"Cloak of Invisibility"					0	-1	0	0	0	0	0	1	1	1	1
 19	-1	0	1	2	1	1	0	"Divine Weapon of Archangel"					0	-1	0	0	0	0	0	1	1	1	1
+41 1 0 2 2 1 1 0 "Dark Raven" 120 255 0 0 0 0 0 0 0 0 1 6 0 "Item\MuZeusRaven\" "spiritbill" 255 255 255
+42 -1 0 1 2 1 1 0 "Espirito do Corvo" 0 1 0 0 0 0 0 1 1 1 1 13 3 "Item\MuZeusRaven\" "spiritbill" 180 180 255
+// Materiais de asa 3 - laboratorio
+52 -1	0	1	2	1	1	0	"Chama de Condor" 0	0	0	0	0	0	0	1	1	1	1 13 14
+53 -1	0	1	2	1	1	0	"Pena de Condor" 0	0	0	0	0	0	0	1	1	1	1 13 14
 end
 
 //=====================================
@@ -368,6 +461,21 @@ end
 24	-1	0	1	2	1	1	0	"Broken Sword"					0	0
 25	-1	0	1	1	1	1	0	"Tear of Elf"					0	0
 26	-1	0	1	1	1	1	0	"Soul Shard of Wizard"					0	0
+// Glow Crystals (0.97.51): tiñen el brillo de los +N en el Celestial Warden.  El
+// nivel es el color (el cliente arma el nombre y tiñe el modelo):
+//   100 +0 cian, +1 verde, +2 violeta, +3 dorado, +4 naranja, +5 rojo, +6 azul,
+//       +7 blanco, +8 amarillo, +9 magenta, +10 lima, +11 negro
+//   101 (sale de mezclar dos del 100) +0 rosa, +1 celeste, +2 lila, +3 menta,
+//       +4 durazno, +5 turquesa, +6 índigo, +7 coral, +8 ámbar, +9 fucsia,
+//       +10 zafiro, +11 crema
+// Columnas opcionales: Behavior "Carpeta" "Modelo" ("*" = vanilla).
+100	-1	0	1	1	1	0	0	"Glow Crystal"					0	0	*	"Item\14-potions\100\"	"Jewel118"
+101	-1	0	1	1	1	0	0	"Glow Crystal"					0	0	*	"Item\14-potions\101\"	"Jewel118"
+// 102 queda reservado para más destinos del Town Portal Scroll (14,10): los
+// mapas van en su nivel, +1 a +15, en Items/14-potions.toml.
+65 -1 0 1 1 1 1 0 "Chama do Cavaleiro" 0 0 14 23
+66 -1 0 1 2 1 1 0 "Chifre de Hell Maine" 0 0 14 23
+67 -1 0 1 2 1 1 0 "Pena da Fenix" 0 0 14 23
 end
 
 //=====================================

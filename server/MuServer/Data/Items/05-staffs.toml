@@ -59,3 +59,10 @@ glow = [255, 255, 255]
 [010]
 glow = [255, 127, 0]
 
+[012]
+model = { name = "HDK_Staff" }
+glow = [180, 160, 110]
+
+[013]
+model = { name = "CW_Staff" }
+glow = [180, 160, 110]

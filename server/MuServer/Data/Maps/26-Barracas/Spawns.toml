@@ -1,0 +1,15 @@
+# Twelve roaming soldiers, four of each type, no clustered spots.
+area = [
+  {monster=137, box=[124,90,124,90], count=1, dis=8},
+  {monster=138, box=[58,142,58,142], count=1, dis=8},
+  {monster=139, box=[76,97,76,97], count=1, dis=8},
+  {monster=137, box=[132,128,132,128], count=1, dis=8},
+  {monster=138, box=[96,65,96,65], count=1, dis=8},
+  {monster=139, box=[44,111,44,111], count=1, dis=8},
+  {monster=137, box=[101,99,101,99], count=1, dis=8},
+  {monster=138, box=[140,151,140,151], count=1, dis=8},
+  {monster=139, box=[66,120,66,120], count=1, dis=8},
+  {monster=137, box=[118,112,118,112], count=1, dis=8},
+  {monster=138, box=[42,131,42,131], count=1, dis=8},
+  {monster=139, box=[83,79,83,79], count=1, dis=8}
+]

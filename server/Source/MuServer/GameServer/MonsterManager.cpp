@@ -187,19 +187,26 @@ void CMonsterManager::SetInfo(MONSTER_INFO info)
 		return;
 	}
 
-	info.Life = ((__int64)info.Life * gServerInfo.m_MonsterLifeRate) / 100;
+	// Third-evolution quest enemies keep their base strength on every realm.
+	const bool questEnemy = info.Index == 63 || info.Index == 77 ||
+	    (info.Index >= 136 && info.Index <= 140);
+	const int lifeRate = questEnemy ? 100 : gServerInfo.m_MonsterLifeRate;
+	const int damageRate = questEnemy ? 100 : gServerInfo.m_MonsterDamageRate;
+	const int defenseRate = questEnemy ? 100 : gServerInfo.m_MonsterDefenseRate;
 
-	info.DamageMin = (info.DamageMin * gServerInfo.m_MonsterDamageRate) / 100;
+	info.Life = ((__int64)info.Life * lifeRate) / 100;
 
-	info.DamageMax = (info.DamageMax * gServerInfo.m_MonsterDamageRate) / 100;
+	info.DamageMin = (info.DamageMin * damageRate) / 100;
 
-	info.AttackRate = (info.AttackRate * gServerInfo.m_MonsterDamageRate) / 100;
+	info.DamageMax = (info.DamageMax * damageRate) / 100;
 
-	info.Defense = (info.Defense * gServerInfo.m_MonsterDefenseRate) / 100;
+	info.AttackRate = (info.AttackRate * damageRate) / 100;
 
-	info.MagicDefense = (info.MagicDefense * gServerInfo.m_MonsterDefenseRate) / 100;
+	info.Defense = (info.Defense * defenseRate) / 100;
 
-	info.DefenseRate = (info.DefenseRate * gServerInfo.m_MonsterDefenseRate) / 100;
+	info.MagicDefense = (info.MagicDefense * defenseRate) / 100;
+
+	info.DefenseRate = (info.DefenseRate * defenseRate) / 100;
 
 	info.ScriptLife = info.Life;
 

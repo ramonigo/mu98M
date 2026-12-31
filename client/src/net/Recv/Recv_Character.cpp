@@ -3,6 +3,7 @@
 // Ver Net/Recv/NetRecv.h.
 
 #include "stdafx.h"
+#include "game/entity/ClassEvolution.h"
 #include "game/item/RavenVisual.h"
 #include "ui/ChaosGuide.h"
 #include "game/item/Skins.h"
@@ -221,7 +222,7 @@ void Recv_CharList(const BYTE* Msg, int Size)
         BYTE  csByte0  = rec[NAME + 5];
 
         // class = ((CharSet[0] >> 4) | (CharSet[0] & 0x10)) >> 1
-        int   klass    = ((csByte0 >> 4) | (csByte0 & 0x10)) >> 1;
+        int   klass    = ClassEvolution::DecodePacked(csByte0);
 
         // Posición de preview por slot
         float x        = (float)slot * 100.0f;

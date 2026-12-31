@@ -30,6 +30,7 @@
 // =============================================================================
 
 #include "stdafx.h"
+#include "game/entity/ClassEvolution.h"
 #include "ui/ChaosGuide.h"
 #include "game/item/ItemGlow.h"
 #include "ui/ChatListBox.h"
@@ -770,7 +771,9 @@ extern "C" void __cdecl RenderCharacterInfoWindow(int iPosX, int iPosY)
     // which (for 300-byte rows) collapses to row index 4*(upper)+20+(lower).
     sprintf(Buffer, "%s", (const char*)CA);
     int classRow = 4 * (CA[11] >> 3) + 20 + (CA[11] & 7);
-    if (classRow >= 0 && classRow < 1000) {
+    if (const char* name = ClassEvolution::ThirdName(CA[11])) {
+        sprintf(String, "(%s)", name);
+    } else if (classRow >= 0 && classRow < 1000) {
         sprintf(String, "(%s)", GlobalText[classRow]);
     } else {
         String[0] = 0;

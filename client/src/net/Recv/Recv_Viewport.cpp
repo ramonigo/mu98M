@@ -3,6 +3,7 @@
 // Ver Net/Recv/NetRecv.h.
 
 #include "stdafx.h"
+#include "game/entity/ClassEvolution.h"
 #include "game/item/Skins.h"
 #include "render/GmSign.h"
 #include "game/entity/EntityView.h"
@@ -136,9 +137,9 @@ void Recv_ChangePlayer(const BYTE* Msg, int Size)
     const BYTE  option = (BYTE)(Msg[8] & 0x3F);
     const int   slot   = Msg[6] >> 4;
     // Modelo por defecto de la clase cuando la pieza se saca:
-    //   912/919/926/933/940 + (skin & 7) + 4 * (skin >> 3)
+    //   912/919/926/933/940 + ClassEvolution::ModelIndex(skin)
     const BYTE  skin   = AsCharacter(c)->Class;
-    const int   klass  = (skin & 7) + 4 * (skin >> 3);
+    const int   klass  = ClassEvolution::ModelIndex(skin);
 
     NetLog("NET:  -> 0x25 ChangePlayer key=%d idx=%d slot=%d type=%d lvl=%u%s",
            key, idx, slot, type, (unsigned)level, empty ? " (vacio)" : "");
@@ -486,11 +487,11 @@ void NetRecv_12(BYTE* Msg, int Size, BYTE hdr, BYTE sub, bool bEncrypted)
             // CharSet[1..10]. Sin esto la entidad existe pero
             // has no faithful class/equipment visual setup.
             const BYTE charSet0 = e[4];
-            AsCharacter(slot)->Class = (BYTE)(((charSet0 >> 4) | (charSet0 & 0x10)) >> 1);
+            AsCharacter(slot)->Class = ClassEvolution::DecodePacked(charSet0);
             slot[EntityOffset(0x1C0)] = 0; // C1:12 nao envia CtlCode
             AsCharacter(slot)->Skin = 0;
             AsCharacter(slot)->PK = dirpk & 0x0F;
-            switch (charSet0 & 0x0F) {
+            switch (ClassEvolution::Third(AsCharacter(slot)->Class) ? 0 : (charSet0 & 0x0F)) {
             case 1:
                 CreateTeleportEnd(AsObject(slot));
                 break;

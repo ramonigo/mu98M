@@ -21,4 +21,9 @@
 14,024	0		1		0		0		//Broken Sword
 14,025	0		1		0		0		//Tear of Elf
 14,026	0		1		0		0		//Soul shard of wizard
+// Asas3: impedir jogar no chao; manter venda, troca e bau.
+12 36 0 1 1 1
+12 37 0 1 1 1
+12 38 0 1 1 1
+12 39 0 1 1 1
 end

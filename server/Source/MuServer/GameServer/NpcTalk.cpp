@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "RavenMG.h"
 #include "NpcTalk.h"
+#include "Gate.h"
 #include "MinotaurEvent.h"
 #include "AccountSecurity.h"
 #include "BloodCastle.h"
@@ -44,6 +45,19 @@ bool CNpcTalk::NpcTalk(LPOBJ lpNpc, LPOBJ lpObj)
 	}
 
     if (RavenMG::NpcTalk(lpNpc,lpObj)) return 1;
+    // Quest-only entrances; never expose the final maps as unrestricted moves.
+    if ((lpNpc->Class == 141 && lpNpc->Map == 0) ||
+        (lpNpc->Class == 142 && lpNpc->Map == 26)) {
+        const int quest = lpNpc->Class == 141 ? 5 : 6;
+        const int state = gQuest.GetQuestState(lpObj, quest);
+        if (lpObj->Level < 380 || (state != QUEST_ACCEPT && state != QUEST_FINISH)) {
+            gNotice.GCNoticeSend(lpObj->Index, 1, "[Devin] Aceite a etapa correspondente da missao primeiro.");
+            return 1;
+        }
+        gObjMoveGate(lpObj->Index, lpNpc->Class == 141 ? 81 : 82);
+        return 1;
+    }
+
 
 	if (gQuest.NpcTalk(lpNpc, lpObj) != 0)
 	{

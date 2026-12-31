@@ -209,6 +209,7 @@ public:
     // Modelo propio del cliente (no del catálogo) en un slot dinámico; una vez por
     // ruta.  -1 si no se pudo cargar.
     int LoadClientModel(const char* folder, const char* name) { return LoadModel(folder, name, -1); }
+    int ThirdBodyModel(int klass, int fallbackModel) const;
     // Una textura suelta del cliente (ventanas propias); una vez por ruta.
     int LoadClientTexture(const char* path) { return LoadTexture(path); }
 

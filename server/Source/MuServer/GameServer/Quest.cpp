@@ -1,5 +1,7 @@
 #include "stdafx.h"
+#include "../Common/DevinQuest.h"
 #include "Quest.h"
+#include "Notice.h"
 #include "GameMain.h"
 #include "ReadScript.h"
 #include "Monster.h"
@@ -230,6 +232,17 @@ long CQuest::GetQuestRewardLevelUpPoint(LPOBJ lpObj)
 
 bool CQuest::NpcTalk(LPOBJ lpNpc, LPOBJ lpObj)
 {
+    if (lpNpc->Class == 135 && this->GetQuestState(lpObj, 6) != QUEST_FINISH) {
+        if (lpObj->Level < 380) {
+            gNotice.GCNoticeSend(lpObj->Index, 1, u8"[Devin] Voc\u00ea precisa atingir o n\u00edvel 380 para esta miss\u00e3o. N\u00edvel atual: %d.", lpObj->Level);
+            return 1;
+        }
+        if (lpObj->Class != CLASS_MG && this->GetQuestState(lpObj, 1) != QUEST_FINISH) {
+            gNotice.GCNoticeSend(lpObj->Index, 1, u8"[Devin] Conclua primeiro a evolu\u00e7\u00e3o anterior com a Sacerdotisa Sebina.");
+            return 1;
+        }
+    }
+
 	int QuestState = -1;
 
 	int QuestIndex = -1;
@@ -272,7 +285,7 @@ bool CQuest::NpcTalk(LPOBJ lpNpc, LPOBJ lpObj)
 
 		lpObj->Interface.use = 1;
 		lpObj->Interface.type = INTERFACE_QUEST;
-		lpObj->Interface.state = 0;
+		lpObj->Interface.state = (lpNpc->Class == 135 ? 4 : 0);
 
 		return 1;
 	}
@@ -301,6 +314,8 @@ void CQuest::CGQuestStateRecv(PMSG_QUEST_STATE_RECV* lpMsg, int aIndex)
 		return;
 	}
 
+	if (DevinQuest::IsQuest(lpMsg->QuestIndex) && (!lpObj->Interface.use || lpObj->Interface.type != INTERFACE_QUEST || lpObj->Interface.state != 4)) return;
+
 	QUEST_INFO* lpInfo = this->GetInfoByIndex(lpObj, lpMsg->QuestIndex);
 
 	if (lpInfo == 0)
@@ -321,7 +336,10 @@ void CQuest::CGQuestStateRecv(PMSG_QUEST_STATE_RECV* lpMsg, int aIndex)
 
 		gQuestReward.InsertQuestReward(lpObj, lpInfo->Index);
 
+		DevinQuest::Reset(lpObj->Quest, lpInfo->Index);
+		lpObj->SendQuestInfo = 0;
 		this->AddQuestList(lpObj, lpInfo->Index, QUEST_ACCEPT);
+		if (DevinQuest::IsQuest(lpInfo->Index)) this->GCQuestInfoSend(aIndex);
 
 		this->GCQuestResultSend(aIndex, lpInfo->Index, 0x00, this->GetQuestList(lpObj, lpInfo->Index));
 
@@ -360,7 +378,10 @@ void CQuest::CGQuestStateRecv(PMSG_QUEST_STATE_RECV* lpMsg, int aIndex)
 
 		gQuestReward.InsertQuestReward(lpObj, lpInfo->Index);
 
+		DevinQuest::Reset(lpObj->Quest, lpInfo->Index);
+		lpObj->SendQuestInfo = 0;
 		this->AddQuestList(lpObj, lpInfo->Index, QUEST_ACCEPT);
+		if (DevinQuest::IsQuest(lpInfo->Index)) this->GCQuestInfoSend(aIndex);
 
 		this->GCQuestResultSend(aIndex, lpInfo->Index, 0x00, this->GetQuestList(lpObj, lpInfo->Index));
 
@@ -381,7 +402,7 @@ void CQuest::GCQuestInfoSend(int aIndex)
 
 	pMsg.header.set(0xA0, sizeof(pMsg));
 
-	pMsg.count = MAX_QUEST_LIST / 4;
+	pMsg.count = sizeof(pMsg.QuestInfo); // existing packet includes the two persisted kill-counter bytes
 
 	memcpy(pMsg.QuestInfo, lpObj->Quest, sizeof(pMsg.QuestInfo));
 

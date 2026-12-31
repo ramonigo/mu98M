@@ -11,7 +11,7 @@ const read = (file) => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
 test('chaos-recipes: el Recipes.toml del repo es el que arma el panel', () => {
   const text = read(REPO_FILE);
   const { header, recipes: list } = recipes.parse(text);
-  assert.equal(list.length, 40);
+  assert.equal(list.length, 44);
   assert.equal(list[0].id, 20);
   assert.equal(list[0].npc, recipes.GOBLIN_NPC);
   assert.deepEqual(list[0].result, { section: 13, index: 400, level: 0 });
@@ -41,7 +41,8 @@ test('chaos-recipes: el Recipes.toml del repo es el que arma el panel', () => {
   // El que saca el color va último: en la guía del panel no muestra ítems.
   assert.equal(list[38].kind, 'undye');
   assert.deepEqual(list[38].ingredients, []);
-  assert.deepEqual(recipes.parse(recipes.build(list, header)).recipes, list);
+  assert.deepEqual(recipes.parse(recipes.build(list, header)).recipes, [...list].sort((a, b) => a.id - b.id));
+  assert.deepEqual(list.filter(r => r.id >= 60 && r.id <= 63).map(r => r.result.index), [36, 37, 38, 39]);
   assert.equal(list[39].npc, 226);
   assert.deepEqual(list[39].result, { section: 13, index: 41, level: 0 });
   // Cada `npc` es el Chaos Goblin o un NPC de Npcs.toml.

@@ -6,6 +6,7 @@
 // MoveHumming, BMD__RenderBody, CheckAttack, Net_Connect, ...).
 
 #include "stdafx.h"
+#include "game/entity/ClassEvolution.h"
 #include "assets/model/SmdImport.h"
 #include "render/JointTypes.h"
 #include "game/entity/EntityName.h"
@@ -118,7 +119,7 @@ void __cdecl SetCharacterScale(CHARACTER* param_1) {
         if (((sVar1 == 0x270) || (sVar1 == 0x272)) || ((0x279 < sVar1 && (sVar1 < 0x27e)))) {
             *(unsigned short *)&AsCharacter(param_1)->BodyPart[0].Type =
                 (AsCharacter(param_1)->Class & 7) + 0x390 +
-                (unsigned short)(AsCharacter(param_1)->Class >> 3) * 4;
+                ClassEvolution::VisualTier(AsCharacter(param_1)->Class) * 4;
         } else {
             *(unsigned short *)&AsCharacter(param_1)->BodyPart[0].Type = 0xffff;
         }

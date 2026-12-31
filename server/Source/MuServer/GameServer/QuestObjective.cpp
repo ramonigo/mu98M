@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "QuestObjective.h"
+#include "../Common/DevinQuest.h"
 #include "DSProtocol.h"
 #include "ItemManager.h"
 #include "ReadScript.h"
@@ -139,6 +140,11 @@ int CQuestObjective::GetQuestObjectiveCount(LPOBJ lpObj, QUEST_OBJECTIVE_INFO* l
 	if (lpInfo->Type == QUEST_OBJECTIVE_MONEY)
 	{
 		return lpObj->Money;
+	}
+
+	if (lpInfo->Type == QUEST_OBJECTIVE_KILL && DevinQuest::IsQuest(lpInfo->RequireIndex))
+	{
+		return DevinQuest::Count(lpObj->Quest, lpInfo->Index);
 	}
 
 	return 0;
@@ -334,4 +340,24 @@ bool CQuestObjective::MonsterItemDrop(LPOBJ lpMonster)
 	}
 
 	return 0;
+}
+
+// Called once by the normal monster-death drop path, using its top-damage owner.
+void CQuestObjective::MonsterKill(LPOBJ monster, LPOBJ owner)
+{
+    if (!monster || !owner || owner->Type != OBJECT_USER ||
+        gObjIsConnectedGP(owner->Index) == 0 || OBJECT_RANGE(monster->SummonIndex)) return;
+    bool changed = false;
+    for (int n = 0; n < this->m_count; ++n) {
+        const auto* info = &this->m_QuestObjectiveInfo[n];
+        if (info->Type != QUEST_OBJECTIVE_KILL || info->Index != monster->Class ||
+            !DevinQuest::IsQuest(info->RequireIndex) ||
+            gQuest.GetQuestState(owner, info->RequireIndex) != QUEST_ACCEPT ||
+            !this->CheckQuestObjectiveRequisite(owner, &this->m_QuestObjectiveInfo[n])) continue;
+        changed = DevinQuest::Add(owner->Quest, info->RequireIndex, monster->Class, info->Value) || changed;
+    }
+    if (changed) {
+        owner->SendQuestInfo = 0;
+        gQuest.GCQuestInfoSend(owner->Index);
+    }
 }

@@ -1,5 +1,13 @@
 # 0.98M
 
+## 2026-12-31
+
+- PT-BR: terceira evolu??o de BK, SM, ME e MG, quests Devin, Barracas/Ref?gio e porta interativa; asas n?vel 3 com craft e restri??es de classe.
+- PT-BR: oito conjuntos e nove armas Season 3, modelos/texturas e imagens para loja/editor; corre??es de arco da elfa, capacetes, propor??es no invent?rio, classes e n?vel exigido.
+- EN: third class evolution, Devin quests, Barracks/Refuge and interactive gate; tier-3 wings with crafting and class restrictions.
+- EN: eight equipment sets and nine weapons, models/textures and shop/editor images; elf bow animation, helmet, inventory preview and requirement fixes.
+- Validation: 177 website tests and 3 Dark Raven tests passed. Production/client changes had prior laboratory validation. Wire protocol unchanged.
+
 Community snapshot / Snapshot comunitário.
 
 - MG Dark Raven: per-item levels, armor stages, native command icons, creation/repair NPCs.

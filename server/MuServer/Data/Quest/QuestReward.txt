@@ -28,4 +28,9 @@
 //Num	Type	Index	Value	Level	Skill	Luck	Option	Exce	RequireIndex	RequireState	DW	DK	FE	MG
 0	1	200	10	0	0	0	0	0	1		1		1	1	1	1
 1	2	201	0	0	0	0	0	0	1		1		1	1	1	1
+0 1 200 20 0 0 0 0 0 4 1 2 2 2 1
+0 1 200 20 0 0 0 0 0 5 1 2 2 2 1
+0 1 200 30 0 0 0 0 0 6 1 2 2 2 1
+1 16 204 0 0 0 0 0 0 6 1 2 2 2 1
+
 end

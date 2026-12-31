@@ -463,6 +463,11 @@ const OperableObject* WorldObject_FindOperable(int map, int type)
 
 void WorldObject_ApplyMapDefaults(OBJECT& object, void* node, int map, int type)
 {
+    // Barracks stone door: selectable mesh, not a furniture pose.
+    if (map == 26 && type == 21) {
+        Entity_InitRenderState(node);
+        return;
+    }
     if (const OperableObject* op = WorldObject_FindOperable(map, type)) {
         Entity_InitRenderState(node);   // sub_4FF580: lista Operates
         if (op->BigBox) {

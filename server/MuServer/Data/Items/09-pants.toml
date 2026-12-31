@@ -104,3 +104,34 @@ glow = [127, 127, 204]
 model = { folder = "Player/Custom/21/", name = "PantMale22" }
 glow = [204, 117, 63]
 
+[029]
+model = { name = "HDK_PantMale01" }
+glow = [180, 160, 110]
+
+[030]
+model = { name = "HDK_PantMale02" }
+glow = [180, 160, 110]
+
+[032]
+model = { name = "HDK_PantMale04" }
+glow = [180, 160, 110]
+
+[034]
+model = { name = "CW_PantMale01" }
+glow = [180, 160, 110]
+
+[035]
+model = { name = "CW_PantMale02" }
+glow = [180, 160, 110]
+
+[036]
+model = { name = "CW_PantMale03" }
+glow = [180, 160, 110]
+
+[037]
+model = { name = "CW_PantMale04" }
+glow = [180, 160, 110]
+
+[038]
+model = { folder = "Item/09-pants/031/", name = "HDK_PantMale03" }
+glow = [180, 160, 110]

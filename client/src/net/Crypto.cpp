@@ -16,6 +16,7 @@
 //   DAT_00559050 — 16-byte XOR key table (indices 0..15)
 
 #include "stdafx.h"
+#include "ui/DevinQuestUI.h"
 #include "game/physics/ClothTypes.h"
 #include "render/BufferedDraw.h"
 #include "game/entity/ClothPresentation.h"
@@ -483,6 +484,7 @@ int  __cdecl    Cloth_Solve(DWORD *a1);
 //   }
 //   result = MouseLButtonPop;  if (MouseLButtonPop) MouseLButtonPop = 0;
 int __cdecl CSQuest_ProceedButton(void *param_1) {
+    if (DevinQuestUI::Is(param_1)) return DevinQuestUI::Process(param_1);
     BYTE* quest = static_cast<BYTE*>(param_1);
     if (Ui::QuestBounds(gWindow.GetRightShift()).Contains((int)MouseX, (int)MouseY))
         MouseOnWindow = 1;                       // MouseOnWindow
